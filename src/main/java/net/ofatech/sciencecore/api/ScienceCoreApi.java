@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.api;
 
 import java.util.Optional;
+import net.ofatech.sciencecore.domain.science.Calculations;
 
 /**
  * Entry point for other mods. Available once this mod finished {@code setup()}; declare this mod
@@ -36,4 +37,9 @@ public interface ScienceCoreApi {
 
     /** @return the materials all mods share, and their values */
     MaterialsApi materials();
+
+    /** @return the science calculations; they also work without a server, see {@link Calculations#get()} */
+    default Calculations calculations() {
+        return Calculations.get();
+    }
 }

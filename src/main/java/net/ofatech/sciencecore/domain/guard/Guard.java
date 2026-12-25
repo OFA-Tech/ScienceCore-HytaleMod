@@ -17,4 +17,32 @@ public final class Guard {
         }
         return value;
     }
+
+    public static double finite(double value, String name) {
+        if (!Double.isFinite(value)) {
+            throw new DomainException(name + " must be a finite number, not " + value);
+        }
+        return value;
+    }
+
+    public static double aboveZero(double value, String name) {
+        if (!(finite(value, name) > 0)) {
+            throw new DomainException(name + " must be above 0, not " + value);
+        }
+        return value;
+    }
+
+    public static double zeroOrMore(double value, String name) {
+        if (finite(value, name) < 0) {
+            throw new DomainException(name + " must be 0 or more, not " + value);
+        }
+        return value;
+    }
+
+    public static double atMost(double value, double most, String name) {
+        if (value > most) {
+            throw new DomainException(name + " must be at most " + most + ", not " + value);
+        }
+        return value;
+    }
 }

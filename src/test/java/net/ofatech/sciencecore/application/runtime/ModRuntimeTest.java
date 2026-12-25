@@ -66,6 +66,7 @@ class ModRuntimeTest {
         runtime.setup();
         ScienceCoreApi api = ScienceCoreApi.get();
         assertThat(api.apiVersion()).isEqualTo(ScienceCoreApi.VERSION);
+        assertThat(api.calculations().heat().sunlitTemperature(0)).isZero();
 
         runtime.shutdown();
         assertThat(ScienceCoreApi.find()).isEmpty();

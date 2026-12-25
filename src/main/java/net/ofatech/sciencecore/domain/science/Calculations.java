@@ -1,0 +1,44 @@
+package net.ofatech.sciencecore.domain.science;
+
+/**
+ * All calculations. {@code ScienceCoreApi.calculations()} gives the same object; {@link #get()} also works without a
+ * server, for example in tests. {@link Constants} and {@link Unit} are used directly.
+ *
+ * @since API 1.0.0
+ */
+public final class Calculations {
+
+    private static final Calculations ALL = new Calculations();
+
+    private final Heat heat = new Heat();
+    private final Gas gas = new Gas();
+    private final Gravity gravity = new Gravity();
+    private final Orbits orbits = new Orbits();
+    private final Light light = new Light();
+
+    private Calculations() {}
+
+    public static Calculations get() {
+        return ALL;
+    }
+
+    public Heat heat() {
+        return heat;
+    }
+
+    public Gas gas() {
+        return gas;
+    }
+
+    public Gravity gravity() {
+        return gravity;
+    }
+
+    public Orbits orbits() {
+        return orbits;
+    }
+
+    public Light light() {
+        return light;
+    }
+}

@@ -79,3 +79,18 @@ materials.addItem("mymod", 0, "MyMod_Iron_Dust", "sciencecore:iron", "dust");
 
 An unknown value is an empty `Optional`, never 0. When you act because a player asked, use
 `materials.actingFor(player)`: only players with ScienceCore's `admin` permission may change anything.
+
+## Calculations
+
+```java
+Calculations science = ScienceCoreApi.get().calculations(); // or Calculations.get(), without a server
+double kelvin = science.heat().sunlitTemperature(1361);
+double celsius = Unit.CELSIUS.fromSi(kelvin);
+GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
+```
+
+Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
+`Constants` has the constants of nature. Each formula names its source in its javadoc.
+
+Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value. When you
+do not know a value, skip the calculation; never pass 0 for it.

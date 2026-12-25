@@ -1,0 +1,40 @@
+package net.ofatech.sciencecore.domain.science;
+
+/**
+ * Constants of nature, in SI units.
+ *
+ * <p>The exact ones are from NIST Special Publication 330, section 2 (nist.gov/pml/special-publication-330).
+ *
+ * @since API 1.0.0
+ */
+public final class Constants {
+
+    /** m/s2, standard gravity, exact. NIST Special Publication 811, appendix B.8, under kilogram-force. */
+    public static final double STANDARD_GRAVITY = 9.80665;
+
+    /** m3/(kg s2), gravitational constant, +/- 0.00015e-11. CODATA value as given in NASA's planetary fact sheet notes. */
+    public static final double GRAVITATION = 6.67430e-11;
+
+    /** m/s, speed of light in vacuum, exact. */
+    public static final double LIGHT_SPEED = 299_792_458;
+
+    /** J/K, Boltzmann constant, exact. */
+    public static final double BOLTZMANN = 1.380649e-23;
+
+    /** 1/mol, Avogadro constant, exact. */
+    public static final double AVOGADRO = 6.02214076e23;
+
+    /** J s, Planck constant, exact. */
+    public static final double PLANCK = 6.62607015e-34;
+
+    /** J/(mol K), gas constant: Boltzmann times Avogadro. */
+    public static final double GAS = BOLTZMANN * AVOGADRO;
+
+    /** W/(m2 K4), Stefan-Boltzmann constant: 2 pi^5 k^4 / (15 h^3 c^2). Formula: NASA, On-Orbit Thermal Environments, 2014. */
+    public static final double STEFAN_BOLTZMANN = 2
+            * (Math.PI * Math.PI * Math.PI * Math.PI * Math.PI)
+            * (BOLTZMANN * BOLTZMANN * BOLTZMANN * BOLTZMANN)
+            / (15 * (PLANCK * PLANCK * PLANCK) * (LIGHT_SPEED * LIGHT_SPEED));
+
+    private Constants() {}
+}
