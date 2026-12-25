@@ -211,7 +211,8 @@ final class BuiltInMaterials {
                         "26 \u00b0C",
                         atoms("calcium", 1),
                         atoms("carbon", 1),
-                        atoms("oxygen", 3)));
+                        atoms("oxygen", 3)),
+                mineral("diamond", "Diamond", 3.5155, "25 \u00b0C", atoms("carbon", 1)));
     }
 
     /** Some of the atoms of a formula: 2 iron and 3 oxygen in Fe2O3. */

@@ -60,6 +60,7 @@ material.corundum = Corindón
 material.beryl = Berilo
 material.halite = Halita
 material.calcite = Calcita
+material.diamond = Diamante
 material.gasoline = Gasolina
 material.diesel = Diésel
 material.kerosene = Queroseno

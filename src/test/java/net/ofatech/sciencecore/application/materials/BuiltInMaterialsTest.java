@@ -111,7 +111,8 @@ class BuiltInMaterialsTest {
         "corundum, 3.9869, '25 \u00b0C'",
         "beryl, 2.641, 'natural sample, 25 \u00b0C'",
         "halite, 2.1634, '26 \u00b0C'",
-        "calcite, 2.7100, '26 \u00b0C'"
+        "calcite, 2.7100, '26 \u00b0C'",
+        "diamond, 3.5155, '25 \u00b0C'"
     })
     void aMineralHasOnlyADensityAndSaysItIsCalculated(String mineral, double density, String conditions) {
         assertThat(values(mineral))
@@ -140,7 +141,8 @@ class BuiltInMaterialsTest {
         "corundum, 101.961, aluminum 2 oxygen 3",
         "beryl, 537.505, beryllium 3 aluminum 2 silicon 6 oxygen 18",
         "halite, 58.443, sodium 1 chlorine 1",
-        "calcite, 100.089, calcium 1 carbon 1 oxygen 3"
+        "calcite, 100.089, calcium 1 carbon 1 oxygen 3",
+        "diamond, 12.011, carbon 1"
     })
     void aMineralIsMadeOfTheAtomsInItsFormula(String mineral, double formulaWeight, String formula) {
         String[] words = formula.split(" ");
@@ -182,7 +184,8 @@ class BuiltInMaterialsTest {
                 "corundum",
                 "beryl",
                 "halite",
-                "calcite");
+                "calcite",
+                "diamond");
         assertThat(HytaleMaterialIds.items().values())
                 .extracting(MaterialForm::materialId)
                 .doesNotContainAnyElementsOf(

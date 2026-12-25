@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements and 40 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements and 41 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -39,6 +39,7 @@ example `sciencecore:iron`.
 | Beryl | `sciencecore:beryl` | Compound |
 | Halite | `sciencecore:halite` | Compound |
 | Calcite | `sciencecore:calcite` | Compound |
+| Diamond | `sciencecore:diamond` | Compound |
 | Gasoline | `sciencecore:gasoline` | Mixture |
 | Diesel | `sciencecore:diesel` | Mixture |
 | Kerosene | `sciencecore:kerosene` | Mixture |
@@ -94,8 +95,10 @@ weight, worked out from its formula:
 | Beryl | Be₃Al₂Si₆O₁₈ |
 | Halite | NaCl |
 | Calcite | CaCO₃ |
+| Diamond | C |
 
-The chalcopyrite that was measured had a little less sulfur than its formula: CuFeS1.90. No item is linked to a mineral.
+The chalcopyrite that was measured had a little less sulfur than its formula: CuFeS1.90. Diamond is only carbon, but denser than the
+density on the card of Carbon. No item is linked to a mineral.
 
 The fuels have only a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
 holds. Coals and coke have it by mass, the other fuels by volume, as the source gives it. The lower heating value, without
