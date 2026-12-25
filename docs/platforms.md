@@ -23,10 +23,17 @@ A platform contains translations only, never feature logic.
 | `ModLookup` | `mods/HytaleModLookup` | `PluginManager`, `PluginIdentifier` |
 | `Log` | `log/HytaleLog` | `HytaleLogger` |
 | `PlayerData` | `infrastructure/persistence/JsonPlayerDataStore` | none; `players.json` in the plugin data folder |
+| `GameItems` | `materials/HytaleGameItems`, `HytaleMaterialIds` | the item assets and their tags |
+| `ChangeHistory` | `controlcore/ControlCoreHistory` | none; ControlCore's `HistoryApi` |
+| `MaterialFile` | `infrastructure/persistence/GsonMaterialFile` | none; `materials.json`, kept by ControlCore's `SavesApi` |
+| `Translations` | `infrastructure/i18n/BundledTranslations` | none; the language files in the jar |
 | `Clock` | `infrastructure/system/SystemClock` | none |
 
-The last two are not Hytale code, but `HytalePlatform.bind` creates them because it knows the data
-folder.
+`bind` also passes on three parts of ControlCore's API as they are: `ClashesApi`, `SavesApi` and `HubPagesApi`.
+ControlCore is required, so it needs no `ModPlatform`.
+
+`PlayerData`, `MaterialFile`, `Translations` and `Clock` are not Hytale code, but `HytalePlatform.bind`
+creates them because it binds every port and knows the data folder.
 
 ### Updating Hytale
 

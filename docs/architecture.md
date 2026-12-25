@@ -1,7 +1,7 @@
 # Architecture
 
-Goal: your features never import Hytale or another mod. Everything external is reached through an
-interface (a *port*) in `domain`, implemented by a *translation module* in
+Goal: your features never import Hytale or another mod, except the API of ControlCore, which is
+always there. Everything else external is reached through an interface (a *port*) in `domain`, implemented by a *translation module* in
 `infrastructure/platforms/<system>/`. A Hytale update means fixing `platforms/hytale/`; a change in
 another mod means fixing `platforms/<thatmod>/`. Features, the API and their tests stay untouched.
 
@@ -34,35 +34,42 @@ infrastructure  implementations of ports
 ```
 net/ofatech/sciencecore/
 ├── Main.java                          plugin entry point (manifest "Main"), delegates to ModRuntime
-├── api/                               ScienceCoreApi, ScienceCoreApiProvider, ScienceCoreEvents
+├── api/                               MaterialsApi, ScienceCoreApi, ScienceCoreApiProvider, ScienceCoreEvents
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
-│   ├── model/                         PlayerId, PlayerInfo
+│   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
+│   │                                  MaterialValue, ValueKind
 │   ├── event/                         DomainEvent, CancellableEvent, Subscription,
-│   │                                  PlayerJoined, PlayerLeft
+│   │                                  MaterialChanged, PlayerJoined, PlayerLeft
 │   ├── guard/                         Guard, DomainException
+│   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light; Constants, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities
-│       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData
+│       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData,
+│       │                              GameItems, ChangeHistory
+│       ├── config/                    MaterialFile
 │       ├── command/                   CommandSpec, ArgSpec, ArgType, CommandContext, CommandSender,
 │       │                              CommandHandler, CommandRegistrar, Reply
 │       ├── event/                     EventPublisher
 │       ├── mods/                      ModLookup
 │       ├── capability/                Economy (offered by other mods)
-│       └── system/                    Clock, Log
+│       └── system/                    Clock, Log, Translations
 ├── application/
 │   ├── component/                     ModCommand, ModEventHandler, FeatureModule, ModTask,
 │   │                                  TaskSchedule, ModuleContext
 │   ├── runtime/                       ModRuntime, ComponentIndex, Injector, CapabilityRegistry,
-│   │                                  ScienceCoreApiService
+│   │                                  ScienceCoreApiService, MaterialsApiService
+│   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
+│   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask
 └── infrastructure/
     ├── system/                        SystemClock
-    ├── persistence/                   JsonPlayerDataStore
+    ├── i18n/                          BundledTranslations
+    ├── persistence/                   JsonPlayerDataStore, GsonMaterialFile
     └── platforms/
-        └── hytale/                    HytalePlatform + command/ event/ log/ mapping/ mods/
-                                       player/ world/
+        └── hytale/                    HytalePlatform + command/ controlcore/ event/ log/ mapping/
+                                       materials/ mods/ player/ world/
 ```
 
 Tests mirror this under `src/test/java/...`, plus `architecture/` (ArchUnit) and `fakes/` (in-memory
@@ -141,5 +148,5 @@ programmer errors (`Guard`, `DomainException`).
 ## Data folder in development
 
 `runServer` links `run/mods/<Group>_<Name>`, which is also the plugin's data folder, to
-`src/main/resources`. Runtime files (`players.json`) therefore appear there while
+`src/main/resources`. Runtime files (`players.json`, `materials.json`) therefore appear there while
 developing. They are git-ignored and excluded from the jar (`build.gradle.kts`).

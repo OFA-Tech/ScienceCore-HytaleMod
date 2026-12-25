@@ -19,7 +19,9 @@ All of them live in `application/<feature>/` except `ModPlatform`, which lives i
 Constructor parameters are resolved by type:
 
 - **Ports** (`Players`, `Messenger`, `Permissions`, `Scheduler`, `PlayerData`,
-  `CommandRegistrar`, `ModLookup`, `Clock`, `Log`), bound by the platform.
+  `CommandRegistrar`, `ModLookup`, `GameItems`, `ChangeHistory`, `MaterialFile`, `Translations`, `Clock`, `Log`),
+  bound by the platform.
+- **ControlCore**: `ClashesApi`, `SavesApi` and `HubPagesApi`, bound by the platform too.
 - **Runtime objects**: `EventPublisher`, `ScienceCoreEvents`, `Capabilities`, `ModuleContext`.
 - **Your own classes**, created once and shared, for example a feature's service.
 - **Interfaces with one `@AutoService` provider**, for example `ScienceCoreApi` →
@@ -32,33 +34,31 @@ things instead.
 
 ```java
 @AutoService(ModCommand.class)
-public final class HealCommand implements ModCommand {
+public final class MaterialResetCommand implements ModCommand {
 
-    private final Players players;
+    private final MaterialService materials;
+    private final Texts texts;
 
-    public HealCommand(Players players) {
-        this.players = players;
-    }
+    public MaterialResetCommand(MaterialService materials, Texts texts) { ... }
 
     @Override
     public CommandSpec spec() {
-        return CommandSpec.named("heal")
-                .description("Heal a player")
-                .arg("target", ArgType.PLAYER, "Who to heal")
-                .optionalArg("amount", ArgType.INTEGER, "How much")
-                .permission("heal")          // becomes <base permission>.heal
-                .aliases("h");
+        return CommandSpec.named("sc-material-reset")
+                .description("sciencecore.commands.sc-material-reset.desc") // a key in the language files
+                .arg("id", ArgType.STRING, "The material's id, for example sciencecore:iron")
+                .arg("value", ArgType.STRING, "The kind of value, for example sciencecore:density");
     }
 
     @Override
     public Result<Reply> execute(CommandContext context) {
-        PlayerInfo target = context.player("target");
-        int amount = context.arg("amount").map(Integer.class::cast).orElse(20);
-        return Result.success(Reply.of("Healed " + target.name() + " by " + amount));
+        return materials
+                .resetValue(context.string("id"), context.string("value"), context.sender().player().map(PlayerInfo::id))
+                .map(done -> Reply.of(...));
     }
 }
 ```
 
+- Names start with `sc-`, and every command has a control on a screen, listed in [commands.md](commands.md).
 - Argument types: `STRING`, `GREEDY_STRING`, `INTEGER`, `DECIMAL`, `BOOLEAN`, `PLAYER`.
 - Without `.permission(...)` everyone can run the command. `.requirePlayer()` rejects the console.
 - Return `Result.failure(Error.notFound(...))` and the player gets the description in red.
@@ -76,7 +76,7 @@ public final class SayBye implements ModEventHandler<PlayerLeft> {
 }
 ```
 
-Game events available today: `PlayerJoined`, `PlayerLeft`. To get a new Hytale event, translate it in
+Events available today: `PlayerJoined`, `PlayerLeft`, `MaterialChanged`. To get a new Hytale event, translate it in
 `platforms/hytale/event/HytaleGameEvents` (see [platforms.md](platforms.md)).
 
 ## Feature modules
