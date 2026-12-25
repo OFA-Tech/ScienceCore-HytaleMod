@@ -71,4 +71,4 @@ Release. Versions below 1.0.0 are marked as pre-releases.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The element values come from the source in [NOTICE](NOTICE).
+MIT, see [LICENSE](LICENSE). The values of the materials come from the sources in [NOTICE](NOTICE).

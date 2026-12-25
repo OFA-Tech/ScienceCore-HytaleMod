@@ -134,3 +134,12 @@ Read on 2026-12-25. Each value was measured on a sample of the alloy with the ma
   point, which is the solidus there: titanium 89.2, aluminum 6.1, vanadium 4.2: 1943 K, give or take 8 K.
 
 ScienceCore did not change these numbers. NIST does not endorse ScienceCore.
+
+Formulas and constants of the calculations
+------------------------------------------
+
+ScienceCore wrote the code itself, from formulas and constants published by the National Institute of Standards and
+Technology (NIST), the National Aeronautics and Space Administration (NASA), the U.S. Geological Survey, and the
+Occupational Safety and Health Administration (OSHA) of the U.S. Department of Labor. Each page, with its address and the
+day it was read, is in https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/docs/api.md. None of them endorses
+ScienceCore.

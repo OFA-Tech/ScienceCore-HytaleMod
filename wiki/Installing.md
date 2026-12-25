@@ -11,7 +11,4 @@ ScienceCore is **not released yet**. There is no jar to download. These are the 
 When it is released: put the ControlCore and ScienceCore jars in the server's `mods` folder and start the server. Then
 check the log for errors that name `ScienceCore`.
 
-ControlCore 0.27.0 has a materials page of its own. Values an admin changed there do not move to ScienceCore: set them
-again on its page.
-
 To build it yourself, see the [README](https://github.com/OFA-Tech/ScienceCore-HytaleMod#building).
