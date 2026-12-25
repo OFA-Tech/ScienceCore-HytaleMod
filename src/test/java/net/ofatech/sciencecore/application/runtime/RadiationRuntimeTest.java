@@ -1,0 +1,196 @@
+package net.ofatech.sciencecore.application.runtime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import net.ofatech.sciencecore.api.RadiationApi;
+import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.domain.event.PlayerLeft;
+import net.ofatech.sciencecore.domain.event.RadiationCleared;
+import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
+import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.PlayerInfo;
+import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Stage;
+import net.ofatech.sciencecore.domain.result.Result;
+import net.ofatech.sciencecore.fakes.ErrorCode;
+import net.ofatech.sciencecore.fakes.FakeHistory.Change;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class RadiationRuntimeTest extends RuntimeTestBase {
+
+    private PlayerInfo admin;
+    private PlayerInfo guest;
+    private RadiationApi radiation;
+
+    @BeforeEach
+    void start() {
+        runtime.setup();
+        runtime.start();
+        admin = platform.players.join("Admin");
+        guest = platform.players.join("Guest");
+        platform.deniedNodesFor.put(guest.id(), List.of("settings", "admin"));
+        radiation = ScienceCoreApi.get().radiation();
+    }
+
+    @Test
+    void theWorldsTurnsReachTheDoseAndTheBody() {
+        List<Stage> stages = new ArrayList<>();
+        ScienceCoreApi.get().events().subscribe(RadiationStageChanged.class, event -> stages.add(event.now()));
+        var body = platform.bodies.of(guest.id());
+
+        assertThat(radiation.add("mymod", guest.id(), 1).isSuccess()).isTrue();
+        platform.bodies.seconds(31);
+
+        assertThat(body.slowed).isTrue();
+        assertThat(stages).containsExactly(Stage.BEFORE_SICKNESS, Stage.FIRST_SICKNESS);
+    }
+
+    @Test
+    void aPlayerBackFromDeathHasNoDose() {
+        radiation.setSlow(guest.id(), 40);
+
+        platform.bodies.revive(guest.id());
+
+        assertThat(dose(guest)).isEqualTo(Dose.NONE);
+    }
+
+    @Test
+    void theDoseIsSavedWhenAPlayerLeavesAndWhenTheServerStops() {
+        platform.radiation.place = Optional.of(0.67);
+        platform.bodies.of(guest.id());
+        platform.bodies.of(admin.id());
+        platform.bodies.seconds(10);
+        assertThat(platform.radiation.saved).isEmpty();
+
+        platform.connectedPublisher.publish(new PlayerLeft(guest));
+        assertThat(platform.radiation.saved).containsOnlyKeys(guest.id());
+
+        runtime.shutdown();
+        assertThat(platform.radiation.saved).containsOnlyKeys(guest.id(), admin.id());
+    }
+
+    @Test
+    void everyoneReadsTheirOwnDoseAndOnlyAdminsReadOthers() {
+        radiation.setSlow(guest.id(), 40);
+        radiation.setSlow(admin.id(), 20);
+
+        assertThat(radiation.actingFor(guest.id()).dose(guest.id()).value().bar())
+                .isEqualTo(40);
+        assertThat(radiation.actingFor(admin.id()).dose(guest.id()).value().bar())
+                .isEqualTo(40);
+        assertThat(ErrorCode.of(radiation.actingFor(guest.id()).dose(admin.id())))
+                .isEqualTo("Radiation.Forbidden");
+    }
+
+    @Test
+    void onlyAdminsChangeADoseAlsoTheirOwn() {
+        radiation.setSlow(guest.id(), 40);
+        RadiationApi asGuest = radiation.actingFor(guest.id());
+
+        List<Result<Void>> refused = List.of(
+                asGuest.add("mymod", guest.id(), 1),
+                asGuest.treat("mymod", guest.id(), 1),
+                asGuest.setQuick(guest.id(), 0),
+                asGuest.setSlow(guest.id(), 0),
+                asGuest.clear(guest.id()));
+
+        assertThat(refused)
+                .allSatisfy(result -> assertThat(ErrorCode.of(result)).isEqualTo("Radiation.Forbidden"));
+        assertThat(dose(guest).bar()).isEqualTo(40);
+    }
+
+    @Test
+    void whatAnAdminChangesIsInHistoryWithTheOldValue() {
+        RadiationApi asAdmin = radiation.actingFor(admin.id());
+        platform.history.changes.clear();
+
+        asAdmin.setQuick(guest.id(), 2);
+        asAdmin.setSlow(guest.id(), 40);
+        asAdmin.clear(guest.id());
+
+        String target = "sciencecore:dose/" + guest.id().value();
+        assertThat(platform.history.changes)
+                .containsExactly(
+                        new Change(
+                                Optional.of(admin.id()),
+                                target,
+                                "Guest: radiation dose",
+                                "2 Gy, 40 mSv",
+                                "0 Gy, 0 mSv"),
+                        new Change(
+                                Optional.of(admin.id()),
+                                target,
+                                "Guest: radiation dose",
+                                "2 Gy, 0 mSv",
+                                "2 Gy, 40 mSv"),
+                        new Change(
+                                Optional.of(admin.id()),
+                                target,
+                                "Guest: radiation dose",
+                                "0 Gy, 0 mSv",
+                                "2 Gy, 0 mSv"));
+    }
+
+    @Test
+    void clearingTellsOtherModsAndKeepsTheRealRecord() {
+        List<PlayerId> cleared = new ArrayList<>();
+        ScienceCoreApi.get().events().subscribe(RadiationCleared.class, event -> cleared.add(event.player()));
+        platform.radiation.saved.put(guest.id(), new Dose(5, Stage.ILLNESS, 100, 60, 80, false, 7));
+
+        radiation.clear(guest.id());
+
+        assertThat(dose(guest)).isEqualTo(new Dose(0, Stage.NONE, 0, 0, 0, false, 7));
+        assertThat(cleared).containsExactly(guest.id());
+    }
+
+    @Test
+    void medicineTakesTheQuickDoseDownOneRow() {
+        radiation.setQuick(guest.id(), 3);
+
+        radiation.treat("mymod", guest.id(), 1);
+
+        assertThat(dose(guest).quick()).isEqualTo(0.7);
+    }
+
+    @Test
+    void impossibleNumbersAreRefusedAndChangeNothing() {
+        List<Result<Void>> refused = new ArrayList<>();
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, 1001}) {
+            refused.add(radiation.add("mymod", guest.id(), bad));
+            refused.add(radiation.setQuick(guest.id(), bad));
+            refused.add(radiation.setSlow(guest.id(), bad));
+        }
+        refused.add(radiation.add("mymod", guest.id(), 0));
+        refused.add(radiation.setSlow(guest.id(), 100.1));
+        refused.add(radiation.treat("mymod", guest.id(), 0));
+
+        assertThat(refused)
+                .allSatisfy(result -> assertThat(ErrorCode.of(result)).isEqualTo("Radiation.BadNumber"));
+        assertThat(dose(guest)).isEqualTo(Dose.NONE);
+    }
+
+    @Test
+    void aPlayerWhoIsAwayIsAnErrorAndGetsNoSave() {
+        PlayerId away = PlayerId.of(UUID.randomUUID());
+
+        assertThat(ErrorCode.of(radiation.dose(away))).isEqualTo("Radiation.NotOnline");
+        assertThat(ErrorCode.of(radiation.setSlow(away, 40))).isEqualTo("Radiation.NotOnline");
+        assertThat(platform.radiation.saved).isEmpty();
+    }
+
+    @Test
+    void anUnknownPlaceIsEmptyAndNotZero() {
+        assertThat(radiation.placeRate(guest.id())).isEmpty();
+        platform.radiation.place = Optional.of(0.0);
+        assertThat(radiation.placeRate(guest.id())).contains(0.0);
+    }
+
+    private Dose dose(PlayerInfo player) {
+        return radiation.dose(player.id()).value();
+    }
+}

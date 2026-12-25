@@ -125,6 +125,12 @@ public record Dose(
                 gray, sick ? stage : Stage.NONE, sick ? stageLeft : 0, sick ? restLeft : 0, bar, healsSlowly, real);
     }
 
+    /** The game bar at this many mSv. The real record stays. */
+    public Dose withBar(double millisievert) {
+        boolean slowly = millisievert >= FULL_BAR || healsSlowly && millisievert >= FULL_BAR / 2;
+        return new Dose(quick, stage, stageLeft, restLeft, millisievert, slowly, real);
+    }
+
     /** Each medicine takes the quick dose to the lower limit of the next milder row. */
     public Dose treated(int medicines) {
         Dose now = this;

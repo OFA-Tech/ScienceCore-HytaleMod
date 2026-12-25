@@ -36,14 +36,15 @@ infrastructure  implementations of ports
 ```
 net/ofatech/sciencecore/
 ├── Main.java                          plugin entry point (manifest "Main"), delegates to ModRuntime
-├── api/                               MaterialsApi, ScienceCoreApi, ScienceCoreApiProvider, ScienceCoreEvents;
+├── api/                               MaterialsApi, RadiationApi, ScienceCoreApi, ScienceCoreApiProvider,
+│                                      ScienceCoreEvents;
 │                                      offered by other mods: PlaceRadiation, RadiationSuit, RadiationRating
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Rules, Stage
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
-│   │                                  PlayerLeft, RadiationStageChanged
+│   │                                  PlayerLeft, RadiationStageChanged, RadiationCleared
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit
@@ -61,9 +62,11 @@ net/ofatech/sciencecore/
 │   ├── component/                     ModCommand, ModEventHandler, FeatureModule, ModTask,
 │   │                                  TaskSchedule, ModuleContext
 │   ├── runtime/                       ModRuntime, ComponentIndex, Injector, CapabilityRegistry,
-│   │                                  ScienceCoreApiService, MaterialsApiService
+│   │                                  ScienceCoreApiService, MaterialsApiService,
+│   │                                  RadiationApiService
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
-│   ├── radiation/                     RadiationService: each player's dose and what it does
+│   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
+│   │                                  may read and change it
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

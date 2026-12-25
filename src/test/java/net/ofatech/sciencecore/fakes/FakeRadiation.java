@@ -1,0 +1,54 @@
+package net.ofatech.sciencecore.fakes;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+import net.ofatech.sciencecore.domain.ports.game.DoseStore;
+import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
+
+/** The saves, the settings and the other mods, as far as radiation asks them. */
+public final class FakeRadiation implements DoseStore, RadiationSettings, RadiationAnswers {
+
+    public final Map<PlayerId, Dose> saved = new ConcurrentHashMap<>();
+    public boolean on = true;
+    public Optional<Double> place = Optional.empty();
+
+    @Override
+    public Optional<Dose> read(PlayerId player) {
+        return Optional.ofNullable(saved.get(player));
+    }
+
+    @Override
+    public void write(PlayerId player, Dose dose) {
+        saved.put(player, dose);
+    }
+
+    @Override
+    public boolean on() {
+        return on;
+    }
+
+    @Override
+    public Rules rules() {
+        return Rules.DEFAULT;
+    }
+
+    @Override
+    public Optional<Double> place(PlayerId player) {
+        return place;
+    }
+
+    @Override
+    public double suit(PlayerId player, String kind) {
+        return 0;
+    }
+
+    @Override
+    public Rating rating(PlayerId player, String kind) {
+        return new Rating(Optional.empty(), false);
+    }
+}

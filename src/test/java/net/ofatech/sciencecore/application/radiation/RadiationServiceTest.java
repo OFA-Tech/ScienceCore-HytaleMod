@@ -9,12 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.ofatech.sciencecore.domain.event.DomainEvent;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.game.DoseStore;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
@@ -216,7 +218,13 @@ class RadiationServiceTest {
     }
 
     private RadiationService service() {
-        return new RadiationService(world, world, world, event -> heard.add((RadiationStageChanged) event));
+        return new RadiationService(world, world, world, new EventPublisher() {
+            @Override
+            public <E extends DomainEvent> E publish(E event) {
+                heard.add((RadiationStageChanged) event);
+                return event;
+            }
+        });
     }
 
     /** One player's body, its save, the settings and the other mods. */

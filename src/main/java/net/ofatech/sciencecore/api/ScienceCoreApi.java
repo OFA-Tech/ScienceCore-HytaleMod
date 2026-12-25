@@ -14,7 +14,7 @@ import net.ofatech.sciencecore.domain.science.Calculations;
 public interface ScienceCoreApi {
 
     /** Version of this API contract (semantic versioning). */
-    String VERSION = "1.0.0";
+    String VERSION = "1.1.0";
 
     /**
      * @return the running API
@@ -37,6 +37,12 @@ public interface ScienceCoreApi {
 
     /** @return the materials all mods share, and their values */
     MaterialsApi materials();
+
+    /**
+     * @return the radiation doses of the players online
+     * @since API 1.1.0
+     */
+    RadiationApi radiation();
 
     /** @return the science calculations; they also work without a server, see {@link Calculations#get()} */
     default Calculations calculations() {

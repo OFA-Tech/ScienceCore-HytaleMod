@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.ofatech.sciencecore.api.MaterialsApi;
+import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.science.Calculations;
@@ -161,7 +162,7 @@ class DocsTest extends RuntimeTestBase {
     @Test
     void everyMethodOfTheApiIsNamed() throws IOException {
         String docs = Files.readString(Path.of("docs/api.md"));
-        for (Class<?> api : List.of(ScienceCoreApi.class, MaterialsApi.class)) {
+        for (Class<?> api : List.of(ScienceCoreApi.class, MaterialsApi.class, RadiationApi.class)) {
             assertThat(Arrays.stream(api.getMethods()).map(method -> "`" + method.getName() + "("))
                     .as(api.getSimpleName())
                     .allSatisfy(name -> assertThat(docs).contains(name));

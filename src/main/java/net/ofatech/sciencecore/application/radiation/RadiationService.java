@@ -4,15 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
-import net.ofatech.sciencecore.domain.event.DomainEvent;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.game.DoseStore;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
@@ -30,14 +29,14 @@ public final class RadiationService {
     private final DoseStore store;
     private final RadiationSettings settings;
     private final RadiationAnswers answers;
-    private final Consumer<DomainEvent> events;
+    private final EventPublisher publisher;
 
     public RadiationService(
-            DoseStore store, RadiationSettings settings, RadiationAnswers answers, Consumer<DomainEvent> events) {
+            DoseStore store, RadiationSettings settings, RadiationAnswers answers, EventPublisher publisher) {
         this.store = store;
         this.settings = settings;
         this.answers = answers;
-        this.events = events;
+        this.publisher = publisher;
     }
 
     /** One second of one player's life. */
@@ -121,7 +120,13 @@ public final class RadiationService {
         }
     }
 
-    private void change(PlayerId player, UnaryOperator<Dose> how) {
+    public void leaveAll() {
+        players.keySet().forEach(this::leave);
+    }
+
+    record Change(Dose before, Dose now) {}
+
+    Change change(PlayerId player, UnaryOperator<Dose> how) {
         State state = state(player);
         Dose before;
         Dose now;
@@ -132,6 +137,7 @@ public final class RadiationService {
             save(player, state);
         }
         tell(player, before, now);
+        return new Change(before, now);
     }
 
     private double slowRate(PlayerId player, State state) {
@@ -165,7 +171,7 @@ public final class RadiationService {
     /** Never called while a player's state is locked, because listeners may ask for it. */
     private void tell(PlayerId player, Dose before, Dose now) {
         if (before.stage() != now.stage()) {
-            events.accept(new RadiationStageChanged(player, before.stage(), now.stage()));
+            publisher.publish(new RadiationStageChanged(player, before.stage(), now.stage()));
         }
     }
 

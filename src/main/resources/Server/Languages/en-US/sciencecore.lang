@@ -235,3 +235,7 @@ settings.radiation_speed = Speed of quick radiation
 settings.radiation_speed.desc = How fast strong sources give a dose. 1 is normal, 2 is twice as fast.
 settings.radiation_length = Length of the radiation sickness
 settings.radiation_length.desc = How long the sickness lasts. 1 is normal, 2 is twice as long.
+history.what.dose = {player}: radiation dose
+errors.radiation.forbidden = Only admins can see other players' doses and change doses.
+errors.radiation.bad_number = That number can't be used. The most is {most}.
+errors.radiation.not_online = That player is not online.

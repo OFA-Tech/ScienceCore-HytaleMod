@@ -235,3 +235,7 @@ settings.radiation_speed = Velocidade da radiação rápida
 settings.radiation_speed.desc = Com que rapidez fontes fortes dão uma dose. 1 é normal, 2 é o dobro.
 settings.radiation_length = Duração da doença da radiação
 settings.radiation_length.desc = Quanto tempo a doença dura. 1 é normal, 2 é o dobro.
+history.what.dose = {player}: dose de radiação
+errors.radiation.forbidden = Só administradores podem ver as doses de outros jogadores e mudar doses.
+errors.radiation.bad_number = Esse número não pode ser usado. O máximo é {most}.
+errors.radiation.not_online = Esse jogador não está online.

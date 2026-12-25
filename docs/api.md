@@ -7,8 +7,9 @@ API survives Hytale updates.
 
 | Type | Purpose |
 |---|---|
-| `ScienceCoreApi` | entry point: `get()`, `find()`, `apiVersion()`, `events()`, `materials()`, `calculations()` |
+| `ScienceCoreApi` | entry point: `get()`, `find()`, `apiVersion()`, `events()`, `materials()`, `radiation()`, `calculations()` |
 | `MaterialsApi` | the materials all mods share, see [Materials](#materials) |
+| `RadiationApi` | the radiation doses of the players online, see [Radiation](#radiation) |
 | `Calculations` | science calculations, see [Calculations](#calculations) |
 | `ScienceCoreEvents` | `subscribe(eventType, listener)` returning a closable `Subscription` |
 
@@ -101,6 +102,28 @@ When you act because a player asked, use `actingFor(player)` first: then only pl
 `ofatech.sciencecore.admin` may change this server's values, and History names the player. It does not limit what you
 add or link yourself. A recipe asks for a linked item with the tag `Material=sciencecore:iron/dust`.
 `MaterialChanged` on the events bus says when a material, an item or a liquid changed.
+
+## Radiation
+
+A player has two doses, and one is never turned into the other: the quick dose of strong sources in Gy, which makes sick,
+and the slow dose of places in mSv, which fills the game bar. `Dose.real()` is what a body would really have received.
+
+```java
+RadiationApi radiation = ScienceCoreApi.get().radiation();
+radiation.add("mymod", player, 0.5); // Gy, all at once
+```
+
+| To | Use |
+|---|---|
+| Read | `dose(player)`, `placeRate(player)`: real mSv per day, empty if it is unknown |
+| Give and heal | `add(modId, player, gray)`, `treat(modId, player, medicines)`; both are in the log |
+| Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
+| Act because a player asked | `actingFor(player)`: they read their own dose, and only admins read others or change any |
+
+Your mod can also answer questions, through a ControlCore link: `PlaceRadiation` says how strong the radiation of a place is,
+`RadiationSuit` what a worn suit stops, and `RadiationRating` how a body stands up to it. An impossible answer counts as a
+failure of your mod. `RadiationStageChanged` on the events bus says that a sickness began, went on or ended, and
+`RadiationCleared` that an admin or a mod took a dose away: empty your own meter then, if you have one.
 
 ## Calculations
 
