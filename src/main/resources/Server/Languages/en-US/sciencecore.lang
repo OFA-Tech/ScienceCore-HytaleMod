@@ -34,6 +34,7 @@ materials.kind.boiling_point = Boiling point
 materials.kind.higher_heating_value_mass = Higher heating value by mass
 materials.kind.higher_heating_value_volume = Higher heating value by volume
 material.water = Water
+material.steam = Steam
 material.lava = Lava
 material.bronze = Bronze
 material.adamantite = Adamantite

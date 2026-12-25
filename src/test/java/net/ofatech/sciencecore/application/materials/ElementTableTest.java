@@ -125,7 +125,7 @@ class ElementTableTest {
         List<String> ids = all.stream().map(Material::id).toList();
         BundledTranslations bundled = new BundledTranslations();
 
-        assertThat(ids).hasSize(138).doesNotHaveDuplicates();
+        assertThat(ids).hasSize(139).doesNotHaveDuplicates();
         for (String language : Texts.LANGUAGES) {
             assertThat(bundled.messages(language).keySet())
                     .as(language)

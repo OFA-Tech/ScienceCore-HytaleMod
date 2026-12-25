@@ -68,6 +68,11 @@ final class BuiltInMaterials {
                         .withValue(
                                 "sciencecore:boiling-point",
                                 MaterialValue.of(373.15, USGS).withConditions("1 atm")),
+                Material.compound("sciencecore:steam", Text.key("sciencecore.material.steam", "Steam"))
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.of(0.00059773, "National Bureau of Standards (1939)")
+                                        .withConditions("saturated, 100 \u00b0C, 1 atm")),
                 // Its density depends on the bubbles in it, so this is the range of one flow.
                 Material.mixture("sciencecore:lava", Text.key("sciencecore.material.lava", "Lava"), List.of())
                         .withValue(

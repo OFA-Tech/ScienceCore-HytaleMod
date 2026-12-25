@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements and 20 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements and 21 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -13,6 +13,7 @@ example `sciencecore:iron`.
 | Material | Id | Sort |
 |---|---|---|
 | Water | `sciencecore:water` | Compound |
+| Steam | `sciencecore:steam` | Compound |
 | Lava | `sciencecore:lava` | Mixture |
 | Bronze | `sciencecore:bronze` | Mixture |
 | Adamantite | `sciencecore:adamantite` | Only in the game |
@@ -47,6 +48,9 @@ example `sciencecore:iron`.
 Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
 Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and
 lava come from the U.S. Geological Survey.
+
+Steam has only a density, for saturated steam at 100 °C and 1 atm. At another temperature or pressure it is different.
+The number comes from the National Bureau of Standards (1939), today called NIST.
 
 The fuels have only a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
 holds. Coals and coke have it by mass, the other fuels by volume, as the source gives it. The lower heating value, without

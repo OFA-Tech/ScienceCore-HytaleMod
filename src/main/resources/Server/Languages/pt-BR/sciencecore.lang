@@ -34,6 +34,7 @@ materials.kind.boiling_point = Ponto de ebulição
 materials.kind.higher_heating_value_mass = Poder calorífico superior por massa
 materials.kind.higher_heating_value_volume = Poder calorífico superior por volume
 material.water = Água
+material.steam = Vapor de Água
 material.lava = Lava
 material.bronze = Bronze
 material.adamantite = Adamantita

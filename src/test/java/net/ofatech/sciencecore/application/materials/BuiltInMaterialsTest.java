@@ -29,6 +29,20 @@ class BuiltInMaterialsTest {
                                 MaterialValue.of(373.15, USGS).withConditions("1 atm")));
     }
 
+    /**
+     * 1 g fills 1,673.0 cm3 at 100 degrees Celsius and 1.03323 kg/cm2, which is 1 atm: National Bureau of Standards,
+     * Research Paper 1229 (1939), table 2.
+     */
+    @Test
+    void steamHasOnlyADensityAndItNamesTemperatureAndPressure() {
+        assertThat(values("steam")).containsOnlyKeys("sciencecore:density");
+        MaterialValue density = values("steam").get("sciencecore:density");
+        assertThat(1 / density.low()).isCloseTo(1673.0, within(0.05));
+        assertThat(density.high()).isEqualTo(density.low());
+        assertThat(density.conditions()).isEqualTo("saturated, 100 \u00b0C, 1 atm");
+        assertThat(density.source()).isEqualTo("National Bureau of Standards (1939)");
+    }
+
     /** 330 to 2,600 kg/m3: USGS Professional Paper 1350, chapter 58, page 1570. */
     @Test
     void lavaHasOnlyTheDensityRangeOfTheFlowItWasSeenIn() {
