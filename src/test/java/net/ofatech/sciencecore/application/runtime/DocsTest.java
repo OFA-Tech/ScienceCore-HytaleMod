@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
 /** The examples in docs/api.md are the code between the markers here, so they compile and do what they say. */
 class DocsTest extends RuntimeTestBase {
 
-    /** How the javadoc names a source: a title from NASA or the USGS in quotes, or one of these by name. */
-    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS)[^\".]*\"([^\"]+)\""
+    /** How the javadoc names a source: a title from NASA, the USGS or OSHA in quotes, or one of these by name. */
+    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS|OSHA)[^\".]*\"([^\"]+)\""
             + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes");
 
     @Test

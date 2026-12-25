@@ -22,4 +22,4 @@ The ids are on [Materials](Materials).
 
 ## Calculations
 
-Heat, gases, gravity, orbits and light, with a source for every formula. See [Calculations](Calculations).
+Heat, gases, gravity, orbits, light and radiation, with a source for every formula. See [Calculations](Calculations).

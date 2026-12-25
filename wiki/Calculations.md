@@ -31,6 +31,9 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `light().sunlight` | Sunlight at a distance from a star |
 | `light().apparentRadius` | How big a ball looks in the sky |
 | `light().covered` | Share of one disc that another covers, as in an eclipse |
+| `radiation().atDistance` | Radiation at another distance from a small source |
+| `radiation().left` | What is left of a radioactive material after some time |
+| `radiation().behindShield` | Radiation behind a shield, for a narrow beam |
 
 ## Units
 
@@ -43,6 +46,7 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Length: `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`
 - Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`
+- Radiation: `GRAY`, `SIEVERT`, `BECQUEREL`. They do not convert into each other
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
 not know a value, skip the calculation. Never pass 0 for it. The

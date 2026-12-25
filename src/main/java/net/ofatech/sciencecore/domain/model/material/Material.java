@@ -30,7 +30,7 @@ public record Material(
 
     /** The sorts of material. */
     public enum Type {
-        /** One of the 118 elements. */
+        /** One of the 118 elements, or one isotope of it, such as uranium-235. */
         ELEMENT,
         /** Several materials mixed, alloys too. */
         MIXTURE,

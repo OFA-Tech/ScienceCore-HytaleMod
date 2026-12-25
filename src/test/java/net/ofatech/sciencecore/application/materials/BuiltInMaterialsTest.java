@@ -176,6 +176,30 @@ class BuiltInMaterialsTest {
                 .isCloseTo(1, within(1e-9));
     }
 
+    /** U.S. Geological Survey, "Radiometric Time Scale": "Currently Accepted Half-Life Values", and carbon-14 in the text. */
+    @ParameterizedTest
+    @CsvSource({
+        "uranium-238, U, 92, 4.5e9",
+        "uranium-235, U, 92, 704e6",
+        "thorium-232, Th, 90, 14.0e9",
+        "rubidium-87, Rb, 37, 48.8e9",
+        "potassium-40, K, 19, 1.25e9",
+        "samarium-147, Sm, 62, 106e9",
+        "carbon-14, C, 6, 5730"
+    })
+    void anIsotopeHasItsElementAndOnlyAHalfLife(String isotope, String symbol, int number, double years) {
+        assertThat(material(isotope).type()).isEqualTo(Material.Type.ELEMENT);
+        assertThat(material(isotope).element()).contains(new Material.Element(symbol, number));
+        assertThat(values(isotope)).containsOnly(Map.entry("sciencecore:half-life", MaterialValue.of(years, USGS)));
+    }
+
+    @Test
+    void onlyTheSevenIsotopesHaveAHalfLife() {
+        assertThat(BuiltInMaterials.materials())
+                .filteredOn(material -> material.values().containsKey("sciencecore:half-life"))
+                .hasSize(7);
+    }
+
     /** Hytale does not say which mineral its ores are, so we do not either. */
     @Test
     void noItemOfHytaleIsLinkedToAMineral() {

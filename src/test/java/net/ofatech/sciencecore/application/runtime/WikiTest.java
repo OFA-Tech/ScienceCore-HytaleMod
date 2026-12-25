@@ -99,13 +99,22 @@ class WikiTest extends RuntimeTestBase {
                                         + material.type().name().toLowerCase(Locale.ROOT))
                                 + " |")
                         .toList());
+        List<Material> isotopes = materials.all().stream()
+                .filter(material -> material.values().containsKey("sciencecore:half-life"))
+                .toList();
+        assertThat(rows("Materials", "| Isotope |"))
+                .extracting(row -> row.substring(0, row.lastIndexOf('|', row.length() - 2)))
+                .containsExactlyInAnyOrderElementsOf(isotopes.stream()
+                        .map(material -> "| " + material.name().fallbackText() + " | `" + material.id() + "` ")
+                        .toList());
         assertThat(rows("Materials", "| Value |"))
                 .containsExactlyInAnyOrderElementsOf(materials.kinds().stream()
                         .map(kind ->
                                 "| " + kind.name().fallbackText() + " | `" + kind.id() + "` | " + kind.unit() + " |")
                         .toList());
         assertThat(page("Materials"))
-                .contains((materials.all().size() - others.size()) + " elements and " + others.size() + " more");
+                .contains((materials.all().size() - others.size() - isotopes.size()) + " elements, " + isotopes.size()
+                        + " isotopes and " + others.size() + " more");
     }
 
     @Test

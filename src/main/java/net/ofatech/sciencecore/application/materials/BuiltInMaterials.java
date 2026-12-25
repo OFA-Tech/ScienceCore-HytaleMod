@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.application.materials;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -58,13 +59,37 @@ final class BuiltInMaterials {
                         Text.key(
                                 "sciencecore.materials.kind.higher_heating_value_volume",
                                 "Higher heating value by volume"),
-                        "MJ/L"));
+                        "MJ/L"),
+                new ValueKind(
+                        "sciencecore:half-life", Text.key("sciencecore.materials.kind.half_life", "Half-life"), "yr"));
     }
 
     static List<Material> materials() {
-        return Stream.of(ElementTable.read(), others(), alloys(), minerals(), fuels())
+        return Stream.of(ElementTable.read(), isotopes(), others(), alloys(), minerals(), fuels())
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    /** Each a material of its own, because the isotopes of one element have different half-lives. */
+    private static List<Material> isotopes() {
+        return List.of(
+                isotope("Uranium", "U", 92, 238, 4.5e9),
+                isotope("Uranium", "U", 92, 235, 704e6),
+                isotope("Thorium", "Th", 90, 232, 14.0e9),
+                isotope("Rubidium", "Rb", 37, 87, 48.8e9),
+                isotope("Potassium", "K", 19, 40, 1.25e9),
+                isotope("Samarium", "Sm", 62, 147, 106e9),
+                isotope("Carbon", "C", 6, 14, 5730));
+    }
+
+    private static Material isotope(String element, String symbol, int number, int mass, double years) {
+        String key = element.toLowerCase(Locale.ROOT);
+        return Material.element(
+                        "sciencecore:" + key + "-" + mass,
+                        Text.key("sciencecore.material." + key + "_" + mass, element + "-" + mass),
+                        symbol,
+                        number)
+                .withValue("sciencecore:half-life", MaterialValue.of(years, USGS));
     }
 
     private static List<Material> others() {

@@ -66,6 +66,20 @@ class UnitTest {
                 .hasMessageContaining("POWER");
     }
 
+    /** NIST Special Publication 330, table 4: Gy and Sv are both J/kg, but not the same thing. Bq is 1/s. */
+    @ParameterizedTest
+    @CsvSource({"GRAY, Gy", "SIEVERT, Sv", "BECQUEREL, Bq"})
+    void theUnitsOfRadiationAreSiUnitsAndNeverMixed(Unit unit, String symbol) {
+        assertThat(unit.symbol()).isEqualTo(symbol);
+        assertThat(unit.toSi(1)).isEqualTo(1);
+        assertThatThrownBy(() -> unit.toSi(-1)).isInstanceOf(DomainException.class);
+        for (Unit other : Unit.values()) {
+            if (other != unit) {
+                assertThatThrownBy(() -> unit.to(other, 1)).as(other.name()).isInstanceOf(DomainException.class);
+            }
+        }
+    }
+
     @Test
     void energyGivenOffMayBeBelowZero() {
         assertThat(Unit.KILOJOULE.toSi(-2)).isEqualTo(-2000);

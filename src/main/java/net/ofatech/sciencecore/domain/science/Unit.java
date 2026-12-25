@@ -54,7 +54,14 @@ public enum Unit {
     SECOND(Quantity.TIME, "s", 1),
     MINUTE(Quantity.TIME, "min", 60),
     HOUR(Quantity.TIME, "h", 3_600),
-    DAY(Quantity.TIME, "d", 86_400);
+    DAY(Quantity.TIME, "d", 86_400),
+
+    /** Energy of radiation taken in by each kilogram. NIST Special Publication 330, section 2, for all three. */
+    GRAY(Quantity.ABSORBED_DOSE, "Gy", 1),
+    /** A dose weighed by the harm it does. Also J/kg, but never the same as a gray. */
+    SIEVERT(Quantity.DOSE_EQUIVALENT, "Sv", 1),
+    /** One decay a second. */
+    BECQUEREL(Quantity.ACTIVITY, "Bq", 1);
 
     /** What a unit measures. */
     public enum Quantity {
@@ -66,7 +73,10 @@ public enum Unit {
         POWER,
         LENGTH,
         MASS,
-        TIME
+        TIME,
+        ABSORBED_DOSE,
+        DOSE_EQUIVALENT,
+        ACTIVITY
     }
 
     private final Quantity quantity;

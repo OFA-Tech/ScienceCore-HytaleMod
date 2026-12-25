@@ -15,6 +15,7 @@ public final class Calculations {
     private final Gravity gravity = new Gravity();
     private final Orbits orbits = new Orbits();
     private final Light light = new Light();
+    private final Radiation radiation = new Radiation();
 
     private Calculations() {}
 
@@ -40,5 +41,9 @@ public final class Calculations {
 
     public Light light() {
         return light;
+    }
+
+    public Radiation radiation() {
+        return radiation;
     }
 }

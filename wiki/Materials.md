@@ -1,12 +1,28 @@
 # Materials
 
-ScienceCore knows 118 elements and 46 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements, 7 isotopes and 46 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
 
 All 118 elements of the periodic table, from hydrogen to oganesson. The id is the English name in lower case, for
 example `sciencecore:iron`.
+
+## The isotopes
+
+An isotope is one kind of atom of an element. These seven are radioactive, and each has only a half-life: the time until
+half of it is gone. The card of the element itself says "unknown", because its isotopes differ. The numbers come from the
+U.S. Geological Survey. They do nothing to players.
+
+| Isotope | Id | Half-life |
+|---|---|---|
+| Uranium-238 | `sciencecore:uranium-238` | 4.5 billion years |
+| Uranium-235 | `sciencecore:uranium-235` | 704 million years |
+| Thorium-232 | `sciencecore:thorium-232` | 14.0 billion years |
+| Rubidium-87 | `sciencecore:rubidium-87` | 48.8 billion years |
+| Potassium-40 | `sciencecore:potassium-40` | 1.25 billion years |
+| Samarium-147 | `sciencecore:samarium-147` | 106 billion years |
+| Carbon-14 | `sciencecore:carbon-14` | 5,730 years |
 
 ## The others
 
@@ -69,6 +85,7 @@ example `sciencecore:iron`.
 | Boiling point | `sciencecore:boiling-point` | K |
 | Higher heating value by mass | `sciencecore:higher-heating-value-mass` | MJ/kg |
 | Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
+| Half-life | `sciencecore:half-life` | yr |
 
 Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
 Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and

@@ -111,11 +111,16 @@ double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
 GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
 ```
 
-`heat()`, `gas()`, `gravity()`, `orbits()` and `light()` hold the formulas. Each names its source in its javadoc:
+`heat()`, `gas()`, `gravity()`, `orbits()`, `light()` and `radiation()` hold the formulas. Each names its source in its javadoc:
 a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.
+
+`radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
+Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
+beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
+`sciencecore:uranium-235` and `sciencecore:uranium-238` are materials of their own, and plain `sciencecore:uranium` has none.
 
 Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value.
 
@@ -150,3 +155,4 @@ A value can also be a range: `low()` and `high()` differ then.
 | NASA, Introduction to On-Orbit Thermal Environments, 2014 | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
 | NASA, The Inverse Square Law of Light | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |
 | USGS, Specific Heat Capacity and Water | https://www.usgs.gov/special-topics/water-science-school/science/specific-heat-capacity-and-water | 2026-12-25 |
+| OSHA, Ionizing Radiation Equations | https://www.osha.gov/ionizing-radiation/introduction/ionizing-radiation-equations | 2026-12-25 |

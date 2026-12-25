@@ -85,7 +85,7 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
         assertThat(cards(hub)).hasSize(30);
         assertThat(all(hub, Paragraph.class))
                 .extracting(line -> words(line.text()))
-                .containsExactly("Showing 30 of 164. Search to find the others.");
+                .containsExactly("Showing 30 of 171. Search to find the others.");
     }
 
     @Test
@@ -134,6 +134,16 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
                 .contains("Los Alamos National Laboratory")
                 .contains("corrected from")
                 .contains("g/L");
+    }
+
+    @Test
+    void aHalfLifeIsOnTheCardInYearsWithItsSource() {
+        assertThat(fact(
+                        opened(guest, "sciencecore:uranium-235"),
+                        "value:sciencecore:uranium-235/sciencecore:half-life"))
+                .isEqualTo("704000000 yr (U.S. Geological Survey)");
+        assertThat(fact(opened(guest, "sciencecore:uranium"), "value:sciencecore:uranium/sciencecore:half-life"))
+                .isEqualTo("unknown");
     }
 
     @Test
