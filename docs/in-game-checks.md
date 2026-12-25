@@ -22,6 +22,6 @@ checks in this order. To open the page: **Ctrl+F**, **Mod Hub**, **Materials**.
 | SC-12 | Set the game to Portuguese, then to Spanish, and open the page | The names, labels and the refusal of SC-07 are in that language, with their accents | The `.lang` files, `Texts` |
 | SC-13 | Let the admin and the player search for different things at the same time | Each keeps their own search. It is empty after leaving and joining again | `MaterialsHubPage` |
 | SC-14 | As the admin, open ControlCore's Health tab | No clash that names ScienceCore | `HytaleMaterialIds` |
-| SC-15 | With a mod whose recipe asks for the tag `Material=sciencecore:iron/bar`, open that recipe's bench | The Iron Bar is accepted. Use a ControlCore without its own materials: until then both mods set this tag | `HytaleGameItems` |
+| SC-15 | With a mod whose recipe asks for the tag `Material=sciencecore:iron/bar`, open that recipe's bench | The Iron Bar is accepted | `HytaleGameItems` |
 
 The calculations have nothing to check in the game: they do not use it.
