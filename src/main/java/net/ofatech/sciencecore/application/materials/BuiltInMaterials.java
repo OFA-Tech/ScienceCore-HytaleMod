@@ -1,11 +1,15 @@
 package net.ofatech.sciencecore.application.materials;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.model.material.Material;
 import net.ofatech.sciencecore.domain.model.material.Material.Part;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
+import net.ofatech.sciencecore.domain.model.material.MaterialValue.Basis;
 import net.ofatech.sciencecore.domain.model.material.ValueKind;
 
 /** The elements and what Hytale itself has. A value stays unknown until a source we may use gives it. */
@@ -19,6 +23,12 @@ final class BuiltInMaterials {
     private static final double BARREL_LITRES = 158.987294928;
     private static final double SHORT_TON_KG = 907.18474;
     private static final double THOUSAND_CUBIC_FEET_LITRES = 28_316.846592;
+
+    private static final Map<String, Double> ATOMIC_WEIGHTS = ElementTable.read().stream()
+            .filter(element -> element.values().containsKey("sciencecore:atomic-weight"))
+            .collect(Collectors.toMap(
+                    Material::id,
+                    element -> element.values().get("sciencecore:atomic-weight").low()));
 
     private BuiltInMaterials() {}
 
@@ -52,7 +62,7 @@ final class BuiltInMaterials {
     }
 
     static List<Material> materials() {
-        return Stream.of(ElementTable.read(), others(), alloys(), fuels())
+        return Stream.of(ElementTable.read(), others(), alloys(), minerals(), fuels())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -140,6 +150,99 @@ final class BuiltInMaterials {
     private static MaterialValue bureau(double value, int year, String conditions) {
         return MaterialValue.of(value, "National Bureau of Standards (" + year + ")")
                 .withConditions(conditions);
+    }
+
+    /** Each with its formula and the one density of its crystal. Which mineral an ore of Hytale is, Hytale does not say. */
+    private static List<Material> minerals() {
+        return List.of(
+                mineral("hematite", "Hematite", 5.2749, "25 \u00b0C", atoms("iron", 2), atoms("oxygen", 3)),
+                mineral("magnetite", "Magnetite", 5.2003, "22 \u00b0C", atoms("iron", 3), atoms("oxygen", 4)),
+                mineral(
+                        "chalcopyrite",
+                        "Chalcopyrite",
+                        4.0878,
+                        "sample CuFeS1.90, room temperature",
+                        atoms("copper", 1),
+                        atoms("iron", 1),
+                        atoms("sulfur", 2)),
+                mineral("chalcocite", "Chalcocite", 5.7924, "room temperature", atoms("copper", 2), atoms("sulfur", 1)),
+                mineral(
+                        "bornite",
+                        "Bornite",
+                        5.091,
+                        "natural sample, room temperature",
+                        atoms("copper", 5),
+                        atoms("iron", 1),
+                        atoms("sulfur", 4)),
+                mineral(
+                        "malachite",
+                        "Malachite",
+                        4.030,
+                        "25 \u00b0C",
+                        atoms("copper", 2),
+                        atoms("oxygen", 5),
+                        atoms("hydrogen", 2),
+                        atoms("carbon", 1)),
+                mineral("acanthite", "Acanthite", 7.248, "25 \u00b0C", atoms("silver", 2), atoms("sulfur", 1)),
+                mineral("linnaeite", "Linnaeite", 4.8772, "room temperature", atoms("cobalt", 3), atoms("sulfur", 4)),
+                mineral(
+                        "thorite",
+                        "Thorite",
+                        6.668,
+                        "room temperature",
+                        atoms("thorium", 1),
+                        atoms("silicon", 1),
+                        atoms("oxygen", 4)),
+                mineral("corundum", "Corundum", 3.9869, "25 \u00b0C", atoms("aluminum", 2), atoms("oxygen", 3)),
+                mineral(
+                        "beryl",
+                        "Beryl",
+                        2.641,
+                        "natural sample, 25 \u00b0C",
+                        atoms("beryllium", 3),
+                        atoms("aluminum", 2),
+                        atoms("silicon", 6),
+                        atoms("oxygen", 18)),
+                mineral("halite", "Halite", 2.1634, "26 \u00b0C", atoms("sodium", 1), atoms("chlorine", 1)),
+                mineral(
+                        "calcite",
+                        "Calcite",
+                        2.7100,
+                        "26 \u00b0C",
+                        atoms("calcium", 1),
+                        atoms("carbon", 1),
+                        atoms("oxygen", 3)));
+    }
+
+    /** Some of the atoms of a formula: 2 iron and 3 oxygen in Fe2O3. */
+    private record Atoms(String element, int count) {
+
+        double weight() {
+            return count * ATOMIC_WEIGHTS.get(element);
+        }
+    }
+
+    private static Atoms atoms(String element, int count) {
+        return new Atoms("sciencecore:" + element, count);
+    }
+
+    private static Material mineral(String key, String name, double density, String conditions, Atoms... formula) {
+        double weight = Stream.of(formula).mapToDouble(Atoms::weight).sum();
+        List<Part> madeOf = Stream.of(formula)
+                .map(atoms -> Part.of(atoms.element(), atoms.weight() / weight))
+                .toList();
+        return new Material(
+                        "sciencecore:" + key,
+                        Text.key("sciencecore.material." + key, name),
+                        Material.Type.COMPOUND,
+                        Optional.empty(),
+                        madeOf,
+                        Map.of())
+                .withValue(
+                        "sciencecore:density",
+                        MaterialValue.of(density, USGS)
+                                .withBasis(Basis.PREDICTED)
+                                .withConditions("calculated from X-ray data for the pure crystal, " + conditions));
     }
 
     /** Only what EIA gives: the higher heating value, for a volume or a mass. The rest is unknown. */

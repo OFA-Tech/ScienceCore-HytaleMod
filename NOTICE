@@ -64,6 +64,33 @@ ethanol from W. J. Piel, "Oxygenate Flexibility for Future Fuels", ARCO Chemical
 ScienceCore changed the units to MJ per litre and MJ per kilogram. The U.S. Energy Information Administration does not
 endorse ScienceCore.
 
+U.S. Geological Survey: densities of minerals
+---------------------------------------------
+
+Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-12-25.
+
+- R. A. Robie, P. M. Bethke and K. M. Beardsley, "Selected X-ray crystallographic data, molar volumes, and densities of
+  minerals and related substances", U.S. Geological Survey Bulletin 1248 (1967), https://doi.org/10.3133/b1248, in g/cm3:
+  hematite 5.2749 at 25 degrees Celsius;
+  magnetite 5.2003 at 22 degrees Celsius;
+  chalcopyrite 4.0878 (sample CuFeS1.90, room temperature);
+  chalcocite 5.7924 (room temperature);
+  bornite 5.091 (natural sample, room temperature);
+  malachite 4.030 at 25 degrees Celsius;
+  acanthite 7.248 at 25 degrees Celsius;
+  linnaeite 4.8772 (room temperature);
+  thorite 6.668 (room temperature);
+  corundum 3.9869 at 25 degrees Celsius;
+  beryl 2.641 (natural sample, 25 degrees Celsius);
+  halite 2.1634 at 26 degrees Celsius;
+  calcite 2.7100 at 26 degrees Celsius.
+
+The bulletin calculated these densities from X-ray measurements of the crystal. They were not weighed, and a real rock
+with the mineral in it differs. Room temperature is 25 degrees Celsius there, give or take 5.
+
+ScienceCore did not change these densities. It worked out the share of each element itself, from the formula and the atomic
+weights above. The U.S. Geological Survey does not endorse ScienceCore.
+
 National Bureau of Standards (now NIST): density of steam
 ---------------------------------------------------------
 

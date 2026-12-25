@@ -83,6 +83,11 @@ Optional<MaterialValue> density = materials.value("sciencecore:iron", "scienceco
 
 An unknown value is an empty `Optional`, never 0: decide what your mod does then.
 
+`Material.madeOf()` lists the parts of a material. In ScienceCore's own materials a share is by weight, and it is empty if
+it is not known: `sciencecore:hematite` is 0.699 iron and 0.301 oxygen, worked out from Fe₂O₃. The minerals have a density
+calculated for the pure crystal, so its `basis()` is `PREDICTED`. A block of ore holds rock too and weighs something else.
+No item is linked to a mineral; link your own with `addItem(...)`.
+
 | To | Use |
 |---|---|
 | Look | `all()`, `find(id)`, `kinds()`, `value(material, kind)` |

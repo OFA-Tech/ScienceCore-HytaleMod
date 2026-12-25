@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements and 27 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements and 40 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -26,6 +26,19 @@ example `sciencecore:iron`.
 | Carbon Steel (0.60% Carbon) | `sciencecore:carbon-steel-0-60` | Mixture |
 | Leaded Bronze (10% Tin, 20% Lead) | `sciencecore:leaded-bronze` | Mixture |
 | Titanium Ti-6Al-4V | `sciencecore:ti-6al-4v` | Mixture |
+| Hematite | `sciencecore:hematite` | Compound |
+| Magnetite | `sciencecore:magnetite` | Compound |
+| Chalcopyrite | `sciencecore:chalcopyrite` | Compound |
+| Chalcocite | `sciencecore:chalcocite` | Compound |
+| Bornite | `sciencecore:bornite` | Compound |
+| Malachite | `sciencecore:malachite` | Compound |
+| Acanthite | `sciencecore:acanthite` | Compound |
+| Linnaeite | `sciencecore:linnaeite` | Compound |
+| Thorite | `sciencecore:thorite` | Compound |
+| Corundum | `sciencecore:corundum` | Compound |
+| Beryl | `sciencecore:beryl` | Compound |
+| Halite | `sciencecore:halite` | Compound |
+| Calcite | `sciencecore:calcite` | Compound |
 | Gasoline | `sciencecore:gasoline` | Mixture |
 | Diesel | `sciencecore:diesel` | Mixture |
 | Kerosene | `sciencecore:kerosene` | Mixture |
@@ -61,6 +74,28 @@ The number comes from the National Bureau of Standards (1939), today called NIST
 The six alloys each have one value, measured on a sample of that make-up. The two brasses, the two carbon steels and the
 leaded bronze have a density. Ti-6Al-4V has a melting point: the temperature where it starts to melt. The numbers come from
 the National Bureau of Standards (1921 to 1977). An alloy with another make-up or treatment differs.
+
+The minerals have only a density. It is calculated from X-ray data for the pure crystal, so a real piece of ore, with rock in
+it, differs. The numbers come from the U.S. Geological Survey. The card of a mineral shows the share of each element by
+weight, worked out from its formula:
+
+| Mineral | Formula |
+|---|---|
+| Hematite | Fe₂O₃ |
+| Magnetite | Fe₃O₄ |
+| Chalcopyrite | CuFeS₂ |
+| Chalcocite | Cu₂S |
+| Bornite | Cu₅FeS₄ |
+| Malachite | Cu₂(OH)₂CO₃ |
+| Acanthite | Ag₂S |
+| Linnaeite | Co₃S₄ |
+| Thorite | ThSiO₄ |
+| Corundum | Al₂O₃ |
+| Beryl | Be₃Al₂Si₆O₁₈ |
+| Halite | NaCl |
+| Calcite | CaCO₃ |
+
+The chalcopyrite that was measured had a little less sulfur than its formula: CuFeS1.90. No item is linked to a mineral.
 
 The fuels have only a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
 holds. Coals and coke have it by mass, the other fuels by volume, as the source gives it. The lower heating value, without

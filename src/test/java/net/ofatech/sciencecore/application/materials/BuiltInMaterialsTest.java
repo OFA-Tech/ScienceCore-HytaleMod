@@ -3,9 +3,15 @@ package net.ofatech.sciencecore.application.materials;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.ofatech.sciencecore.domain.model.material.Material;
+import net.ofatech.sciencecore.domain.model.material.MaterialForm;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
+import net.ofatech.sciencecore.domain.model.material.MaterialValue.Basis;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.materials.HytaleMaterialIds;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -88,6 +94,102 @@ class BuiltInMaterialsTest {
     }
 
     /**
+     * U.S. Geological Survey Bulletin 1248 (1967), pages 42 to 65: density, temperature and whether the sample was a
+     * natural one. "Room" is 25 degrees Celsius, give or take 5 (page 2).
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "hematite, 5.2749, '25 \u00b0C'",
+        "magnetite, 5.2003, '22 \u00b0C'",
+        "chalcopyrite, 4.0878, 'sample CuFeS1.90, room temperature'",
+        "chalcocite, 5.7924, room temperature",
+        "bornite, 5.091, 'natural sample, room temperature'",
+        "malachite, 4.030, '25 \u00b0C'",
+        "acanthite, 7.248, '25 \u00b0C'",
+        "linnaeite, 4.8772, room temperature",
+        "thorite, 6.668, room temperature",
+        "corundum, 3.9869, '25 \u00b0C'",
+        "beryl, 2.641, 'natural sample, 25 \u00b0C'",
+        "halite, 2.1634, '26 \u00b0C'",
+        "calcite, 2.7100, '26 \u00b0C'"
+    })
+    void aMineralHasOnlyADensityAndSaysItIsCalculated(String mineral, double density, String conditions) {
+        assertThat(values(mineral))
+                .containsOnly(Map.entry(
+                        "sciencecore:density",
+                        MaterialValue.of(density, USGS)
+                                .withBasis(Basis.PREDICTED)
+                                .withConditions("calculated from X-ray data for the pure crystal, " + conditions)));
+    }
+
+    /**
+     * The formula weights are those of Bulletin 1248, but for chalcopyrite, where it has that of the sample: 183.511 is
+     * CuFeS2 added up by hand. A share of that weight, divided by the weight of one atom, is the number of atoms.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "hematite, 159.692, iron 2 oxygen 3",
+        "magnetite, 231.539, iron 3 oxygen 4",
+        "chalcopyrite, 183.511, copper 1 iron 1 sulfur 2",
+        "chalcocite, 159.144, copper 2 sulfur 1",
+        "bornite, 501.803, copper 5 iron 1 sulfur 4",
+        "malachite, 221.104, copper 2 oxygen 5 hydrogen 2 carbon 1",
+        "acanthite, 247.804, silver 2 sulfur 1",
+        "linnaeite, 305.056, cobalt 3 sulfur 4",
+        "thorite, 324.122, thorium 1 silicon 1 oxygen 4",
+        "corundum, 101.961, aluminum 2 oxygen 3",
+        "beryl, 537.505, beryllium 3 aluminum 2 silicon 6 oxygen 18",
+        "halite, 58.443, sodium 1 chlorine 1",
+        "calcite, 100.089, calcium 1 carbon 1 oxygen 3"
+    })
+    void aMineralIsMadeOfTheAtomsInItsFormula(String mineral, double formulaWeight, String formula) {
+        String[] words = formula.split(" ");
+        Map<String, Double> atoms = new LinkedHashMap<>();
+        for (int i = 0; i < words.length; i += 2) {
+            atoms.put("sciencecore:" + words[i], Double.valueOf(words[i + 1]));
+        }
+        Material material = material(mineral);
+
+        assertThat(material.type()).isEqualTo(Material.Type.COMPOUND);
+        assertThat(material.madeOf()).extracting(Material.Part::materialId).containsExactlyElementsOf(atoms.keySet());
+        assertThat(material.madeOf()).allSatisfy(part -> {
+            double atomWeight = values(part.materialId().replace("sciencecore:", ""))
+                    .get("sciencecore:atomic-weight")
+                    .low();
+            assertThat(part.share().orElseThrow() * formulaWeight / atomWeight)
+                    .as(part.materialId())
+                    .isCloseTo(atoms.get(part.materialId()), within(0.005));
+        });
+        assertThat(material.madeOf().stream()
+                        .mapToDouble(part -> part.share().orElseThrow())
+                        .sum())
+                .isCloseTo(1, within(1e-9));
+    }
+
+    /** Hytale does not say which mineral its ores are, so we do not either. */
+    @Test
+    void noItemOfHytaleIsLinkedToAMineral() {
+        List<String> minerals = Arrays.asList(
+                "hematite",
+                "magnetite",
+                "chalcopyrite",
+                "chalcocite",
+                "bornite",
+                "malachite",
+                "acanthite",
+                "linnaeite",
+                "thorite",
+                "corundum",
+                "beryl",
+                "halite",
+                "calcite");
+        assertThat(HytaleMaterialIds.items().values())
+                .extracting(MaterialForm::materialId)
+                .doesNotContainAnyElementsOf(
+                        minerals.stream().map(name -> "sciencecore:" + name).toList());
+    }
+
+    /**
      * EIA, Monthly Energy Review, September 2026, Appendix A and glossary: million Btu per barrel or short ton, and Btu
      * per cubic foot. Changed by hand with 1,055.05585262 J in a Btu, 158.987294928 L in a barrel, 28.316846592 L in a
      * cubic foot and 907.18474 kg in a short ton.
@@ -127,9 +229,12 @@ class BuiltInMaterialsTest {
     }
 
     private static Map<String, MaterialValue> values(String name) {
+        return material(name).values();
+    }
+
+    private static Material material(String name) {
         return BuiltInMaterials.materials().stream()
                 .filter(material -> material.id().equals("sciencecore:" + name))
-                .map(Material::values)
                 .findFirst()
                 .orElseThrow();
     }
