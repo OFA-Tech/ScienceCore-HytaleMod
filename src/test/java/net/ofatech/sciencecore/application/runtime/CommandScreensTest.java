@@ -56,10 +56,10 @@ class CommandScreensTest extends RuntimeTestBase {
         Set<String> labels = new TreeSet<>();
         platform.hub
                 .pages()
-                .get("sciencecore:materials")
-                .content()
-                .apply(PlayerId.of(admin.id().value()))
-                .forEach(element -> labels(element, labels));
+                .values()
+                .forEach(page -> page.content()
+                        .apply(PlayerId.of(admin.id().value()))
+                        .forEach(element -> labels(element, labels)));
 
         for (String row : rows()) {
             List<String> named = Pattern.compile("\\*\\*([^*]+)\\*\\*")

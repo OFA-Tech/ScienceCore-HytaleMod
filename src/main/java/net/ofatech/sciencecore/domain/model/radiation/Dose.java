@@ -97,6 +97,11 @@ public record Dose(
         return new Dose(nextQuick, next, next.seconds() * rules.length(), rest, bar, healsSlowly, real);
     }
 
+    /** Whether the illness follows the first sickness if nobody helps. */
+    public boolean illnessComes() {
+        return reaches(quick, ALL_STAGES);
+    }
+
     /** Share of full health the illness takes in this time. */
     public double harm(Rules rules, double seconds) {
         return stage == Stage.ILLNESS && reaches(quick, HALF_DIE)

@@ -10,6 +10,10 @@ Every command has a [screen](Screens), so nobody has to type one. The commands a
 | `/sc-material-reset <id> <value>` | Takes this server's value back | **Back to default** |
 | `/sc-material-item <id> <form> <item>` | Chooses the item that machines make | **Item machines make** |
 | `/sc-material-item-reset <id> <form>` | Takes that choice back | **Default** in the same list |
+| `/sc-dose` | Shows your own radiation doses | **Radiation** |
+| `/sc-dose-of <player>` | Shows the doses of a player who is online | **Player** |
+| `/sc-dose-set <player> <kind> <amount>` | Sets a dose: `quick` in Gy or `slow` in mSv | **Set the quick dose**, **Set the slow dose** |
+| `/sc-dose-clear <player>` | Takes both doses and the sickness away | **Clear both doses** |
 
 An example: `/sc-material-set sciencecore:iron sciencecore:density 7.9`
 
@@ -17,6 +21,6 @@ An example: `/sc-material-set sciencecore:iron sciencecore:density 7.9`
 
 | Permission | Who needs it | What it allows |
 |---|---|---|
-| `ofatech.sciencecore.admin` | Admins | Changing values and the items that machines make, on the page and by command |
+| `ofatech.sciencecore.admin` | Admins | Changing values and the items that machines make, seeing other players' radiation doses and changing doses, on the pages and by command |
 
 Looking needs no permission. The server console may do everything.

@@ -26,6 +26,9 @@
   for how discs in the sky look and cover each other) and refuse impossible input.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
+- Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places that slows
+  natural healing. They are saved, and have settings, a page in ControlCore's hub, the `/sc-dose` commands and an API
+  (`ScienceCoreApi.radiation()`). No item or block gives a dose yet, and a place only if another mod knows its radiation.
 - The API guide lists the web address of each formula's source and the day it was read, and shows how to handle a value
   that is not known (`docs/api.md`).
 - Every command has a control on a screen (`docs/commands.md`). An admin can also take back the choice of an item whose mod

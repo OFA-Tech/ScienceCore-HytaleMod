@@ -66,7 +66,7 @@ net/ofatech/sciencecore/
 │   │                                  RadiationApiService
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
 │   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
-│   │                                  may read and change it
+│   │                                  may read and change it; the hub page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

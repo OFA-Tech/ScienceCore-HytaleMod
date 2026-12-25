@@ -1,6 +1,6 @@
 # Screens
 
-Open ControlCore with **Ctrl+F** (its default key), go to **Mod Hub** and pick **Materials**.
+Open ControlCore with **Ctrl+F** (its default key), go to **Mod Hub** and pick **Materials** or **Radiation**.
 
 ## Finding a material
 
@@ -29,3 +29,16 @@ Only admins see these on a card:
 
 Each change is written in ControlCore's History with who did it. It cannot be undone from History yet: use the controls
 above.
+
+## Radiation
+
+Everyone sees their own two doses. One is never turned into the other:
+
+- **Quick dose** comes from strong sources, in Gy, and makes sick. **Sickness**, **Time left** and **What comes next** say
+  how far it is.
+- **Slow dose in the game** comes from places such as other planets, in mSv. A full bar slows **Natural healing**.
+- **Real slow dose for the time played** is what a body would really have received, without the faster pace of the game.
+- **This place, real** and **This place, in the game** say how strong the radiation is where you are, or "unknown".
+
+Admins also choose a **Player** who is online, and can use **Set the quick dose**, **Set the slow dose** and
+**Clear both doses**. These changes are in ControlCore's History too.

@@ -4,7 +4,8 @@
 with this mod. A check keeps its id; a new one gets the next free number.
 
 You need a server with ControlCore 0.27.0 or newer and ScienceCore, one admin and one player without rights. Do the
-checks in this order. To open the page: **Ctrl+F**, **Mod Hub**, **Materials**.
+checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials** or
+**Radiation**.
 
 | Id | Do this | Right if | If not, look at |
 |---|---|---|---|
@@ -24,5 +25,14 @@ checks in this order. To open the page: **Ctrl+F**, **Mod Hub**, **Materials**.
 | SC-13 | Let the admin and the player search for different things at the same time | Each keeps their own search. It is empty after leaving and joining again | `MaterialsHubPage` |
 | SC-14 | As the admin, open ControlCore's Health tab | No clash that names ScienceCore | `HytaleMaterialIds` |
 | SC-15 | With a mod whose recipe asks for the tag `Material=sciencecore:iron/bar`, open that recipe's bench | The Iron Bar is accepted | `HytaleGameItems` |
+| SC-17 | As the player, open **Radiation** | It has its icon. The doses are 0, the place is "unknown" without a mod that knows it, and there is no list, field or button | `RadiationHubPage`, `Icons/Radiation.png` |
+| SC-18 | As the admin, open **Radiation**, choose the player and set the quick dose to 1. Watch the player for 3 minutes | After 30 seconds they walk slowly, and 2 minutes later at normal speed again. The page then says "False recovery" and that this is not the end | `HytaleBodies.slow` |
+| SC-19 | In ControlCore's settings, set **Length of the radiation sickness** to 0.1. Clear the player's doses, set 3 Gy and wait 3 minutes | In the illness health falls to a tenth and no further, and does not heal by itself. After it the page says "None" and the player heals again | `HytaleBodies.takeHealth`, `HytaleBodies.stopHealing` |
+| SC-20 | The same with 10 Gy | The player dies with the message about radiation sickness. After they come back both doses are 0 | `HytaleBodies.takeHealth`, `HytaleBodies.Revivals` |
+| SC-21 | Switch **Radiation can kill** off and do SC-20 again. Then set both settings back | Health stops at a tenth and the player lives | `ControlCoreRadiationSettings` |
+| SC-22 | Set the player's slow dose to 100, hurt them and let them heal. Clear the doses and do it again | With the dose, natural healing is about half as fast | `HytaleBodies.stopHealing` |
+| SC-23 | Give the player 0.2 Gy and 40 mSv. Let them leave and join, then restart the server | Both times the doses are still there, a little lower for the time played | `ControlCoreDoses` |
+| SC-24 | Switch **Radiation** off while a player is in the first sickness, then on again | They walk at normal speed within a second, and the page says that radiation is off | `RadiationService.turn` |
+| SC-25 | As the admin, open History | The changes of SC-18 to SC-23 are there with the admin's name, the player and both doses before and after | `Doses.change` |
 
 The calculations have nothing to check in the game: they do not use it.

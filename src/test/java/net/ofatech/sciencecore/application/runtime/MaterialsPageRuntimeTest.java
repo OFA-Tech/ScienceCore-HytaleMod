@@ -61,7 +61,9 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
     void controlCoresHubTakesThePageAndGivesItsContentToAPlayer() {
         PlayerId player = PlayerId.of(guest.id().value());
 
-        assertThat(platform.hub.api.visibleTo(player)).extracting(HubPage::id).containsExactly(PAGE);
+        assertThat(platform.hub.api.visibleTo(player))
+                .extracting(HubPage::id)
+                .containsExactly(PAGE, "sciencecore:radiation");
         assertThat(platform.hub.api.isEnabled(PAGE)).isTrue();
         assertThat(platform.hub.api.content(player, PAGE).value()).isNotEmpty();
         assertThat(platform.log.lines).noneMatch(line -> line.startsWith("ERROR") || line.startsWith("WARN"));
