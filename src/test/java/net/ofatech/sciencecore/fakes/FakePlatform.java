@@ -50,10 +50,11 @@ public final class FakePlatform implements Platform {
     public final FakeModLookup mods = new FakeModLookup();
     public final FakeGameItems gameItems = new FakeGameItems();
     public final FakeHistory history = new FakeHistory();
-    public final FakeHub hub = new FakeHub();
     // ControlCore's own code. What is null serves only calls for one player and player saves, which we do not make.
-    public final ClashesApi clashes =
-            new ClashesApiService(new ClashesService(new ModNames(), null, null, new ControlCoreLog(log)), null);
+    private final ModNames modNames = new ModNames();
+    private final ClashesService clashesService = new ClashesService(modNames, null, null, new ControlCoreLog(log));
+    public final ClashesApi clashes = new ClashesApiService(clashesService, null);
+    public final FakeHub hub = new FakeHub(clashesService, modNames, new ControlCoreLog(log));
     public final SavesApi saves = new SavesApiService(
             new SavesService(
                     new DiskSaveFiles(new ControlCoreLog(log)),

@@ -47,14 +47,24 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
 
     @Test
     void everyoneMaySeeItAndItLeavesWithTheMod() {
-        HubPage page = platform.hub.pages.get(PAGE);
+        HubPage page = platform.hub.pages().get(PAGE);
         assertThat(page.visibleTo().test(PlayerId.of(guest.id().value()))).isTrue();
         assertThat(words(page.name())).isEqualTo("Materials");
         assertThat(cards(open(guest))).isNotEmpty();
 
         runtime.shutdown();
 
-        assertThat(platform.hub.pages).isEmpty();
+        assertThat(platform.hub.pages()).isEmpty();
+    }
+
+    @Test
+    void controlCoresHubTakesThePageAndGivesItsContentToAPlayer() {
+        PlayerId player = PlayerId.of(guest.id().value());
+
+        assertThat(platform.hub.api.visibleTo(player)).extracting(HubPage::id).containsExactly(PAGE);
+        assertThat(platform.hub.api.isEnabled(PAGE)).isTrue();
+        assertThat(platform.hub.api.content(player, PAGE).value()).isNotEmpty();
+        assertThat(platform.log.lines).noneMatch(line -> line.startsWith("ERROR") || line.startsWith("WARN"));
     }
 
     @Test
@@ -247,7 +257,7 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
     }
 
     private Viewer open(PlayerInfo player) {
-        return new Viewer(platform.hub.pages.get(PAGE), PlayerId.of(player.id().value()));
+        return new Viewer(platform.hub.pages().get(PAGE), PlayerId.of(player.id().value()));
     }
 
     private Viewer opened(PlayerInfo player, String material) {

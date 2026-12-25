@@ -55,7 +55,7 @@ class CommandScreensTest extends RuntimeTestBase {
         ScienceCoreApi.get().materials().setValue("sciencecore:copper", "sciencecore:density", 9.5);
         Set<String> labels = new TreeSet<>();
         platform.hub
-                .pages
+                .pages()
                 .get("sciencecore:materials")
                 .content()
                 .apply(PlayerId.of(admin.id().value()))

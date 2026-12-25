@@ -1,23 +1,38 @@
 package net.ofatech.sciencecore.fakes;
 
-import java.lang.reflect.Proxy;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import net.ofatech.controlcore.api.ControlCoreEvents;
 import net.ofatech.controlcore.api.HubPagesApi;
-import net.ofatech.controlcore.domain.event.Subscription;
+import net.ofatech.controlcore.application.clashes.ClashesService;
+import net.ofatech.controlcore.application.hub.HubExtensions;
+import net.ofatech.controlcore.application.hub.HubPages;
+import net.ofatech.controlcore.application.settings.ModNames;
+import net.ofatech.controlcore.application.settings.SettingsRegistry;
 import net.ofatech.controlcore.domain.model.hub.HubPage;
+import net.ofatech.controlcore.domain.ports.config.SettingStore;
+import net.ofatech.controlcore.domain.ports.event.EventPublisher;
+import net.ofatech.controlcore.domain.ports.game.PlayerData;
+import net.ofatech.controlcore.domain.ports.system.Log;
 
-/** Only keeps the pages; asking it anything else fails the test. */
+/** ControlCore's own list of hub pages, with no settings changed. Only drawing them needs a server. */
 public final class FakeHub {
 
-    public final Map<String, HubPage> pages = new ConcurrentHashMap<>();
-    public final HubPagesApi api = (HubPagesApi) Proxy.newProxyInstance(
-            FakeHub.class.getClassLoader(), new Class<?>[] {HubPagesApi.class}, (proxy, method, args) -> {
-                if (!method.getName().equals("register")) {
-                    throw new UnsupportedOperationException(method.getName());
-                }
-                HubPage page = (HubPage) args[2];
-                pages.put(page.id(), page);
-                return (Subscription) () -> pages.remove(page.id());
-            });
+    public final HubPagesApi api;
+
+    FakeHub(ClashesService clashes, ModNames names, Log log) {
+        SettingsRegistry settings = new SettingsRegistry(
+                Empty.of(SettingStore.class),
+                Empty.of(PlayerData.class),
+                Empty.of(EventPublisher.class),
+                Empty.of(ControlCoreEvents.class),
+                log,
+                names);
+        api = new HubPages(clashes, settings, names, new HubExtensions(clashes, settings, names, log), log);
+    }
+
+    public Map<String, HubPage> pages() {
+        return api.all().stream().collect(Collectors.toMap(HubPage::id, Function.identity()));
+    }
 }
