@@ -17,7 +17,13 @@ public final class Messages {
         return Message.raw(text).color(ERROR_COLOR);
     }
 
+    /** In the player's own language when the message has a key. */
     public static Message error(Error error) {
-        return error(error.description());
+        if (error.message().key().isEmpty()) {
+            return error(error.description());
+        }
+        Message message = Message.translation(error.message().key().get()).color(ERROR_COLOR);
+        error.message().params().forEach(message::param);
+        return message;
     }
 }

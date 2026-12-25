@@ -33,4 +33,7 @@ public interface ScienceCoreApi {
     }
 
     ScienceCoreEvents events();
+
+    /** @return the materials all mods share, and their values */
+    MaterialsApi materials();
 }

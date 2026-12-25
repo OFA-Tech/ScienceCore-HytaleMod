@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
     java
     `maven-publish`
@@ -90,7 +92,7 @@ tasks.withType<Javadoc>().configureEach {
 
 // runServer links run/mods/<Group>_<Name> (the plugin's data folder) to src/main/resources,
 // so runtime files written there must never be packaged.
-val runtimeDataFiles = listOf("players.json", "players.json.tmp", "*.broken-*")
+val runtimeDataFiles = listOf("players.json", "players.json.tmp", "materials.json*", "*.broken-*")
 
 tasks.processResources {
     exclude(runtimeDataFiles)
@@ -113,6 +115,31 @@ tasks.matching { it.name == "prepareRunServer" }.configureEach {
 tasks.named<Jar>("jar") {
     archiveBaseName.set(prop("mod_name"))
     archiveVersion.set(prop("version"))
+}
+
+// The MIT license asks for its text in every copy, and so do the sources in NOTICE.
+tasks.withType<Jar>().configureEach {
+    from(listOf("LICENSE", "NOTICE")) { into("META-INF") }
+}
+
+val checkJarNotices by tasks.registering {
+    val jar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    val notices = listOf("LICENSE", "NOTICE").map { layout.projectDirectory.file(it).asFile }
+    inputs.files(jar, notices)
+    doLast {
+        ZipFile(jar.get().asFile).use { zip ->
+            notices.forEach { notice ->
+                val packed = zip.getEntry("META-INF/${notice.name}")?.let { zip.getInputStream(it).readBytes() }
+                check(packed != null && packed.contentEquals(notice.readBytes())) {
+                    "The jar must hold the project's ${notice.name} as META-INF/${notice.name}"
+                }
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkJarNotices)
 }
 
 publishing {

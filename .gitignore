@@ -9,6 +9,7 @@ devserver/
 # Written by the dev server into the linked data folder (see build.gradle.kts)
 src/main/resources/players.json
 src/main/resources/players.json.tmp
+src/main/resources/materials.json*
 src/main/resources/*.broken-*
 
 ### IntelliJ IDEA ###

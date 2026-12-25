@@ -33,18 +33,20 @@ class ArchitectureTest {
     private static final String INFRASTRUCTURE = ROOT + ".infrastructure..";
     private static final String PLATFORMS = ROOT + ".infrastructure.platforms..";
     private static final String MAIN = ROOT + ".Main";
+    private static final String CC_DOMAIN = "net.ofatech.controlcore.domain..";
+    private static final String CC_API = "net.ofatech.controlcore.api..";
     private static final String AUTO_SERVICE = "com.google.auto.service.AutoService";
 
     private static final List<Class<?>> COMPONENT_TYPES =
             List.of(ModCommand.class, ModEventHandler.class, FeatureModule.class, ModTask.class, ModPlatform.class);
 
     @ArchTest
-    static final ArchRule domainDependsOnNothing = classes()
+    static final ArchRule domainDependsOnlyOnControlCoresDomain = classes()
             .that()
             .resideInAPackage(DOMAIN)
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("java..", DOMAIN);
+            .resideInAnyPackage("java..", DOMAIN, CC_DOMAIN);
 
     @ArchTest
     static final ArchRule apiDependsOnlyOnDomain = classes()
@@ -52,7 +54,7 @@ class ArchitectureTest {
             .resideInAPackage(API)
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("java..", API, DOMAIN);
+            .resideInAnyPackage("java..", API, DOMAIN, CC_DOMAIN);
 
     @ArchTest
     static final ArchRule applicationDependsOnlyOnDomainAndApi = classes()
@@ -60,7 +62,7 @@ class ArchitectureTest {
             .resideInAPackage(APPLICATION)
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("java..", API, DOMAIN, APPLICATION, "com.google.auto.service..");
+            .resideInAnyPackage("java..", API, DOMAIN, APPLICATION, CC_API, CC_DOMAIN, "com.google.auto.service..");
 
     @ArchTest
     static final ArchRule systemAndPersistenceDependOnlyOnDomain = classes()

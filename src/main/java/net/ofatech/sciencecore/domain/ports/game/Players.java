@@ -12,4 +12,7 @@ public interface Players {
     Optional<PlayerInfo> findByName(String name);
 
     Collection<PlayerInfo> online();
+
+    /** The language of the player's game, such as {@code pt-BR}; empty if they are offline. */
+    Optional<String> language(PlayerId id);
 }

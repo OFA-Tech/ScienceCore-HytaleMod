@@ -13,6 +13,7 @@ import net.ofatech.sciencecore.domain.ports.game.Players;
 public final class FakePlayers implements Players {
 
     private final Map<PlayerId, PlayerInfo> online = new ConcurrentHashMap<>();
+    public final Map<PlayerId, String> languages = new ConcurrentHashMap<>();
 
     public PlayerInfo join(String name) {
         PlayerInfo player = new PlayerInfo(PlayerId.of(UUID.nameUUIDFromBytes(name.getBytes())), name);
@@ -35,5 +36,10 @@ public final class FakePlayers implements Players {
     @Override
     public Collection<PlayerInfo> online() {
         return List.copyOf(online.values());
+    }
+
+    @Override
+    public Optional<String> language(PlayerId id) {
+        return Optional.ofNullable(languages.get(id));
     }
 }

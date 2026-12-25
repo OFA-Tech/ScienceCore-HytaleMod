@@ -1,8 +1,15 @@
 package net.ofatech.sciencecore.infrastructure.platforms.hytale;
 
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import net.ofatech.controlcore.api.ClashesApi;
+import net.ofatech.controlcore.api.ControlCoreApi;
+import net.ofatech.controlcore.api.HubPagesApi;
+import net.ofatech.controlcore.api.SavesApi;
 import net.ofatech.sciencecore.domain.ports.command.CommandRegistrar;
+import net.ofatech.sciencecore.domain.ports.config.MaterialFile;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
+import net.ofatech.sciencecore.domain.ports.game.ChangeHistory;
+import net.ofatech.sciencecore.domain.ports.game.GameItems;
 import net.ofatech.sciencecore.domain.ports.game.Messenger;
 import net.ofatech.sciencecore.domain.ports.game.Permissions;
 import net.ofatech.sciencecore.domain.ports.game.PlayerData;
@@ -13,10 +20,15 @@ import net.ofatech.sciencecore.domain.ports.platform.Platform;
 import net.ofatech.sciencecore.domain.ports.platform.PortBinder;
 import net.ofatech.sciencecore.domain.ports.system.Clock;
 import net.ofatech.sciencecore.domain.ports.system.Log;
+import net.ofatech.sciencecore.domain.ports.system.Translations;
+import net.ofatech.sciencecore.infrastructure.i18n.BundledTranslations;
+import net.ofatech.sciencecore.infrastructure.persistence.GsonMaterialFile;
 import net.ofatech.sciencecore.infrastructure.persistence.JsonPlayerDataStore;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.command.HytaleCommandRegistrar;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreHistory;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.event.HytaleGameEvents;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.log.HytaleLog;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.materials.HytaleGameItems;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.mods.HytaleModLookup;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytaleMessenger;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytalePermissions;
@@ -46,7 +58,7 @@ public final class HytalePlatform implements Platform {
         binder.bind(Clock.class, new SystemClock());
         binder.bind(Players.class, players);
         binder.bind(Messenger.class, new HytaleMessenger());
-        binder.bind(Permissions.class, new HytalePermissions());
+        binder.bind(Permissions.class, new HytalePermissions(plugin.getBasePermission()));
         binder.bind(Scheduler.class, new HytaleScheduler(plugin.getTaskRegistry(), log));
         binder.bind(
                 PlayerData.class,
@@ -55,6 +67,16 @@ public final class HytalePlatform implements Platform {
                 CommandRegistrar.class,
                 new HytaleCommandRegistrar(plugin.getCommandRegistry(), plugin.getBasePermission(), log));
         binder.bind(ModLookup.class, new HytaleModLookup());
+        binder.bind(Translations.class, new BundledTranslations());
+        binder.bind(GameItems.class, new HytaleGameItems(plugin.getEventRegistry(), log));
+        binder.bind(
+                MaterialFile.class,
+                new GsonMaterialFile(plugin.getDataDirectory().resolve("materials.json")));
+        ControlCoreApi controlCore = ControlCoreApi.get();
+        binder.bind(ClashesApi.class, controlCore.clashes());
+        binder.bind(SavesApi.class, controlCore.saves());
+        binder.bind(HubPagesApi.class, controlCore.hub().pages());
+        binder.bind(ChangeHistory.class, new ControlCoreHistory(controlCore.history(), log));
     }
 
     @Override

@@ -1,7 +1,28 @@
 package net.ofatech.sciencecore.fakes;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.ofatech.controlcore.api.ClashesApi;
+import net.ofatech.controlcore.api.HubPagesApi;
+import net.ofatech.controlcore.api.SavesApi;
+import net.ofatech.controlcore.application.clashes.ClashesService;
+import net.ofatech.controlcore.application.runtime.ClashesApiService;
+import net.ofatech.controlcore.application.runtime.SavesApiService;
+import net.ofatech.controlcore.application.saves.SavesService;
+import net.ofatech.controlcore.application.settings.ModNames;
+import net.ofatech.controlcore.infrastructure.persistence.DiskSaveFiles;
+import net.ofatech.controlcore.infrastructure.persistence.GsonSaveText;
+import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.ports.command.CommandRegistrar;
+import net.ofatech.sciencecore.domain.ports.config.MaterialFile;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
+import net.ofatech.sciencecore.domain.ports.game.ChangeHistory;
+import net.ofatech.sciencecore.domain.ports.game.GameItems;
 import net.ofatech.sciencecore.domain.ports.game.Messenger;
 import net.ofatech.sciencecore.domain.ports.game.Permissions;
 import net.ofatech.sciencecore.domain.ports.game.PlayerData;
@@ -12,6 +33,9 @@ import net.ofatech.sciencecore.domain.ports.platform.Platform;
 import net.ofatech.sciencecore.domain.ports.platform.PortBinder;
 import net.ofatech.sciencecore.domain.ports.system.Clock;
 import net.ofatech.sciencecore.domain.ports.system.Log;
+import net.ofatech.sciencecore.domain.ports.system.Translations;
+import net.ofatech.sciencecore.infrastructure.i18n.BundledTranslations;
+import net.ofatech.sciencecore.infrastructure.persistence.GsonMaterialFile;
 
 /** In-memory host used instead of Hytale in tests. */
 public final class FakePlatform implements Platform {
@@ -24,6 +48,26 @@ public final class FakePlatform implements Platform {
     public final FakeScheduler scheduler = new FakeScheduler();
     public final FakeCommandRegistrar commands = new FakeCommandRegistrar();
     public final FakeModLookup mods = new FakeModLookup();
+    public final FakeGameItems gameItems = new FakeGameItems();
+    public final FakeHistory history = new FakeHistory();
+    public final FakeHub hub = new FakeHub();
+    // ControlCore's own code. What is null serves only calls for one player and player saves, which we do not make.
+    public final ClashesApi clashes =
+            new ClashesApiService(new ClashesService(new ModNames(), null, null, new ControlCoreLog(log)), null);
+    public final SavesApi saves = new SavesApiService(
+            new SavesService(
+                    new DiskSaveFiles(new ControlCoreLog(log)),
+                    new GsonSaveText(),
+                    null,
+                    null,
+                    new ControlCoreLog(log)),
+            null,
+            null,
+            null);
+    /** This mod's own permissions a player does not have. */
+    public final Map<PlayerId, List<String>> deniedNodesFor = new ConcurrentHashMap<>();
+
+    public Path materialFile = temporaryFolder().resolve("materials.json");
     public EventPublisher connectedPublisher;
 
     @Override
@@ -37,7 +81,24 @@ public final class FakePlatform implements Platform {
         binder.bind(Clock.class, clock);
         binder.bind(Players.class, players);
         binder.bind(Messenger.class, messenger);
-        binder.bind(Permissions.class, (player, node) -> true);
+        binder.bind(Permissions.class, new Permissions() {
+            @Override
+            public boolean has(PlayerId player, String node) {
+                return true;
+            }
+
+            @Override
+            public boolean hasOwn(PlayerId player, String node) {
+                return !deniedNodesFor.getOrDefault(player, List.of()).contains(node);
+            }
+        });
+        binder.bind(Translations.class, new BundledTranslations());
+        binder.bind(GameItems.class, gameItems);
+        binder.bind(MaterialFile.class, new GsonMaterialFile(materialFile));
+        binder.bind(ClashesApi.class, clashes);
+        binder.bind(SavesApi.class, saves);
+        binder.bind(HubPagesApi.class, hub.api);
+        binder.bind(ChangeHistory.class, history);
         binder.bind(PlayerData.class, playerData);
         binder.bind(Scheduler.class, scheduler);
         binder.bind(CommandRegistrar.class, commands);
@@ -47,5 +108,13 @@ public final class FakePlatform implements Platform {
     @Override
     public void connect(EventPublisher publisher) {
         connectedPublisher = publisher;
+    }
+
+    private static Path temporaryFolder() {
+        try {
+            return Files.createTempDirectory("sciencecore");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

@@ -3,7 +3,8 @@
 A Hytale library of materials and real-world science for other mods. Built on
 [ControlCore](https://github.com/OFA-Tech/ControlCore-HytaleMod) and following its architecture.
 
-**Status: early development.** Only the base exists: the runtime, the API entry point and the build.
+**Status: early development, not released.** It has the materials that all mods share: 118 elements and 7 more materials
+with their values, items and liquids, in the API, on a page in ControlCore's hub and as `/sc-material` commands.
 
 - Hytale server **0.8.3** (`>=0.8.0 <0.9.0`), Java 25, Gradle 9.8.1 and
   [`com.azuredoom.hytale-tools`](https://github.com/AzureDoom/Hytale-Gradle-Plugin)
@@ -66,4 +67,4 @@ Release. Versions below 1.0.0 are marked as pre-releases.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The element values come from the source in [NOTICE](NOTICE).

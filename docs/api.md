@@ -68,3 +68,14 @@ artifact id is `mod_id` in lower case, the repository is `github_repository` in 
 
 Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, which publishes to GitHub Packages and
 attaches the mod jar to a GitHub Release (see "Releasing" in the README).
+
+## Materials
+
+```java
+MaterialsApi materials = ScienceCoreApi.get().materials();
+materials.value("sciencecore:iron", "sciencecore:density").ifPresent(value -> use(value.low()));
+materials.addItem("mymod", 0, "MyMod_Iron_Dust", "sciencecore:iron", "dust");
+```
+
+An unknown value is an empty `Optional`, never 0. When you act because a player asked, use
+`materials.actingFor(player)`: only players with ScienceCore's `admin` permission may change anything.
