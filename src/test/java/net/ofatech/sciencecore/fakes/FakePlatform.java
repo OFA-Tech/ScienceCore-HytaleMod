@@ -24,6 +24,7 @@ import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.game.ChangeHistory;
+import net.ofatech.sciencecore.domain.ports.game.DoseLine;
 import net.ofatech.sciencecore.domain.ports.game.DoseStore;
 import net.ofatech.sciencecore.domain.ports.game.GameItems;
 import net.ofatech.sciencecore.domain.ports.game.Messenger;
@@ -56,6 +57,7 @@ public final class FakePlatform implements Platform {
     public final FakeHistory history = new FakeHistory();
     public final FakeBodies bodies = new FakeBodies();
     public final FakeRadiation radiation = new FakeRadiation();
+    public final FakeDoseLine doseLine = new FakeDoseLine();
     // ControlCore's own code. What is null serves only calls for one player and player saves, which we do not make.
     private final ModNames modNames = new ModNames();
     private final ClashesService clashesService = new ClashesService(modNames, null, null, new ControlCoreLog(log));
@@ -108,6 +110,7 @@ public final class FakePlatform implements Platform {
         binder.bind(ChangeHistory.class, history);
         binder.bind(Bodies.class, bodies);
         binder.bind(DoseStore.class, radiation);
+        binder.bind(DoseLine.class, doseLine);
         binder.bind(RadiationSettings.class, radiation);
         binder.bind(RadiationAnswers.class, radiation);
         binder.bind(PlayerData.class, playerData);

@@ -95,7 +95,7 @@ final class RadiationWords {
         return Text.key("sciencecore.radiation.unknown", "unknown");
     }
 
-    private static Text stage(Stage stage) {
+    static Text stage(Stage stage) {
         return switch (stage) {
             case NONE -> Text.key("sciencecore.radiation.stage.none", "None");
             case BEFORE_SICKNESS -> Text.key("sciencecore.radiation.stage.before", "No symptoms yet");
@@ -140,7 +140,7 @@ final class RadiationWords {
         return Text.key("sciencecore.radiation.next.recovery", "Recovery, once no more quick dose comes in.");
     }
 
-    private static String time(double seconds) {
+    static String time(double seconds) {
         long whole = (long) Math.ceil(seconds);
         return whole / 60 + ":" + (whole % 60 < 10 ? "0" : "") + whole % 60;
     }

@@ -1,0 +1,11 @@
+$C = "../../Common.ui";
+
+Group {
+  Anchor: (Bottom: 120, Width: 520, Height: 28);
+  Background: #1a1408;
+
+  Label #ScienceCoreDose {
+    Anchor: (Full: 0);
+    Style: (...$C.@DefaultLabelStyle, FontSize: 15, RenderBold: true, TextColor: #f2d69a, VerticalAlignment: Center, HorizontalAlignment: Center);
+  }
+}

@@ -276,3 +276,7 @@ commands.sc-dose.desc = Mostrar suas doses de radiação
 commands.sc-dose-of.desc = Mostrar as doses de radiação de um jogador
 commands.sc-dose-set.desc = Definir a dose rápida ou lenta de radiação de um jogador
 commands.sc-dose-clear.desc = Limpar as doses de radiação de um jogador
+radiation.line.sick = Radiação: {stage}, {time}
+radiation.line.coming_in = Radiação entrando: {quick} Gy, {now} de {most} mSv
+hud.radiation = Linha de radiação
+hud.radiation.desc = Aparece enquanto você recebe radiação ou está doente por causa dela.

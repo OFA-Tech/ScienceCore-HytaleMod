@@ -61,6 +61,8 @@ public final class RadiationService {
             before = state.dose;
             now = before.after(0, slowRate, rules, 1);
             state.dose = now;
+            state.comingIn = before.quick() > state.lastQuick || now.bar() > before.bar() || now.bar() >= Dose.FULL_BAR;
+            state.lastQuick = now.quick();
             state.skipHealing = now.healsSlowly() && !state.skipHealing;
             stopHealing = now.stage() == Stage.ILLNESS || state.skipHealing;
             if (++state.sinceSave >= SAVE_EVERY) {
@@ -84,6 +86,14 @@ public final class RadiationService {
         State state = state(player);
         synchronized (state) {
             return state.dose;
+        }
+    }
+
+    /** Whether the last second brought dose, or kept a full bar full. */
+    public boolean comingIn(PlayerId player) {
+        State state = state(player);
+        synchronized (state) {
+            return state.comingIn;
         }
     }
 
@@ -188,10 +198,13 @@ public final class RadiationService {
         private int sinceSave;
         private int safeSeconds;
         private boolean skipHealing;
+        private boolean comingIn;
+        private double lastQuick;
 
         State(Dose dose) {
             this.dose = dose;
             saved = dose;
+            lastQuick = dose.quick();
         }
     }
 }

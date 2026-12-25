@@ -12,10 +12,12 @@ public final class RadiationModule implements FeatureModule {
 
     private final Bodies bodies;
     private final RadiationService radiation;
+    private final RadiationLine line;
 
-    public RadiationModule(Bodies bodies, RadiationService radiation) {
+    public RadiationModule(Bodies bodies, RadiationService radiation, RadiationLine line) {
         this.bodies = bodies;
         this.radiation = radiation;
+        this.line = line;
     }
 
     @Override
@@ -24,7 +26,10 @@ public final class RadiationModule implements FeatureModule {
                 .subscribe(
                         PlayerLeft.class, left -> radiation.leave(left.player().id()));
         bodies.onRevived(radiation::revive);
-        bodies.everySecond(radiation::turn);
+        bodies.everySecond(body -> {
+            radiation.turn(body);
+            line.update(body.player());
+        });
     }
 
     @Override

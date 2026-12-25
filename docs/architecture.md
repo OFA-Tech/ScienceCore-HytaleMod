@@ -51,7 +51,7 @@ net/ofatech/sciencecore/
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities
 │       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData,
-│       │                              GameItems, ChangeHistory, Bodies, DoseStore
+│       │                              GameItems, ChangeHistory, Bodies, DoseStore, DoseLine
 │       ├── config/                    MaterialFile, RadiationSettings
 │       ├── command/                   CommandSpec, ArgSpec, ArgType, CommandContext, CommandSender,
 │       │                              CommandHandler, CommandRegistrar, Reply
