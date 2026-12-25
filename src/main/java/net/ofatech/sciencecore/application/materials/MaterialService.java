@@ -179,10 +179,13 @@ public final class MaterialService {
                 .toList();
     }
 
+    /** Also a form that only an admin's choice still names, so that the choice can be taken back. */
     public List<String> forms(String materialId) {
-        return items.all().values().stream()
-                .filter(link -> link.of().materialId().equals(materialId))
-                .map(link -> link.of().form())
+        return Stream.concat(
+                        items.all().values().stream()
+                                .filter(link -> link.of().materialId().equals(materialId))
+                                .map(link -> link.of().form()),
+                        server().items().getOrDefault(materialId, Map.of()).keySet().stream())
                 .distinct()
                 .sorted()
                 .toList();

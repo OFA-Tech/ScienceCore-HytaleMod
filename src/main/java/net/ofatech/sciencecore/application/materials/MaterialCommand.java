@@ -48,7 +48,7 @@ public final class MaterialCommand implements ModCommand {
             lines.add("- " + tr.translate(kind.name()) + " (" + kind.id() + "): " + words.value(material, kind));
         }
         for (String form : materials.forms(material.id())) {
-            lines.add("- " + form + ": " + String.join(", ", materials.items(material.id(), form)));
+            lines.add("- " + form + ": " + words.items(material, form));
         }
         List<String> liquids = materials.liquids(material.id());
         if (!liquids.isEmpty()) {

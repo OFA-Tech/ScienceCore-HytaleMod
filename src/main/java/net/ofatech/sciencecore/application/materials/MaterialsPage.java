@@ -134,7 +134,7 @@ final class MaterialsPage {
             elements.add(HubElement.Fact.of(
                     "items" + on,
                     Text.key("sciencecore.materials.items", "Items ({form})").with("form", form),
-                    Text.of(String.join(", ", materials.items(id, form)))));
+                    Text.of(words.items(material, form))));
             if (admin) {
                 elements.add(choice(id, form, "item" + on));
                 actions.put("item" + on, click -> choose(id, form, click.value().orElse(DEFAULT_ITEM)));

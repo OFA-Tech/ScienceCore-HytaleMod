@@ -54,6 +54,7 @@ src/main/java/net/ofatech/sciencecore/
 | [docs/architecture.md](docs/architecture.md) | Layers, rules, lifecycle, why |
 | [docs/components.md](docs/components.md) | Commands, event handlers, modules, tasks, injection |
 | [docs/platforms.md](docs/platforms.md) | Translating new Hytale features; integrating another mod |
+| [docs/commands.md](docs/commands.md) | Every command and the screen that does the same |
 | [docs/api.md](docs/api.md) | Using ScienceCore's API from another mod; publishing |
 
 ## Releasing

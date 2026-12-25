@@ -73,6 +73,12 @@ public final class MaterialWords {
                 });
     }
 
+    /** The items of one form; "-" if their mod is gone. */
+    public String items(Material material, String form) {
+        List<String> items = materials.items(material.id(), form);
+        return items.isEmpty() ? "-" : String.join(", ", items);
+    }
+
     public String madeOf(Material material) {
         return material.madeOf().stream()
                 .map(part -> materials.find(part.materialId()).map(this::name).orElse(part.materialId())

@@ -12,3 +12,5 @@
 - Every change an admin makes to a material is in ControlCore's History. It cannot be undone from there yet.
 - Science calculations for other mods (`ScienceCoreApi.calculations()`): constants, units, heat, gases, gravity, orbits
   and light. They work without a server, name the source of each formula and refuse impossible input.
+- Every command has a control on a screen (`docs/commands.md`). An admin can also take back the choice of an item whose mod
+  is gone, on the material's card.

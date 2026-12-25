@@ -207,6 +207,21 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
+    void aChoiceCanBeTakenBackAfterItsModIsGone() {
+        var link = materials.addItem("mymod", 0, "MyMod_Iron_Dust", IRON, "dust");
+        Viewer hub = opened(admin, IRON);
+        press(hub, "item:" + IRON + "/dust", "MyMod_Iron_Dust");
+
+        link.close();
+
+        assertThat(fact(hub, "items:" + IRON + "/dust")).isEqualTo("-");
+        press(hub, "item:" + IRON + "/dust", "default");
+        materials.addItem("another", 0, "Another_Iron_Dust", IRON, "dust");
+        materials.addItem("mymod", 0, "MyMod_Iron_Dust", IRON, "dust");
+        assertThat(materials.preferredItem(IRON, "dust")).contains("Another_Iron_Dust");
+    }
+
+    @Test
     void anAdminWhoLosesTheRightChangesNothing() {
         double before = materials.value(IRON, DENSITY).orElseThrow().low();
         Viewer hub = opened(admin, IRON);
