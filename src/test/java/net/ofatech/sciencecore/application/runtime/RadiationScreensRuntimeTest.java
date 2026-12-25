@@ -103,12 +103,12 @@ class RadiationScreensRuntimeTest extends RuntimeTestBase {
         assertThat(fact(admin, "quick")).isEqualTo("2 Gy");
         assertThat(dose(guest).bar()).isEqualTo(40);
         assertThat(dose(admin)).isEqualTo(Dose.NONE);
-        assertThat(platform.history.changes)
-                .hasSize(2)
-                .allSatisfy(change -> assertThat(change.who()).contains(admin.id()));
 
         press(admin, "clear:" + id(guest), null);
         assertThat(dose(guest)).isEqualTo(Dose.NONE);
+        assertThat(platform.history.changes)
+                .hasSize(3)
+                .allSatisfy(change -> assertThat(change.who()).contains(admin.id()));
     }
 
     @Test
