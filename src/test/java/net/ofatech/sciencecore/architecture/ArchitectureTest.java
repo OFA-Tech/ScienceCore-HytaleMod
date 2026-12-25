@@ -121,9 +121,7 @@ class ArchitectureTest {
                     "javax.annotation..",
                     "com.hypixel.hytale.server.core.plugin..",
                     ROOT + ".application.runtime..",
-                    ROOT + ".infrastructure.platforms.hytale")
-            .orShould()
-            .haveFullyQualifiedName(MAIN);
+                    ROOT + ".infrastructure.platforms.hytale");
 
     @ArchTest
     static final ArchRule componentsAreIndexedAndInjectable =
