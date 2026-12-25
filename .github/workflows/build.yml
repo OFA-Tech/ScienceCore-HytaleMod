@@ -35,3 +35,6 @@ jobs:
 
             - name: Build, test and check architecture
               run: ./gradlew build -Pstrict
+
+            - name: Test the tools
+              run: python3 -m unittest discover tools

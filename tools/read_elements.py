@@ -4,6 +4,7 @@ The table keeps each value as the page writes it. "fix" names the unit a density
 wrong; ScienceCore converts it and shows the original. NOTICE has the terms.
 
 Usage: py tools/read_elements.py [--write]
+Test, without the network: py -m unittest discover tools
 """
 import concurrent.futures
 import datetime
@@ -34,7 +35,10 @@ Darmstadtium Roentgenium Copernicium Nihonium Flerovium Moscovium Livermorium Te
 def element(number, name):
     page = BASE + name.lower()
     request = urllib.request.Request(page, headers={"User-Agent": "Mozilla/5.0"})
-    text = urllib.request.urlopen(request, timeout=60).read().decode("utf-8")
+    return parse(number, name, page, urllib.request.urlopen(request, timeout=60).read().decode("utf-8"))
+
+
+def parse(number, name, page, text):
     text = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", " ", text)
     text = re.sub(r"<sup[^>]*>.*?</sup>", "^", text)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text)).replace("\u200b", "")
@@ -84,4 +88,5 @@ def main():
         print(f"written: {TABLE}")
 
 
-main()
+if __name__ == "__main__":
+    main()
