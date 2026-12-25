@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.ofatech.controlcore.api.Clash;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.event.MaterialChanged;
@@ -78,7 +79,13 @@ class MaterialItemsRuntimeTest extends RuntimeTestBase {
             assertThat(platform.clashes.list())
                     .as("%s", order)
                     .singleElement()
-                    .satisfies(clash -> assertThat(clash.entryId()).isEqualTo("odd_bar"));
+                    .satisfies(clash -> {
+                        assertThat(clash.entryId()).isEqualTo("odd_bar");
+                        assertThat(clash.winner().modId()).isEqualTo("mod-a");
+                        assertThat(clash.losers())
+                                .extracting(Clash.Contender::modId)
+                                .containsExactly("mod-b");
+                    });
             added.forEach(Subscription::close);
         }
     }
