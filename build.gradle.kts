@@ -60,6 +60,7 @@ dependencies {
     // Shipped by the Hytale server, so it is not bundled.
     compileOnly("com.google.code.gson:gson:2.14.0")
     testImplementation("com.google.code.gson:gson:2.14.0")
+    testImplementation("com.hypixel.hytale:Server:${prop("hytale_version")}")
 
     // ControlCore is its own mod on the server, so it is not bundled.
     compileOnly("net.ofatech:controlcore:${prop("controlcore_version")}")
@@ -104,6 +105,8 @@ tasks.named<Jar>("sourcesJar") {
 
 tasks.test {
     useJUnitPlatform()
+    // Hytale's classes refuse to load under Java's own log manager.
+    systemProperty("java.util.logging.manager", "com.hypixel.hytale.logger.backend.HytaleLogManager")
 }
 
 // The run directory holds the server's log lock files (run/logs/*.lck), which Windows will not let Gradle

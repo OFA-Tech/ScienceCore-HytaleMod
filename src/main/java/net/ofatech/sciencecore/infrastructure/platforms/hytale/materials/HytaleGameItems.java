@@ -53,7 +53,7 @@ public final class HytaleGameItems implements GameItems {
         });
     }
 
-    private void mark(Collection<Item> items, Function<String, Optional<MaterialForm>> formOf) {
+    void mark(Collection<Item> items, Function<String, Optional<MaterialForm>> formOf) {
         markEach(
                 items,
                 Item::getId,
