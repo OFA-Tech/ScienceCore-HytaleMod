@@ -1,0 +1,89 @@
+package net.ofatech.sciencecore.application.runtime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import net.ofatech.sciencecore.api.MaterialsApi;
+import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.domain.model.material.MaterialValue;
+import net.ofatech.sciencecore.domain.science.Calculations;
+import net.ofatech.sciencecore.domain.science.GasShare;
+import net.ofatech.sciencecore.domain.science.Unit;
+import org.junit.jupiter.api.Test;
+
+/** The examples in docs/api.md are the code between the markers here, so they compile and do what they say. */
+class DocsTest extends RuntimeTestBase {
+
+    @Test
+    void theMaterialsExampleWorks() throws IOException {
+        runtime.setup();
+        // example materials
+        MaterialsApi materials = ScienceCoreApi.get().materials();
+        materials.addItem("mymod", 0, "MyMod_Iron_Dust", "sciencecore:iron", "dust");
+        Optional<MaterialValue> density = materials.value("sciencecore:iron", "sciencecore:density"); // in g/cm3
+        // end
+
+        assertThat(density).isPresent();
+        assertThat(materials.preferredItem("sciencecore:iron", "dust")).contains("MyMod_Iron_Dust");
+        assertInDocs("materials");
+    }
+
+    @Test
+    void theCalculationsExampleWorks() throws IOException {
+        runtime.setup();
+        // example calculations
+        Calculations science = ScienceCoreApi.get().calculations(); // or Calculations.get(), without a server
+        double kelvin = science.heat().sunlitTemperature(1361); // sunlight at the Earth, in W/m2
+        double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
+        GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
+        // end
+
+        assertThat(celsius).isCloseTo(120, within(0.5));
+        assertThat(oxygen.least()).isZero();
+        assertThat(oxygen.most()).isCloseTo(0.3, within(1e-9));
+        assertInDocs("calculations");
+    }
+
+    @Test
+    void everyMethodOfTheApiIsNamed() throws IOException {
+        String docs = Files.readString(Path.of("docs/api.md"));
+        for (Class<?> api : List.of(ScienceCoreApi.class, MaterialsApi.class)) {
+            assertThat(Arrays.stream(api.getMethods()).map(method -> "`" + method.getName() + "("))
+                    .as(api.getSimpleName())
+                    .allSatisfy(name -> assertThat(docs).contains(name));
+        }
+    }
+
+    @Test
+    void everyInGameCheckHasItsOwnIdAndNeedsNoCommand() throws IOException {
+        String checks = Files.readString(Path.of("docs/in-game-checks.md"));
+        List<String> ids = Pattern.compile("(?m)^\\| (SC-\\d+) \\|")
+                .matcher(checks)
+                .results()
+                .map((MatchResult found) -> found.group(1))
+                .toList();
+
+        assertThat(ids).isNotEmpty().doesNotHaveDuplicates();
+        assertThat(checks.lines().filter(line -> line.startsWith("| "))).hasSize(ids.size() + 1);
+        assertThat(checks).doesNotContain("/sc-");
+    }
+
+    private static void assertInDocs(String example) throws IOException {
+        String source =
+                Files.readString(Path.of("src/test/java/net/ofatech/sciencecore/application/runtime/DocsTest.java"));
+        String start = "// example " + example + "\n";
+        int from = source.indexOf(start) + start.length();
+        String code = source.substring(from, source.indexOf("// end", from)).stripIndent();
+        assertThat(Files.readString(Path.of("docs/api.md")).replace("\r\n", "\n"))
+                .contains("```java\n" + code.stripTrailing() + "\n```");
+    }
+}

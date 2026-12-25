@@ -7,7 +7,9 @@ API survives Hytale updates.
 
 | Type | Purpose |
 |---|---|
-| `ScienceCoreApi` | entry point: `get()`, `find()`, `apiVersion()`, `events()` |
+| `ScienceCoreApi` | entry point: `get()`, `find()`, `apiVersion()`, `events()`, `materials()`, `calculations()` |
+| `MaterialsApi` | the materials all mods share, see [Materials](#materials) |
+| `Calculations` | science calculations, see [Calculations](#calculations) |
 | `ScienceCoreEvents` | `subscribe(eventType, listener)` returning a closable `Subscription` |
 
 Translated game events (`PlayerJoined`, `PlayerLeft`) are delivered on the events bus.
@@ -71,26 +73,43 @@ attaches the mod jar to a GitHub Release (see "Releasing" in the README).
 
 ## Materials
 
+Link your items in your mod's `setup()`, so that recipes can ask for them:
+
 ```java
 MaterialsApi materials = ScienceCoreApi.get().materials();
-materials.value("sciencecore:iron", "sciencecore:density").ifPresent(value -> use(value.low()));
 materials.addItem("mymod", 0, "MyMod_Iron_Dust", "sciencecore:iron", "dust");
+Optional<MaterialValue> density = materials.value("sciencecore:iron", "sciencecore:density"); // in g/cm3
 ```
 
-An unknown value is an empty `Optional`, never 0. When you act because a player asked, use
-`materials.actingFor(player)`: only players with ScienceCore's `admin` permission may change anything.
+An unknown value is an empty `Optional`, never 0: decide what your mod does then.
+
+| To | Use |
+|---|---|
+| Look | `all()`, `find(id)`, `kinds()`, `value(material, kind)` |
+| Add your own | `add(...)`, `addKind(...)`, `changeValue(...)`; close what they return to take it out again |
+| Link items and liquids | `addItem(...)`, `addLiquid(...)` |
+| Ask what something is | `ofItem(item)`, `ofLiquid(liquid)`, `items(material, form)` |
+| Know which item to make | `preferredItem(material, form)`: the admin's choice, or else the first one linked |
+| Change this server's values | `setValue(...)`, `resetValue(...)`, `setPreferredItem(...)`, `resetPreferredItem(...)` |
+
+When you act because a player asked, use `actingFor(player)` first: then only players with the permission
+`ofatech.sciencecore.admin` may change this server's values, and History names the player. It does not limit what you
+add or link yourself. A recipe asks for a linked item with the tag `Material=sciencecore:iron/dust`.
+`MaterialChanged` on the events bus says when a material, an item or a liquid changed.
 
 ## Calculations
 
 ```java
 Calculations science = ScienceCoreApi.get().calculations(); // or Calculations.get(), without a server
-double kelvin = science.heat().sunlitTemperature(1361);
-double celsius = Unit.CELSIUS.fromSi(kelvin);
+double kelvin = science.heat().sunlitTemperature(1361); // sunlight at the Earth, in W/m2
+double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
 GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
 ```
 
+`heat()`, `gas()`, `gravity()`, `orbits()` and `light()` hold the formulas. Each names its source in its javadoc.
+
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
-`Constants` has the constants of nature. Each formula names its source in its javadoc.
+`Constants` has the constants of nature.
 
 Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value. When you
 do not know a value, skip the calculation; never pass 0 for it.
