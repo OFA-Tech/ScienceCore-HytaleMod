@@ -1,0 +1,89 @@
+package net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore;
+
+import net.ofatech.controlcore.api.Setting;
+import net.ofatech.controlcore.api.SettingsApi;
+import net.ofatech.controlcore.domain.model.settings.SettingDefinition;
+import net.ofatech.controlcore.domain.model.settings.SettingType;
+import net.ofatech.controlcore.domain.model.text.Text;
+import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+
+/** Our settings in ControlCore's registry, so they show in its panel and commands. */
+public final class ControlCoreRadiationSettings implements RadiationSettings {
+
+    private static final String MOD = "sciencecore";
+
+    private final SettingsApi registry;
+    private final Setting<Boolean> on;
+    private final Setting<Boolean> kills;
+    private final Setting<Double> pace;
+    private final Setting<Double> fall;
+    private final Setting<Double> speed;
+    private final Setting<Double> length;
+
+    public ControlCoreRadiationSettings(SettingsApi settings) {
+        registry = settings;
+        settings.setModName(MOD, text("mod_name", "ScienceCore"));
+        Rules rules = Rules.DEFAULT;
+        on = register(
+                "radiation",
+                SettingType.bool(),
+                true,
+                "Radiation",
+                "Radiation gives players a dose and can make them sick. Off: doses wait and do nothing.");
+        kills = register(
+                "radiation-kills",
+                SettingType.bool(),
+                rules.deadly(),
+                "Radiation can kill",
+                "From 10 Gy the illness kills a player who is not treated. Off: it stops at 10% health.");
+        pace = register(
+                "radiation-pace",
+                SettingType.decimal(1, 1000),
+                rules.pace(),
+                "Pace of slow radiation",
+                "How many hours of a place's real radiation one hour played counts as. 1 is real time. Below 108 the bar never fills on Mars.");
+        fall = register(
+                "radiation-fall",
+                SettingType.decimal(0, 100),
+                rules.fall(),
+                "Fall of the radiation bar",
+                "How many mSv the game bar loses per hour played.");
+        speed = register(
+                "radiation-speed",
+                SettingType.decimal(0.1, 10),
+                rules.speed(),
+                "Speed of quick radiation",
+                "How fast strong sources give a dose. 1 is normal, 2 is twice as fast.");
+        length = register(
+                "radiation-length",
+                SettingType.decimal(0.1, 10),
+                rules.length(),
+                "Length of the radiation sickness",
+                "How long the sickness lasts. 1 is normal, 2 is twice as long.");
+    }
+
+    @Override
+    public boolean on() {
+        return on.get();
+    }
+
+    @Override
+    public Rules rules() {
+        return new Rules(pace.get(), fall.get(), speed.get(), length.get(), kills.get());
+    }
+
+    private <T> Setting<T> register(String key, SettingType<T> type, T normal, String name, String description) {
+        String id = "settings." + key.replace('-', '_');
+        return registry.register(SettingDefinition.server(MOD, key, type, normal)
+                        .named(text(id, name))
+                        .describedAs(text(id + ".desc", description))
+                        .inCategory(text("settings.category.radiation", "Radiation")))
+                .value();
+    }
+
+    /** The English text must match the English language file. */
+    private static Text text(String key, String english) {
+        return Text.key(MOD + "." + key, english);
+    }
+}

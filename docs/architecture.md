@@ -36,7 +36,8 @@ infrastructure  implementations of ports
 ```
 net/ofatech/sciencecore/
 ├── Main.java                          plugin entry point (manifest "Main"), delegates to ModRuntime
-├── api/                               MaterialsApi, ScienceCoreApi, ScienceCoreApiProvider, ScienceCoreEvents
+├── api/                               MaterialsApi, ScienceCoreApi, ScienceCoreApiProvider, ScienceCoreEvents;
+│                                      offered by other mods: PlaceRadiation, RadiationSuit, RadiationRating
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
