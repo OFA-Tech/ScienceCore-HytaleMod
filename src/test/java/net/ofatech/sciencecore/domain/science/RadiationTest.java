@@ -13,35 +13,31 @@ class RadiationTest {
 
     private final Radiation radiation = Calculations.get().radiation();
 
-    /** U.S. Nuclear Regulatory Commission courses: H-117, external dose rates, slides 5 and 9; H-201, shielding, slide 65. */
+    /** Worked out by hand: 90 (2/6)^2 = 90/9 = 10; 100 (1/2.5)^2 = 100/6.25 = 16; closer by, 50 (3/1)^2 = 450. */
     @ParameterizedTest
-    @CsvSource({"100, 3, 6, 25", "32, 2, 4, 8", "100, 1, 4.5, 4.94"})
-    void fallsWithTheSquareOfTheDistanceAsPublished(double rate, double measuredAt, double distance, double expected) {
-        assertThat(radiation.atDistance(rate, measuredAt, distance)).isCloseTo(expected, within(0.005));
+    @CsvSource({"90, 2, 6, 10", "100, 1, 2.5, 16", "50, 3, 1, 450"})
+    void fallsWithTheSquareOfTheDistance(double rate, double measuredAt, double distance, double expected) {
+        assertThat(radiation.atDistance(rate, measuredAt, distance)).isCloseTo(expected, within(1e-9));
     }
 
     /**
-     * Carbon-14: half after 5,730 years (USGS), a quarter after 11,460 (NOAA). Fluorine-18, and the half-lives until 10%,
-     * 1% and 0.1% are left: U.S. Nuclear Regulatory Commission courses H-201 and H-122.
+     * Carbon-14: half after 5,730 years (USGS), a quarter after 11,460 (NOAA Global Monitoring
+     * Laboratory). Worked out by hand: after 30/10 = 3 half-lives 80/2/2/2 = 10; after half of one 100/sqrt(2) = 70.7107.
      */
     @ParameterizedTest
-    @CsvSource({
-        "1, 5730, 0, 1",
-        "1, 5730, 5730, 0.5",
-        "1, 5730, 11460, 0.25",
-        "1e6, 110, 220, 2.5e5",
-        "100, 1, 3.32, 10",
-        "100, 1, 6.65, 1",
-        "100, 1, 9.97, 0.1"
-    })
-    void decaysAsPublished(double amount, double halfLife, double time, double expected) {
-        assertThat(radiation.left(amount, halfLife, time)).isCloseTo(expected, within(expected * 0.005));
+    @CsvSource({"1, 5730, 0, 1", "1, 5730, 5730, 0.5", "1, 5730, 11460, 0.25", "80, 10, 30, 10", "100, 2, 1, 70.7107"})
+    void halvesWithEveryHalfLife(double amount, double halfLife, double time, double expected) {
+        assertThat(radiation.left(amount, halfLife, time)).isCloseTo(expected, within(expected * 1e-6));
     }
 
-    /** U.S. Nuclear Regulatory Commission course H-201, shielding, slide 27: 0.54 cm of lead halves the rays of Cs-137. */
+    /**
+     * Worked out by hand for lead at 1 MeV, 0.0684 cm2/g in National Bureau of Standards Circular 583: 0.0684 x 11.35 =
+     * 0.77634 per cm, so ln 2 / 0.77634 = 0.89284 cm halves the rays, and twice that leaves a quarter.
+     */
     @Test
-    void aShieldHalvesTheRaysAtThePublishedThickness() {
-        assertThat(radiation.behindShield(100, 0.114, 11.35, 0.54)).isCloseTo(50, within(0.5));
+    void aShieldHalvesTheRaysAtItsHalfValueThickness() {
+        assertThat(radiation.behindShield(100, 0.0684, 11.35, 0.89284)).isCloseTo(50, within(1e-3));
+        assertThat(radiation.behindShield(100, 0.0684, 11.35, 1.78568)).isCloseTo(25, within(1e-3));
     }
 
     /**
