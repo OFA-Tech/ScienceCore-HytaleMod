@@ -1,8 +1,8 @@
 # Architecture
 
 Goal: your features never import Hytale or another mod, except the API of ControlCore, which is
-always there. Everything else external is reached through an interface (a *port*) in `domain`, implemented by a *translation module* in
-`infrastructure/platforms/<system>/`. A Hytale update means fixing `platforms/hytale/`; a change in
+always there. Everything else external is reached through an interface (a *port*) in `domain`, implemented in
+`infrastructure`: by a *translation module* in `platforms/<system>/` for Hytale and other mods. A Hytale update means fixing `platforms/hytale/`; a change in
 another mod means fixing `platforms/<thatmod>/`. Features, the API and their tests stay untouched.
 
 ## Layers
@@ -10,7 +10,7 @@ another mod means fixing `platforms/<thatmod>/`. Features, the API and their tes
 ```
 api             what other mods call       interfaces, implemented directly by application classes
 application     our features               commands, handlers, modules, tasks; the runtime
-domain          our vocabulary             models, Result/Error, events, ports
+domain          our vocabulary             models, Result/Error, events, calculations, ports
 infrastructure  implementations of ports
   ├── system          JDK
   ├── i18n            language files
@@ -41,8 +41,8 @@ net/ofatech/sciencecore/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind
-│   ├── event/                         DomainEvent, CancellableEvent, Subscription,
-│   │                                  MaterialChanged, PlayerJoined, PlayerLeft
+│   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
+│   │                                  PlayerLeft
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit
@@ -55,7 +55,6 @@ net/ofatech/sciencecore/
 │       │                              CommandHandler, CommandRegistrar, Reply
 │       ├── event/                     EventPublisher
 │       ├── mods/                      ModLookup
-│       ├── capability/                Economy (offered by other mods)
 │       └── system/                    Clock, Log, Translations
 ├── application/
 │   ├── component/                     ModCommand, ModEventHandler, FeatureModule, ModTask,
@@ -89,7 +88,8 @@ green and run CI on every pull request.
 3. `application` depends only on `domain`, `api` and ControlCore's `api` and `domain`.
 4. `infrastructure.system` and `.persistence` depend only on `domain` (and Gson).
 5. `com.hypixel..` is used only in `infrastructure.platforms..` and `Main`.
-6. A mod's packages are used only in its own `infrastructure.platforms.<mod>` folder.
+6. A mod's packages are used only in its own `infrastructure.platforms.<mod>` folder. There is no such folder yet;
+   the first one brings its own test (see [platforms.md](platforms.md)).
 7. Nothing outside `platforms` depends on `platforms`, except `Main`.
 8. `ModPlatform` descriptors use only the JDK and our classes, so they load even when the mod is
    absent. Foreign code is reached through a bridge class after the presence check; linkage errors
@@ -143,9 +143,9 @@ so Hytale marks the plugin as failed instead of running half-configured.
 
 ## Errors
 
-`Result<T>` is either `Success(value)` or `Failure(Error)`. `Error(code, description, type)` uses
+`Result<T>` is either `Success(value)` or `Failure(Error)`. `Error(code, message, type)` uses
 `ErrorType` (`VALIDATION`, `NOT_FOUND`, `CONFLICT`, `FORBIDDEN`, `UNAVAILABLE`, `FAILURE`). The Hytale
-command bridge turns a failure into a red chat message with the description. Exceptions are for
+command bridge turns a failure into a red chat message, in the player's language when the message has a key. Exceptions are for
 programmer errors (`Guard`, `DomainException`).
 
 ## Data folder in development

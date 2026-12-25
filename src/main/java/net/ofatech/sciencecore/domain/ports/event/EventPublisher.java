@@ -4,6 +4,6 @@ import net.ofatech.sciencecore.domain.event.DomainEvent;
 
 public interface EventPublisher {
 
-    /** Delivers {@code event} to every listener synchronously and returns it (to read cancellation). */
+    /** Delivers {@code event} to every listener synchronously and returns it. */
     <E extends DomainEvent> E publish(E event);
 }

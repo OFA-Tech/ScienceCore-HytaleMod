@@ -16,7 +16,7 @@ A platform contains translations only, never feature logic.
 
 | Port | Translator | Hytale API used |
 |---|---|---|
-| `CommandRegistrar` | `command/HytaleCommandRegistrar`, `SpecCommand` | `AbstractCommand`, `ArgTypes`, `requirePermission` |
+| `CommandRegistrar` | `command/HytaleCommandRegistrar`, `SpecCommand` | `AbstractCommand`, `ArgTypes`, `requirePermission`, `requireNoPermission` |
 | events | `event/HytaleGameEvents` | `PlayerReadyEvent` → `PlayerJoined`, `PlayerDisconnectEvent` → `PlayerLeft` |
 | `Players`, `Messenger`, `Permissions` | `player/` | `Universe`, `PlayerRef`, `PermissionsModule` |
 | `Scheduler` | `world/HytaleScheduler` | `TaskRegistry` |
@@ -39,8 +39,10 @@ creates them because it binds every port and knows the data folder.
 
 1. Bump `hytale_version`, `server_version` and `manifestServerVersion` in `gradle.properties`.
 2. Run `./gradlew updatePluginManifest build`.
-3. Compile errors can only appear in `platforms/` and `Main`. Fix them there.
-4. Run `./gradlew runServer` and check the log line `Set up on Hytale`.
+3. Compile errors can only appear in `platforms/`, its tests and `Main`. Fix them there.
+4. Compare `HytaleMaterialIds` with the item and liquid ids of the new version. Its test reads them from
+   `hytale-0.8.3-ids.txt`, a list of names saved from Hytale 0.8.3, so it does not notice new ones by itself.
+5. Run `./gradlew runServer` and check the log line `Set up on Hytale`.
 
 ### Adding a Hytale capability
 
@@ -56,14 +58,16 @@ implement it in `platforms/hytale/`, and bind it in `HytalePlatform.bind`.
 
 ## Integrating another mod
 
-ScienceCore integrates no other mod yet, so no `ModPlatform` exists and nothing uses `Economy`. This is how to add one.
+ScienceCore integrates no other mod yet, so it has no `ModPlatform` and no port for one. Only the tests have some, in
+`TestModPlatforms`. This is how to add one.
 
-Ports for other mods are named after the capability, never after the mod: `Economy`.
-A feature asks `Capabilities.find(Economy.class)` and does not care which mod provides it.
+Ports for other mods are named after the capability, never after the mod. The one in the tests is `Shout`: a feature
+asks `Capabilities.find(Shout.class)` and does not care which mod provides it.
 
 ### Steps
 
-1. **Port.** Add the capability interface in `domain/ports/capability/` if it does not exist yet.
+1. **Port.** Add the capability interface in a new package `domain/ports/capability/`, and name it in the package map of
+   [architecture.md](architecture.md).
 2. **Folder.** Create `platforms/<mod>/` with:
    - a descriptor `<Mod>Platform implements ModPlatform`, annotated `@AutoService(ModPlatform.class)`;
      `modId()` returns the mod's `"Group:Name"`. The descriptor must not use the mod's classes;
@@ -99,21 +103,23 @@ A feature asks `Capabilities.find(Economy.class)` and does not care which mod pr
   and logged, and the rest of the mod keeps working.
 - Capabilities are only bound in `start()`, after other mods finished their `setup()`.
 
-### Example: an economy mod (sketch)
+### Example
+
+The platform of the tests, which `ModRuntimeTest` runs:
 
 ```java
-@AutoService(ModPlatform.class)
-public final class VaultUnlockedPlatform implements ModPlatform {
-    @Override public String modId() { return "TheNewEconomy:VaultUnlocked"; }
-    @Override public void bind(CapabilityBinder binder) { VaultUnlockedBridge.bind(binder); }
+/** A capability only the working test mod offers. */
+public interface Shout {
+    String of(String text);
 }
 
-final class VaultUnlockedBridge {
-    static void bind(CapabilityBinder binder) {
-        binder.provide(Economy.class, VaultEconomy::new); // VaultEconomy implements Economy with their API
-    }
+@AutoService(ModPlatform.class)
+public static final class Working implements ModPlatform {
+    @Override public String modId() { return "Test:Working"; }
+    @Override public void bind(CapabilityBinder binder) { binder.provide(Shout.class, () -> text -> text + "!"); }
 }
 ```
 
-This is a sketch only: nothing for it ships with ScienceCore. Take the dependency coordinates,
-repository and API from the economy mod's own documentation.
+It has no bridge, because there is no real mod behind it. With one, `bind` only calls the bridge class, and the bridge
+calls `binder.provide` with an adapter that uses the mod's API. `TestModPlatforms.Broken` shows the other case: its
+`bind` fails like a mod whose API is missing, and the rest of ScienceCore keeps working.
