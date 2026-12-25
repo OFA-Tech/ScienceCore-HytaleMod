@@ -49,22 +49,30 @@ class ReadElementsTest(unittest.TestCase):
         for number, name in ((26, "Iron"), (7, "Nitrogen"), (2, "Helium"), (106, "Seaborgium")):
             self.assertEqual(rows[number][:-2], read(number, name))
 
-    def test_only_what_differs_from_the_table_is_shown(self):
+    def shown(self, iron):
+        """What the tool prints when Iron's page has this text and every other page says what the table says."""
         rows = [line.split("\t") for line in read_elements.TABLE.read_text(encoding="utf-8").splitlines()]
-        iron = [*rows[26]]
-        iron[6] = "1812 K"
-        helium = [*rows[2]]
-        helium[6] = "1 K"
-        pages = {**{int(row[0]): row for row in rows[1:]}, 26: iron, 2: helium}
-        shown = io.StringIO()
-        with mock.patch.object(read_elements, "element", lambda number, name: pages[number]), \
+
+        def element(number, name):
+            page = read_elements.BASE + name.lower()
+            return read_elements.parse(number, name, page, iron) if name == "Iron" else rows[number]
+
+        printed = io.StringIO()
+        with mock.patch.object(read_elements, "element", element), \
                 mock.patch.object(read_elements.sys, "argv", ["read_elements.py"]), \
-                contextlib.redirect_stdout(shown):
+                contextlib.redirect_stdout(printed):
             read_elements.main()
-        self.assertEqual(shown.getvalue().splitlines(), [
-            "Helium, melting_point: unknown -> 1 K",
+        return printed.getvalue().splitlines()
+
+    def test_a_changed_value_is_shown_with_the_old_and_the_new_one(self):
+        changed = sample("Iron").replace("1811", "1812")
+        self.assertNotEqual(changed, sample("Iron"))
+        self.assertEqual(self.shown(changed), [
             "Iron, melting_point: 1811 K -> 1812 K",
-            "118 pages read, 2 values differ"])
+            "118 pages read, 1 values differ"])
+
+    def test_no_value_is_shown_when_nothing_changed(self):
+        self.assertEqual(self.shown(sample("Iron")), ["118 pages read, 0 values differ"])
 
 
 if __name__ == "__main__":
