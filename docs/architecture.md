@@ -13,6 +13,7 @@ application     our features               commands, handlers, modules, tasks; t
 domain          our vocabulary             models, Result/Error, events, ports
 infrastructure  implementations of ports
   ├── system          JDK
+  ├── i18n            language files
   ├── persistence     storage
   └── platforms/
       ├── hytale/     Hytale (required host)
@@ -25,6 +26,7 @@ infrastructure  implementations of ports
 | `api` | `domain`, `controlcore.domain` |
 | `application` | `domain`, `api`, `controlcore.api`, `controlcore.domain`, AutoService annotations |
 | `infrastructure.system`, `.persistence` | `domain`, Gson |
+| `infrastructure.i18n` | `domain` |
 | `infrastructure.platforms.hytale` | everything, `com.hypixel..` |
 | `infrastructure.platforms.<mod>` | everything, `com.hypixel..`, that mod's packages |
 | `Main` | `JavaPlugin`, `ModRuntime`, `HytalePlatform` |
@@ -96,7 +98,7 @@ green and run CI on every pull request.
     `@AutoService(<interface>)` and exactly one public constructor. Without the annotation a class
     would silently never register.
 11. Expected failures are returned as `Result`, never thrown. Errors carry a stable code such as
-    `Material.NotFound`.
+    `Materials.Unknown`. This rule is checked in review, not by `ArchitectureTest`.
 12. Classes are `final` (or records/enums/interfaces); no mutable static state. The single exception
     is the `ScienceCoreApiProvider` holder, which uses a `final AtomicReference`.
 

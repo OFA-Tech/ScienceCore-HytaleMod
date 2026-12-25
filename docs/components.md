@@ -66,6 +66,9 @@ public final class MaterialResetCommand implements ModCommand {
 
 ## Event handlers
 
+ScienceCore has none of its own yet; its hub page subscribes through `ModuleContext.events()`. A handler looks like
+this (`SayBye` is only an example):
+
 ```java
 @SuppressWarnings("rawtypes") // AutoService cannot name generic interfaces exactly
 @AutoService(ModEventHandler.class)
@@ -83,13 +86,14 @@ Events available today: `PlayerJoined`, `PlayerLeft`, `MaterialChanged`. To get 
 
 ```java
 @AutoService(FeatureModule.class)
-public final class ShopModule implements FeatureModule {
-    @Override public boolean isEnabled(ModuleContext ctx) { return true; }
-    @Override public void setup(ModuleContext ctx) { /* register dynamic commands, subscribe */ }
-    @Override public void start(ModuleContext ctx) { ctx.capabilities().find(Economy.class)... }
-    @Override public void shutdown() { }
+public final class MaterialsHubPage implements FeatureModule {
+    public MaterialsHubPage(HubPagesApi pages, MaterialService materials, Texts texts) { ... }
+    @Override public void setup(ModuleContext context) { page = pages.register("sciencecore", 0, ...); }
+    @Override public void shutdown() { page.close(); }
 }
 ```
+
+This is ScienceCore's only module: it puts the materials page in ControlCore's hub. `isEnabled` and `start` are optional.
 
 Use a module when a feature needs lifecycle hooks or depends on another mod's capability (only
 available from `start()` on).
@@ -98,12 +102,15 @@ available from `start()` on).
 
 ```java
 @AutoService(ModTask.class)
-public final class Autosave implements ModTask {
+public final class PlayerDataFlushTask implements ModTask {
+    public PlayerDataFlushTask(PlayerData playerData) { ... }
     @Override public TaskSchedule schedule() { return TaskSchedule.every(Duration.ofMinutes(5)); }
-    @Override public void run() { ... }
+    @Override public void run() { playerData.flush(); }
     @Override public boolean runOnShutdown() { return true; }
 }
 ```
+
+This is ScienceCore's only task.
 
 Tasks run off the world thread. Do not touch world or entity state directly from a task.
 

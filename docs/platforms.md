@@ -56,6 +56,8 @@ implement it in `platforms/hytale/`, and bind it in `HytalePlatform.bind`.
 
 ## Integrating another mod
 
+ScienceCore integrates no other mod yet, so no `ModPlatform` exists and nothing uses `Economy`. This is how to add one.
+
 Ports for other mods are named after the capability, never after the mod: `Economy`.
 A feature asks `Capabilities.find(Economy.class)` and does not care which mod provides it.
 
