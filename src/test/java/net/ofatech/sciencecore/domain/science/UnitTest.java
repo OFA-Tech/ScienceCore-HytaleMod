@@ -28,7 +28,17 @@ class UnitTest {
         "1, LIGHT_YEAR, 63241.1, ASTRONOMICAL_UNIT",
         "1, TONNE, 2204.62, POUND",
         "1, DAY, 1440, MINUTE",
-        "1, DAY, 24, HOUR"
+        "1, DAY, 24, HOUR",
+        "1, INCH, 2.54, CENTIMETRE",
+        "1, MILE, 1.609344, KILOMETRE",
+        "1, KILOMETRE, 1000, METRE",
+        "1, ASTRONOMICAL_UNIT, 149597870700, METRE",
+        "1, POUND, 453.5924, GRAM",
+        "1, POUND, 0.4535924, KILOGRAM",
+        "1, HOUR, 3600, SECOND",
+        "1, ATMOSPHERE, 101325, PASCAL",
+        "1, CALORIE, 4.184, JOULE",
+        "1, KILOWATT, 1000, WATT"
     })
     void convertsAsPublished(double value, Unit from, double expected, Unit to) {
         assertThat(from.to(to, value)).isCloseTo(expected, within(Math.abs(expected) * 2e-6 + 1e-9));

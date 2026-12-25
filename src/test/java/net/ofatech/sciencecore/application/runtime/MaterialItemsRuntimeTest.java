@@ -13,6 +13,7 @@ import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.material.MaterialForm;
+import net.ofatech.sciencecore.fakes.ErrorCode;
 import net.ofatech.sciencecore.fakes.FakeHistory;
 import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -157,9 +158,9 @@ class MaterialItemsRuntimeTest extends RuntimeTestBase {
     void onlyAdminsChooseThroughTheApiTooAndHistoryNamesThem() {
         materials.addItem("mymod", 0, "My_Iron_Bar", IRON, "bar");
         MaterialsApi asGuest = materials.actingFor(guest.id());
-        assertThat(asGuest.setPreferredItem(IRON, "bar", "My_Iron_Bar").error().code())
+        assertThat(ErrorCode.of(asGuest.setPreferredItem(IRON, "bar", "My_Iron_Bar")))
                 .isEqualTo("Materials.Forbidden");
-        assertThat(asGuest.resetPreferredItem(IRON, "bar").error().code()).isEqualTo("Materials.Forbidden");
+        assertThat(ErrorCode.of(asGuest.resetPreferredItem(IRON, "bar"))).isEqualTo("Materials.Forbidden");
         assertThat(changes()).isEmpty();
 
         materials.actingFor(admin.id()).setPreferredItem(IRON, "bar", "My_Iron_Bar");

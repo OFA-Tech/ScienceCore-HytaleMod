@@ -75,15 +75,24 @@ class HytaleGameItemsTest {
         assertThat(bar.getData().getExpandedTagIndexes().contains(tag)).isTrue();
         assertThat(bar.getData().getRawTags()).containsKeys("Type", "Material");
         assertThat(stick.getData().getRawTags()).isEmpty();
+        assertThat(bar.packetsForgotten).as("players get the new tag").isEqualTo(1);
         assertThat(log.lines).isEmpty();
     }
 
     /** An item as Hytale has it after loading its file. */
     private static final class LoadedItem extends Item {
 
+        private int packetsForgotten;
+
         LoadedItem(String id) {
             super(id);
             data = new AssetExtraInfo.Data(Item.class, id, null);
+        }
+
+        @Override
+        public void invalidatePacketCache() {
+            super.invalidatePacketCache();
+            packetsForgotten++;
         }
 
         void forgetData() {

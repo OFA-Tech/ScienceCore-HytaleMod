@@ -9,6 +9,7 @@ import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
 import net.ofatech.sciencecore.domain.result.Result;
+import net.ofatech.sciencecore.fakes.ErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -102,7 +103,7 @@ class MaterialCommandsRuntimeTest extends RuntimeTestBase {
                 run("sc-material-item-reset", guest, Map.of("id", IRON, "form", "bar")));
 
         assertThat(refused)
-                .allSatisfy(result -> assertThat(result.error().code()).isEqualTo("Materials.Forbidden"));
+                .allSatisfy(result -> assertThat(ErrorCode.of(result)).isEqualTo("Materials.Forbidden"));
     }
 
     private Result<Reply> run(String command, PlayerInfo player, Map<String, Object> args) {

@@ -21,6 +21,7 @@ import net.ofatech.sciencecore.domain.model.material.Material.Part;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue.Basis;
 import net.ofatech.sciencecore.domain.model.material.ValueKind;
+import net.ofatech.sciencecore.fakes.ErrorCode;
 import net.ofatech.sciencecore.fakes.FakeHistory;
 import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -186,7 +187,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         restart();
 
         assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
-        assertThat(materials.setValue(MITHRIL, DENSITY, 1).error().code()).isEqualTo("Materials.Unreadable");
+        assertThat(ErrorCode.of(materials.setValue(MITHRIL, DENSITY, 1))).isEqualTo("Materials.Unreadable");
         assertThat(Files.readString(platform.materialFile)).isEqualTo(broken);
     }
 
@@ -216,7 +217,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
 
         restart();
 
-        assertThat(materials.setValue(MITHRIL, DENSITY, 1).error().code()).isEqualTo("Saves.Protected");
+        assertThat(ErrorCode.of(materials.setValue(MITHRIL, DENSITY, 1))).isEqualTo("Saves.Protected");
         assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
         assertThat(Files.readString(platform.materialFile)).isEqualTo(newer);
     }
@@ -226,8 +227,8 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         MaterialsApi asGuest = materials.actingFor(guest.id());
         materials.setValue(MITHRIL, DENSITY, 0.9);
 
-        assertThat(asGuest.setValue(MITHRIL, DENSITY, 5).error().code()).isEqualTo("Materials.Forbidden");
-        assertThat(asGuest.resetValue(MITHRIL, DENSITY).error().code()).isEqualTo("Materials.Forbidden");
+        assertThat(ErrorCode.of(asGuest.setValue(MITHRIL, DENSITY, 5))).isEqualTo("Materials.Forbidden");
+        assertThat(ErrorCode.of(asGuest.resetValue(MITHRIL, DENSITY))).isEqualTo("Materials.Forbidden");
         assertThat(asGuest.value(MITHRIL, DENSITY)).as("everyone may look").isPresent();
         assertThat(number(MITHRIL)).isEqualTo(0.9);
         assertThat(changes()).hasSize(1);
@@ -245,6 +246,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
             assertThat(change.who()).contains(admin.id());
             assertThat(change.what()).isEqualTo("Mithril: Density");
         });
+        assertThat(changes.getFirst().before()).isEqualTo("0.9 g/cm³");
         assertThat(changes.getFirst().after()).isEqualTo("1.1 g/cm³");
         assertThat(changes.getLast().before()).isEqualTo("(default)");
     }
