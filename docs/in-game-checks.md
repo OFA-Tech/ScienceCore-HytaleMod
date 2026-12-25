@@ -13,7 +13,7 @@ checks in this order. To open the page: **Ctrl+F**, **Mod Hub**, **Materials**.
 | SC-03 | Search for `iron`, then `Fe`, then clear the search. Choose each entry of **Sort** | The cards follow each time. Without a search it says that 30 of 125 are shown | `MaterialsPage` |
 | SC-04 | Open the cards of Oxygen, Water and Mithril | Oxygen has numbers with units and a source, Water lists its liquids, Mithril says "unknown" and never 0. Nothing is cut off | `MaterialWords`, the length of the texts |
 | SC-05 | As the player, open the card of Iron | There is no field, list or button to change it | `MaterialsPage.details` |
-| SC-06 | As the admin, open Iron and write 9.5 in **Set for this server** under Density | The card says 9.5 g/cm3, set on this server. The player sees it too after opening the card again | `MaterialService.setValue` |
+| SC-06 | As the admin, open Iron and write 9.5 in **Set for this server** under Density | The card says 9.5 g/cm³, set on this server. The player sees it too after opening the card again | `MaterialService.setValue` |
 | SC-07 | Write `heavy`, then `0`, in the same field | Both are refused with "Write a number above 0.", and 9.5 stays | `MaterialsPage.reply` |
 | SC-08 | Stop and start the server, and open Iron again | It still says 9.5 | `materials.json` in the mod's data folder |
 | SC-09 | Press **Back to default** | The old number and its source are back, and the button is gone | `MaterialService.resetValue` |

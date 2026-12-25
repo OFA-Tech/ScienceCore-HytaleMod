@@ -56,6 +56,7 @@ src/main/java/net/ofatech/sciencecore/
 | [docs/platforms.md](docs/platforms.md) | Translating new Hytale features; integrating another mod |
 | [docs/commands.md](docs/commands.md) | Every command and the screen that does the same |
 | [docs/in-game-checks.md](docs/in-game-checks.md) | What still has to be seen in the game |
+| [wiki/](wiki/Home.md) | The public wiki; `.github/workflows/wiki.yml` publishes it |
 | [docs/api.md](docs/api.md) | Using ScienceCore's API from another mod; publishing |
 
 ## Releasing
