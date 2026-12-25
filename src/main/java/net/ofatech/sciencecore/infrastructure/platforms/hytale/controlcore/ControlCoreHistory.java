@@ -9,7 +9,7 @@ import net.ofatech.sciencecore.domain.ports.system.Log;
 
 public final class ControlCoreHistory implements ChangeHistory {
 
-    private static final String MOD = "sciencecore";
+    private static final String MOD = "OFATech:ScienceCore";
 
     private final HistoryApi history;
     private final Log log;
