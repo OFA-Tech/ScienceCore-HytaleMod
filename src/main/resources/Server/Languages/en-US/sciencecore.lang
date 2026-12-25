@@ -220,3 +220,4 @@ commands.sc-material-reset.desc = Take this server's own value of a material bac
 commands.sc-material-set.desc = Set a material's value for this server
 commands.sc-material.desc = Show a material, its values and its items
 commands.sc-materials.desc = List the materials all mods share
+death.radiation = You died of radiation sickness!

@@ -1,0 +1,240 @@
+package net.ofatech.sciencecore.infrastructure.platforms.hytale.player;
+
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentRegistryProxy;
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.SystemGroup;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.RefChangeSystem;
+import com.hypixel.hytale.component.system.tick.DelayedEntitySystem;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
+import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
+import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
+import com.hypixel.hytale.server.core.modules.entitystats.StatChangeDirection;
+import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.ofatech.controlcore.domain.guard.Failures;
+import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.ports.game.Bodies;
+import net.ofatech.sciencecore.domain.ports.system.Log;
+
+public final class HytaleBodies implements Bodies {
+
+    private static final String SICK = "SC_Radiation_Sick";
+    private static final String DEATH = "sciencecore.death.radiation";
+
+    private final ComponentRegistryProxy<EntityStore> registry;
+    private final Log log;
+
+    /** Whose healing we stopped, so we never end a stop that another mod asked for. */
+    private final Set<UUID> notHealing = ConcurrentHashMap.newKeySet();
+
+    /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
+    private final Set<UUID> failing = ConcurrentHashMap.newKeySet();
+
+    public HytaleBodies(ComponentRegistryProxy<EntityStore> registry, Log log) {
+        this.registry = registry;
+        this.log = log;
+    }
+
+    @Override
+    public void everySecond(Consumer<Body> turn) {
+        registry.registerSystem(new Turns(turn));
+    }
+
+    @Override
+    public void onRevived(Consumer<PlayerId> listener) {
+        registry.registerSystem(new Revivals(listener));
+    }
+
+    private final class Turns extends DelayedEntitySystem<EntityStore> {
+
+        private final Consumer<Body> turn;
+
+        Turns(Consumer<Body> turn) {
+            super(1);
+            this.turn = turn;
+        }
+
+        @Override
+        public SystemGroup<EntityStore> getGroup() {
+            return DamageModule.get().getGatherDamageGroup();
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Query.and(
+                    PlayerRef.getComponentType(),
+                    EntityStatMap.getComponentType(),
+                    EffectControllerComponent.getComponentType());
+        }
+
+        @Override
+        public boolean isParallel(int chunkSize, int taskCount) {
+            return false;
+        }
+
+        @Override
+        public void tick(
+                float seconds,
+                int index,
+                @Nonnull ArchetypeChunk<EntityStore> chunk,
+                @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commands) {
+            UUID player =
+                    chunk.getComponent(index, PlayerRef.getComponentType()).getUuid();
+            try {
+                turn.accept(new HytaleBody(player, index, chunk, commands));
+                failing.remove(player);
+            } catch (Throwable e) {
+                if (failing.add(player)) {
+                    log.error("The radiation of player " + player + " could not be worked out", e);
+                }
+                Failures.throwIfFatal(e);
+            }
+        }
+    }
+
+    private final class Revivals extends RefChangeSystem<EntityStore, DeathComponent> {
+
+        private final Consumer<PlayerId> listener;
+
+        Revivals(Consumer<PlayerId> listener) {
+            this.listener = listener;
+        }
+
+        @Override
+        public ComponentType<EntityStore, DeathComponent> componentType() {
+            return DeathComponent.getComponentType();
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return PlayerRef.getComponentType();
+        }
+
+        @Override
+        public void onComponentAdded(
+                @Nonnull Ref<EntityStore> ref,
+                @Nonnull DeathComponent death,
+                @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commands) {}
+
+        @Override
+        public void onComponentSet(
+                @Nonnull Ref<EntityStore> ref,
+                @Nullable DeathComponent before,
+                @Nonnull DeathComponent after,
+                @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commands) {}
+
+        @Override
+        public void onComponentRemoved(
+                @Nonnull Ref<EntityStore> ref,
+                @Nonnull DeathComponent death,
+                @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commands) {
+            try {
+                PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
+                if (player != null) {
+                    listener.accept(PlayerId.of(player.getUuid()));
+                }
+            } catch (Throwable e) {
+                // This runs inside Hytale's own change of the player.
+                log.error("The dose of a player who came back from death could not be cleared", e);
+                Failures.throwIfFatal(e);
+            }
+        }
+    }
+
+    private final class HytaleBody implements Body {
+
+        private final UUID player;
+        private final ArchetypeChunk<EntityStore> chunk;
+        private final CommandBuffer<EntityStore> commands;
+        private final Ref<EntityStore> entity;
+        private final EntityStatMap stats;
+        private final EffectControllerComponent effects;
+
+        HytaleBody(UUID player, int index, ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commands) {
+            this.player = player;
+            this.chunk = chunk;
+            this.commands = commands;
+            entity = chunk.getReferenceTo(index);
+            stats = chunk.getComponent(index, EntityStatMap.getComponentType());
+            effects = chunk.getComponent(index, EffectControllerComponent.getComponentType());
+        }
+
+        @Override
+        public PlayerId player() {
+            return PlayerId.of(player);
+        }
+
+        @Override
+        public boolean dead() {
+            return chunk.getArchetype().contains(DeathComponent.getComponentType());
+        }
+
+        @Override
+        public boolean canBeHurt() {
+            return !chunk.getArchetype().contains(Invulnerable.getComponentType());
+        }
+
+        @Override
+        public void takeHealth(double share, double floor) {
+            // The kind of damage that armour does not stop, as with choking.
+            DamageCause cause = DamageCause.getAssetMap().getAsset("Environment");
+            var health = stats.get(DefaultEntityStatTypes.getHealth());
+            if (cause == null || health == null) {
+                return;
+            }
+            double amount = Math.min(health.getMax() * share, health.get() - health.getMax() * floor);
+            if (amount > 0) {
+                var source = new Damage.EnvironmentSource(DEATH);
+                DamageSystems.executeDamage(entity, commands, new Damage(source, cause, (float) amount));
+            }
+        }
+
+        @Override
+        public void stopHealing(boolean stop) {
+            int health = DefaultEntityStatTypes.getHealth();
+            if (stop) {
+                notHealing.add(player);
+                stats.setStatChangeSuppressed(health, StatChangeDirection.RAISE, true);
+            } else if (notHealing.remove(player)) {
+                stats.setStatChangeSuppressed(health, StatChangeDirection.RAISE, false);
+            }
+        }
+
+        @Override
+        public void slow(boolean slow) {
+            int index = EntityEffect.getAssetMap().getIndex(SICK);
+            EntityEffect effect = EntityEffect.getAssetMap().getAsset(SICK);
+            if (effect == null) {
+                return;
+            }
+            if (slow) {
+                effects.addEffect(entity, effect, effect.getDuration(), OverlapBehavior.OVERWRITE, commands);
+            } else if (effects.hasEffect(index)) {
+                effects.removeEffect(entity, index, commands);
+            }
+        }
+    }
+}

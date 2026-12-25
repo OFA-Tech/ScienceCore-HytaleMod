@@ -8,6 +8,7 @@ import net.ofatech.controlcore.api.SavesApi;
 import net.ofatech.sciencecore.domain.ports.command.CommandRegistrar;
 import net.ofatech.sciencecore.domain.ports.config.MaterialFile;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
+import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.game.ChangeHistory;
 import net.ofatech.sciencecore.domain.ports.game.GameItems;
 import net.ofatech.sciencecore.domain.ports.game.Messenger;
@@ -30,6 +31,7 @@ import net.ofatech.sciencecore.infrastructure.platforms.hytale.event.HytaleGameE
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.log.HytaleLog;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.materials.HytaleGameItems;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.mods.HytaleModLookup;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytaleBodies;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytaleMessenger;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytalePermissions;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytalePlayers;
@@ -66,6 +68,7 @@ public final class HytalePlatform implements Platform {
         binder.bind(
                 CommandRegistrar.class,
                 new HytaleCommandRegistrar(plugin.getCommandRegistry(), plugin.getBasePermission(), log));
+        binder.bind(Bodies.class, new HytaleBodies(plugin.getEntityStoreRegistry(), log));
         binder.bind(ModLookup.class, new HytaleModLookup());
         binder.bind(Translations.class, new BundledTranslations());
         binder.bind(GameItems.class, new HytaleGameItems(plugin.getEventRegistry(), log));

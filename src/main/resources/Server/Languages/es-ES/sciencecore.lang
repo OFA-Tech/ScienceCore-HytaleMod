@@ -220,3 +220,4 @@ commands.sc-material-reset.desc = Quitar el valor propio de este servidor para u
 commands.sc-material-set.desc = Definir el valor de un material para este servidor
 commands.sc-material.desc = Mostrar un material, sus valores y sus objetos
 commands.sc-materials.desc = Listar los materiales que comparten todos los mods
+death.radiation = ¡Has muerto por enfermedad de la radiación!

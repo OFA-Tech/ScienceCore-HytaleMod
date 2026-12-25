@@ -1,0 +1,191 @@
+package net.ofatech.sciencecore.application.radiation;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+import net.ofatech.sciencecore.domain.event.DomainEvent;
+import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
+import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.Stage;
+import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+import net.ofatech.sciencecore.domain.ports.game.Bodies;
+import net.ofatech.sciencecore.domain.ports.game.DoseStore;
+import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
+
+/** Keeps each player's dose and lets it act on their body. Worlds call it from their own threads. */
+public final class RadiationService {
+
+    /** The radiation of places. */
+    public static final String COSMIC = "sciencecore:cosmic";
+
+    private static final int SAVE_EVERY = 60;
+    private static final int SAFE_AFTER_DEATH = 60;
+
+    private final Map<PlayerId, State> players = new ConcurrentHashMap<>();
+    private final DoseStore store;
+    private final RadiationSettings settings;
+    private final RadiationAnswers answers;
+    private final Consumer<DomainEvent> events;
+
+    public RadiationService(
+            DoseStore store, RadiationSettings settings, RadiationAnswers answers, Consumer<DomainEvent> events) {
+        this.store = store;
+        this.settings = settings;
+        this.answers = answers;
+        this.events = events;
+    }
+
+    /** One second of one player's life. */
+    public void turn(Bodies.Body body) {
+        if (!settings.on() || body.dead()) {
+            letGo(body);
+            return;
+        }
+        PlayerId player = body.player();
+        Rules rules = settings.rules();
+        boolean canBeHurt = body.canBeHurt();
+        State state = state(player);
+        Dose before;
+        Dose now;
+        boolean stopHealing;
+        synchronized (state) {
+            boolean safe = state.safeSeconds > 0;
+            if (safe) {
+                state.safeSeconds--;
+            }
+            double slowRate = safe || !canBeHurt ? 0 : slowRate(player, state);
+            before = state.dose;
+            now = before.after(0, slowRate, rules, 1);
+            state.dose = now;
+            state.skipHealing = now.healsSlowly() && !state.skipHealing;
+            stopHealing = now.stage() == Stage.ILLNESS || state.skipHealing;
+            if (++state.sinceSave >= SAVE_EVERY) {
+                save(player, state);
+            }
+        }
+        tell(player, before, now);
+        if (!canBeHurt) {
+            letGo(body);
+            return;
+        }
+        body.slow(now.stage() == Stage.FIRST_SICKNESS);
+        body.stopHealing(stopHealing);
+        double harm = now.harm(rules, 1);
+        if (harm > 0) {
+            body.takeHealth(harm, now.healthFloor(rules));
+        }
+    }
+
+    public Dose dose(PlayerId player) {
+        State state = state(player);
+        synchronized (state) {
+            return state.dose;
+        }
+    }
+
+    /** Real mSv per day where the player is, before suit and race; empty if unknown. */
+    public Optional<Double> placeRate(PlayerId player) {
+        return answers.place(player);
+    }
+
+    /** Adds quick dose, in Gy. Does nothing while radiation is off. */
+    public void add(PlayerId player, double gray) {
+        if (settings.on()) {
+            change(player, dose -> dose.plus(gray));
+        }
+    }
+
+    public void clear(PlayerId player) {
+        change(player, Dose::cleared);
+    }
+
+    public void revive(PlayerId player) {
+        State state = state(player);
+        synchronized (state) {
+            state.safeSeconds = SAFE_AFTER_DEATH;
+        }
+        clear(player);
+    }
+
+    public void leave(PlayerId player) {
+        State state = players.remove(player);
+        if (state != null) {
+            synchronized (state) {
+                save(player, state);
+            }
+        }
+    }
+
+    private void change(PlayerId player, UnaryOperator<Dose> how) {
+        State state = state(player);
+        Dose before;
+        Dose now;
+        synchronized (state) {
+            before = state.dose;
+            now = how.apply(before);
+            state.dose = now;
+            save(player, state);
+        }
+        tell(player, before, now);
+    }
+
+    private double slowRate(PlayerId player, State state) {
+        double place = answers.place(player).orElse(0.0);
+        return place == 0 ? 0 : place * (1 - answers.suit(player, COSMIC)) * factor(player, COSMIC, state);
+    }
+
+    /** If the mod that knows the race fails, its last good answer counts for as long as the player stays. */
+    private double factor(PlayerId player, String kind, State state) {
+        RadiationAnswers.Rating rating = answers.rating(player, kind);
+        if (rating.factor().isPresent()) {
+            state.factors.put(kind, rating.factor().get());
+        } else if (!rating.failed()) {
+            state.factors.remove(kind);
+        }
+        return state.factors.getOrDefault(kind, 1.0);
+    }
+
+    private State state(PlayerId player) {
+        return players.computeIfAbsent(player, id -> new State(store.read(id).orElse(Dose.NONE)));
+    }
+
+    private void save(PlayerId player, State state) {
+        state.sinceSave = 0;
+        if (!state.dose.equals(state.saved)) {
+            store.write(player, state.dose);
+            state.saved = state.dose;
+        }
+    }
+
+    /** Never called while a player's state is locked, because listeners may ask for it. */
+    private void tell(PlayerId player, Dose before, Dose now) {
+        if (before.stage() != now.stage()) {
+            events.accept(new RadiationStageChanged(player, before.stage(), now.stage()));
+        }
+    }
+
+    private static void letGo(Bodies.Body body) {
+        body.slow(false);
+        body.stopHealing(false);
+    }
+
+    private static final class State {
+
+        private final Map<String, Double> factors = new HashMap<>();
+        private Dose dose;
+        private Dose saved;
+        private int sinceSave;
+        private int safeSeconds;
+        private boolean skipHealing;
+
+        State(Dose dose) {
+            this.dose = dose;
+            saved = dose;
+        }
+    }
+}

@@ -42,19 +42,19 @@ net/ofatech/sciencecore/
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Rules, Stage
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
-│   │                                  PlayerLeft
+│   │                                  PlayerLeft, RadiationStageChanged
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities
 │       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData,
-│       │                              GameItems, ChangeHistory
-│       ├── config/                    MaterialFile
+│       │                              GameItems, ChangeHistory, Bodies, DoseStore
+│       ├── config/                    MaterialFile, RadiationSettings
 │       ├── command/                   CommandSpec, ArgSpec, ArgType, CommandContext, CommandSender,
 │       │                              CommandHandler, CommandRegistrar, Reply
 │       ├── event/                     EventPublisher
-│       ├── mods/                      ModLookup
+│       ├── mods/                      ModLookup, RadiationAnswers
 │       └── system/                    Clock, Log, Translations
 ├── application/
 │   ├── component/                     ModCommand, ModEventHandler, FeatureModule, ModTask,
@@ -62,6 +62,7 @@ net/ofatech/sciencecore/
 │   ├── runtime/                       ModRuntime, ComponentIndex, Injector, CapabilityRegistry,
 │   │                                  ScienceCoreApiService, MaterialsApiService
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
+│   ├── radiation/                     RadiationService: each player's dose and what it does
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

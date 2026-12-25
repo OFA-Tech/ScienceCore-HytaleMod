@@ -112,6 +112,12 @@ public record Dose(
         return rules.deadly() && reaches(quick, NOBODY_SURVIVES) ? 0 : LEAST_HEALTH;
     }
 
+    /** Quick dose that comes in all at once. The rest needed to recover starts again. */
+    public Dose plus(double gray) {
+        Guard.aboveZero(gray, "gray");
+        return new Dose(quick + gray, stage, stageLeft, REST, bar, healsSlowly, real);
+    }
+
     /** Under the first symptoms the sickness is over too. */
     public Dose withQuick(double gray) {
         boolean sick = reaches(gray, FIRST_SYMPTOMS);
