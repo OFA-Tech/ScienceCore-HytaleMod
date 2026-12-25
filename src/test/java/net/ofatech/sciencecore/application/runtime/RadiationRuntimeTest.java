@@ -1,11 +1,13 @@
 package net.ofatech.sciencecore.application.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
@@ -79,6 +81,8 @@ class RadiationRuntimeTest extends RuntimeTestBase {
         radiation.setSlow(guest.id(), 40);
         radiation.setSlow(admin.id(), 20);
 
+        assertThat(ErrorCode.of(radiation.actingFor(guest.id()).dose(guest.id())))
+                .isEqualTo("(success)");
         assertThat(radiation.actingFor(guest.id()).dose(guest.id()).value().bar())
                 .isEqualTo(40);
         assertThat(radiation.actingFor(admin.id()).dose(guest.id()).value().bar())
@@ -158,16 +162,43 @@ class RadiationRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
+    void severalMedicinesAtOnceWorkLikeOneAfterAnother() {
+        radiation.setQuick(guest.id(), 9);
+        radiation.treat("mymod", guest.id(), 1);
+        radiation.treat("mymod", guest.id(), 1);
+        double oneByOne = dose(guest).quick();
+
+        radiation.setQuick(guest.id(), 9);
+        radiation.treat("mymod", guest.id(), 2);
+
+        assertThat(dose(guest).quick()).isEqualTo(oneByOne);
+    }
+
+    @Test
+    void aBarAnAdminFillsHealsSlowlyUntilItIsBelowHalf() {
+        radiation.setSlow(guest.id(), 99);
+        assertThat(dose(guest).healsSlowly()).isFalse();
+        radiation.setSlow(guest.id(), 100);
+        assertThat(dose(guest).healsSlowly()).isTrue();
+        radiation.setSlow(guest.id(), 50);
+        assertThat(dose(guest).healsSlowly()).isTrue();
+        radiation.setSlow(guest.id(), 49);
+        assertThat(dose(guest).healsSlowly()).isFalse();
+    }
+
+    @Test
     void impossibleNumbersAreRefusedAndChangeNothing() {
-        List<Result<Void>> refused = new ArrayList<>();
+        List<Supplier<Result<Void>>> calls = new ArrayList<>();
         for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, 1001}) {
-            refused.add(radiation.add("mymod", guest.id(), bad));
-            refused.add(radiation.setQuick(guest.id(), bad));
-            refused.add(radiation.setSlow(guest.id(), bad));
+            calls.add(() -> radiation.add("mymod", guest.id(), bad));
+            calls.add(() -> radiation.setQuick(guest.id(), bad));
+            calls.add(() -> radiation.setSlow(guest.id(), bad));
         }
-        refused.add(radiation.add("mymod", guest.id(), 0));
-        refused.add(radiation.setSlow(guest.id(), 100.1));
-        refused.add(radiation.treat("mymod", guest.id(), 0));
+        calls.add(() -> radiation.add("mymod", guest.id(), 0));
+        calls.add(() -> radiation.setSlow(guest.id(), 100.1));
+        calls.add(() -> radiation.treat("mymod", guest.id(), 0));
+        List<Result<Void>> refused = new ArrayList<>();
+        assertThatCode(() -> calls.forEach(call -> refused.add(call.get()))).doesNotThrowAnyException();
 
         assertThat(refused)
                 .allSatisfy(result -> assertThat(ErrorCode.of(result)).isEqualTo("Radiation.BadNumber"));
