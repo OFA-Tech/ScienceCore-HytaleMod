@@ -61,7 +61,8 @@ public final class MaterialResetCommand implements ModCommand {
 - Names start with `sc-`, and every command has a control on a screen, listed in [commands.md](commands.md).
 - Argument types: `STRING`, `GREEDY_STRING`, `INTEGER`, `DECIMAL`, `BOOLEAN`, `PLAYER`.
 - Without `.permission(...)` everyone can run the command. `.requirePlayer()` rejects the console.
-- Return `Result.failure(Error.notFound(...))` and the player gets the description in red.
+- Return `Result.failure(Error.notFound(...))` and the player gets its message in red. Give it a `Text.key(...)`, so
+  that it is in their language.
 - Exceptions are caught, logged, and answered with a generic message.
 
 ## Event handlers
@@ -88,12 +89,16 @@ Events available today: `PlayerJoined`, `PlayerLeft`, `MaterialChanged`. To get 
 @AutoService(FeatureModule.class)
 public final class MaterialsHubPage implements FeatureModule {
     public MaterialsHubPage(HubPagesApi pages, MaterialService materials, Texts texts) { ... }
-    @Override public void setup(ModuleContext context) { page = pages.register("sciencecore", 0, ...); }
+    @Override public void setup(ModuleContext context) {
+        context.events().subscribe(PlayerLeft.class, left -> open.remove(left.player().id()));
+        page = pages.register("sciencecore", 0, ...);
+    }
     @Override public void shutdown() { page.close(); }
 }
 ```
 
-This is ScienceCore's only module: it puts the materials page in ControlCore's hub. `isEnabled` and `start` are optional.
+This is ScienceCore's only module: it puts the materials page in ControlCore's hub. Every hook is optional, `isEnabled`
+and `start` too.
 
 Use a module when a feature needs lifecycle hooks or depends on another mod's capability (only
 available from `start()` on).

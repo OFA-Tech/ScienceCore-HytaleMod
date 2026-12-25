@@ -4,8 +4,9 @@ A Hytale library of materials and real-world science for other mods. Built on
 [ControlCore](https://github.com/OFA-Tech/ControlCore-HytaleMod) and following its architecture.
 
 **Status: early development, not released.** It has the materials that all mods share: 118 elements, 7 isotopes
-and 46 more materials with their values, items and liquids, in the API, on a page in ControlCore's hub and as `/sc-material` commands. It also has science calculations for other
-mods: units, heat, gases, gravity, orbits, light and radiation.
+and 46 more materials with their values, items and liquids, in the API, on a page in ControlCore's hub and as
+`/sc-material` commands. It also has science calculations for other mods: units, heat, gases, gravity, orbits, light
+and radiation.
 
 - Hytale server **0.8.3** (`>=0.8.0 <0.9.0`), Java 25, Gradle 9.8.1 and
   [`com.azuredoom.hytale-tools`](https://github.com/AzureDoom/Hytale-Gradle-Plugin)
@@ -13,7 +14,8 @@ mods: units, heat, gases, gravity, orbits, light and radiation.
 
 ## Building
 
-The build takes ControlCore from a sibling checkout at `../ControlCore-HytaleMod` (tag `v0.27.0` or later).
+The build takes ControlCore from a sibling checkout at `../ControlCore-HytaleMod` (tag `v0.27.0` or later). If
+`../ControlCore-HytaleMod-api-0.27` exists, it takes that one instead.
 
 ```bash
 ./gradlew build -Pstrict         # what CI runs: compile, test, architecture rules, warnings as errors
@@ -38,11 +40,12 @@ First run:
 src/main/java/net/ofatech/sciencecore/
 ├── Main.java            entry point Hytale loads; only delegates to ModRuntime
 ├── api/                 what other mods use (interfaces)
-├── domain/              models, Result/Error, events and ports (interfaces for everything external)
-├── application/         features: commands, event handlers, modules, tasks; the runtime
+├── domain/              models, Result/Error, events, the calculations and ports (interfaces for everything external)
+├── application/         features: the materials with their page and commands, texts, tasks; the runtime
 └── infrastructure/
     ├── system/          JDK implementations (clock)
-    ├── persistence/     storage (player data as JSON)
+    ├── i18n/            the language files
+    ├── persistence/     storage (materials and player data as JSON)
     └── platforms/
         └── hytale/      Hytale ↔ our ports (the only place that knows Hytale)
 ```
