@@ -40,7 +40,7 @@ public final class Guard {
     }
 
     public static double atMost(double value, double most, String name) {
-        if (value > most) {
+        if (finite(value, name) > most) {
             throw new DomainException(name + " must be at most " + most + ", not " + value);
         }
         return value;

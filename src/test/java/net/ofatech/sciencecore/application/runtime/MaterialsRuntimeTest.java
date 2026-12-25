@@ -26,6 +26,8 @@ import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MaterialsRuntimeTest extends RuntimeTestBase {
 
@@ -157,9 +159,20 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
-    void aFileWithAMistakeIsNotWrittenOver() throws IOException {
+    void onlyWhatAnAdminSetIsInTheFile() throws IOException {
         materials.setValue(WATER, DENSITY, 0.9);
-        String broken = Files.readString(platform.materialFile).replace("0.9", "-0.9");
+
+        assertThat(Files.readString(platform.materialFile))
+                .contains("{\"values\":{\"sciencecore:water\":{\"sciencecore:density\":0.9}},\"items\":{}}");
+        restart();
+        assertThat(materials.find(WATER).orElseThrow().values()).containsOnlyKeys(DENSITY);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-0.9", "0", "null", "\"much\""})
+    void aFileWithAMistakeIsNotWrittenOver(String mistake) throws IOException {
+        materials.setValue(WATER, DENSITY, 0.9);
+        String broken = Files.readString(platform.materialFile).replace("0.9", mistake);
         Files.writeString(platform.materialFile, broken);
 
         restart();
@@ -167,6 +180,23 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         assertThat(materials.value(WATER, DENSITY)).isEmpty();
         assertThat(materials.setValue(WATER, DENSITY, 1).error().code()).isEqualTo("Materials.Unreadable");
         assertThat(Files.readString(platform.materialFile)).isEqualTo(broken);
+    }
+
+    @Test
+    void aFileThatIsNotJsonIsKeptBesideTheNewOne() throws IOException {
+        materials.setValue(WATER, DENSITY, 0.9);
+        String cut = Files.readString(platform.materialFile).replace("0.9", "");
+        Files.writeString(platform.materialFile, cut);
+
+        restart();
+
+        assertThat(materials.value(WATER, DENSITY)).isEmpty();
+        assertThat(materials.setValue(WATER, DENSITY, 1).isSuccess()).isTrue();
+        try (var files = Files.list(platform.materialFile.getParent())) {
+            assertThat(files.filter(file -> file.getFileName().toString().startsWith("materials.json.broken-")))
+                    .singleElement()
+                    .satisfies(kept -> assertThat(kept).hasContent(cut));
+        }
     }
 
     @Test

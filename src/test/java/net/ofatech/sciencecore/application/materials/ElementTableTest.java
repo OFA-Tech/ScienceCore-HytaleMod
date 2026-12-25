@@ -1,6 +1,8 @@
 package net.ofatech.sciencecore.application.materials;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,8 @@ import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue.Basis;
 import net.ofatech.sciencecore.infrastructure.i18n.BundledTranslations;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ElementTableTest {
 
@@ -78,6 +82,30 @@ class ElementTableTest {
                 .allSatisfy(gas -> assertThat(gas.values().get(DENSITY).high()).isLessThan(0.02));
         assertThat(value("N", DENSITY).low()).isEqualTo(0.0012506);
         assertThat(value("N", DENSITY).original()).contains("1.2506 g/cm\u00b3 (meant as g/L)");
+    }
+
+    /** The source's number, then what an ideal gas of that weight has at 0 C and 1 atm, which the source cannot move. */
+    @ParameterizedTest
+    @CsvSource({
+        "N, 1.2506, 2",
+        "O, 1.429, 2",
+        "F, 1.696, 2",
+        "Ne, 0.9002, 1",
+        "Cl, 3.2, 2",
+        "Ar, 1.784, 1",
+        "Kr, 3.749, 1",
+        "Xe, 5.894, 1",
+        "Rn, 9.73, 1"
+    })
+    void aCorrectedGasWeighsWhatAGasOfItsWeightDoes(String symbol, double gramsPerLitre, int atoms) {
+        MaterialValue density = value(symbol, DENSITY);
+        assertThat(density.low()).isCloseTo(gramsPerLitre / 1000, within(1e-12));
+        assertThat(density.original().orElseThrow())
+                .startsWith(gramsPerLitre + " ")
+                .contains("g/L");
+
+        double ideal = atoms * value(symbol, WEIGHT).low() / 22_413.96954;
+        assertThat(density.low()).isCloseTo(ideal, withinPercentage(2));
     }
 
     @Test

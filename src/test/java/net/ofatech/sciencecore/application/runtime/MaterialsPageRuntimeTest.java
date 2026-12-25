@@ -222,6 +222,20 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
+    void aPlayerCannotTakeBackWhatAnAdminChose() {
+        materials.addItem("mymod", 0, "MyMod_Iron_Bar", IRON, "bar");
+        materials.setValue(IRON, DENSITY, 9.5);
+        materials.setPreferredItem(IRON, "bar", "MyMod_Iron_Bar");
+        Viewer hub = opened(guest, IRON);
+
+        press(hub, "reset:" + IRON + "/" + DENSITY, null);
+        press(hub, "item:" + IRON + "/bar", "default");
+
+        assertThat(materials.value(IRON, DENSITY).orElseThrow().low()).isEqualTo(9.5);
+        assertThat(materials.preferredItem(IRON, "bar")).contains("MyMod_Iron_Bar");
+    }
+
+    @Test
     void anAdminWhoLosesTheRightChangesNothing() {
         double before = materials.value(IRON, DENSITY).orElseThrow().low();
         Viewer hub = opened(admin, IRON);

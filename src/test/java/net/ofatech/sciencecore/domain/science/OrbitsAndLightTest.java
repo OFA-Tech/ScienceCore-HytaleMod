@@ -45,6 +45,20 @@ class OrbitsAndLightTest {
         assertThat(Math.toDegrees(across) * 3600).isCloseTo(1919, within(0.6));
     }
 
+    /** NASA Moon fact sheet: 1896 seconds of arc across from 378,000 km, with a mean radius of 1737.4 km. */
+    @Test
+    void theMoonLooksAsWideAsPublished() {
+        double across = 2 * light.apparentRadius(1737.4, 378_000);
+        assertThat(Math.toDegrees(across) * 3600).isCloseTo(1896, within(0.5));
+    }
+
+    /** Far away asin, atan and r / d agree. Close by only asin is right: half of a 60 degree view at twice the radius. */
+    @Test
+    void aBallCloseByIsSeenAtItsEdge() {
+        assertThat(Math.toDegrees(light.apparentRadius(1, 2))).isCloseTo(30, within(1e-12));
+        assertThat(Math.toDegrees(light.apparentRadius(1, 1))).isCloseTo(90, within(1e-12));
+    }
+
     /** Two equal discs, each with its edge on the other's middle, share 2/3 - sqrt(3) / (2 pi) of their area. */
     @Test
     void equalDiscsHalfwayShareTheKnownArea() {

@@ -106,7 +106,8 @@ double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
 GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
 ```
 
-`heat()`, `gas()`, `gravity()`, `orbits()` and `light()` hold the formulas. Each names its source in its javadoc.
+`heat()`, `gas()`, `gravity()`, `orbits()` and `light()` hold the formulas. Each names its source in its javadoc:
+a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.

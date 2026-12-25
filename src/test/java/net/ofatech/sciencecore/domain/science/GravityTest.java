@@ -32,6 +32,22 @@ class GravityTest {
         assertThat(gravity.atDistance(9.82, 6371e3, 6371e3)).isEqualTo(9.82);
     }
 
+    /** NASA, pwg.gsfc.nasa.gov/stargaze/Sgravity.htm: at the Moon, 60 Earth radii away, the pull is 3600 times weaker. */
+    @Test
+    void pullsAsWeaklyAtTheMoonAsNewtonFound() {
+        assertThat(gravity.atDistance(9.81, 1, 60)).isCloseTo(9.81 / 3600, within(1e-15));
+    }
+
+    /**
+     * NASA Glenn, "What is Microgravity?": about 250 miles up, 88.8% is left. Its miles are rounded, and the mean radius
+     * gives 88.5%.
+     */
+    @Test
+    void pullsAlmostAsHardAtTheSpaceStation() {
+        double up = Unit.MILE.toSi(250);
+        assertThat(gravity.atDistance(100, 6371e3, 6371e3 + up)).isCloseTo(88.8, within(0.4));
+    }
+
     /** NASA Glenn, "Motion of Free Falling Object", its table for 9.8 m/s2. */
     @ParameterizedTest
     @CsvSource({"1, 9.8, 4.9", "3, 29.4, 44.1", "8, 78.4, 313.6"})

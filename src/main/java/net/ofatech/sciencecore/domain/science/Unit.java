@@ -12,6 +12,7 @@ import net.ofatech.sciencecore.domain.guard.Guard;
  */
 public enum Unit {
     KELVIN(Quantity.TEMPERATURE, "K", 1),
+    /** 0 is 273.15 K. NIST Special Publication 330, section 2. */
     CELSIUS(Quantity.TEMPERATURE, "°C", 1, 273.15),
     FAHRENHEIT(Quantity.TEMPERATURE, "°F", 5.0 / 9, 459.67),
 

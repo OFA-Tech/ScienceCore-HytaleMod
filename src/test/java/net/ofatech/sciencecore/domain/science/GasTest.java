@@ -28,6 +28,12 @@ class GasTest {
         assertThat(gas.moles(101_400, 1, 288) * 0.02897).isCloseTo(1.217, within(0.012));
     }
 
+    /** 92 bar, about 65 kg/m3, 43.45 g/mol and 737 K at the ground: NASA Venus fact sheet. The density is rounded. */
+    @Test
+    void venusIsAsHotAsItsAirSays() {
+        assertThat(gas.temperature(65 / 0.04345, Unit.BAR.toSi(92), 1)).isCloseTo(737, within(5.0));
+    }
+
     /** 20.95% oxygen at 1014 mb: NASA Earth fact sheet. */
     @Test
     void aListedGasHasOneShare() {

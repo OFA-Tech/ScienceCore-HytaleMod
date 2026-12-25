@@ -25,7 +25,8 @@ public final class Light {
     }
 
     /**
-     * Half the width a ball has in the sky: asin(r / d), from the right triangle at the edge of the ball.
+     * Half the width a ball has in the sky: asin(r / d). Source: geometry, the right triangle between the eye,
+     * the middle of the ball and the edge of what is seen.
      *
      * @param radius of the ball, in any unit
      * @param distance to its centre, in the same unit; not inside the ball
@@ -40,8 +41,8 @@ public final class Light {
     }
 
     /**
-     * Share of one disc that another covers: the two circle segments they have in common, by the law of cosines. For the
-     * Sun and the Moon this is what NASA's eclipse glossary calls obscuration.
+     * Share of one disc that another covers: the two circle segments they have in common. Source: geometry, the law of
+     * cosines. For the Sun and the Moon this is what NASA's eclipse glossary calls obscuration.
      *
      * @param disc radius of the disc that is covered, in any unit
      * @param cover radius of the disc in front, in the same unit
