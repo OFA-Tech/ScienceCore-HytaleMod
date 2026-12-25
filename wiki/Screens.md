@@ -40,5 +40,8 @@ Everyone sees their own two doses. One is never turned into the other:
 - **Real slow dose for the time played** is what a body would really have received, without the faster pace of the game.
 - **This place, real** and **This place, in the game** say how strong the radiation is where you are, or "unknown".
 
+A line on the screen says so while you take in radiation or are sick from it. Hide it with **Radiation line** in
+ControlCore's preferences, under HUD.
+
 Admins also choose a **Player** who is online, and can use **Set the quick dose**, **Set the slow dose** and
 **Clear both doses**. These changes are in ControlCore's History too.

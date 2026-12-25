@@ -34,5 +34,7 @@ checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials*
 | SC-23 | Give the player 0.2 Gy and 40 mSv. Let them leave and join, then restart the server | Both times the doses are still there, a little lower for the time played | `ControlCoreDoses` |
 | SC-24 | Switch **Radiation** off while a player is in the first sickness, then on again | They walk at normal speed within a second, and the page says that radiation is off | `RadiationService.turn` |
 | SC-25 | As the admin, open History | The changes of SC-18 to SC-23 are there with the admin's name, the player and both doses before and after | `Doses.change` |
+| SC-26 | Set the player's quick dose to 1 and look at their screen. In ControlCore's preferences, under HUD, switch **Radiation line** off and on. Then clear the doses | A line above the hotbar says the stage and the time left, counting down. It covers nothing else, goes and comes with the preference, and is gone after the doses are cleared | `HytaleDoseLine`, `DoseLine.ui` |
+| SC-27 | Set the player's quick dose to 1. In the first sickness let them leave and join, then do it again with a restart of the server | Both times the page says the same stage and nearly the same time left, and they walk slowly again | `ControlCoreDoses`, `RadiationService.leave` |
 
 The calculations have nothing to check in the game: they do not use it.
