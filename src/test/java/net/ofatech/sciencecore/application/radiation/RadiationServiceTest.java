@@ -189,6 +189,7 @@ class RadiationServiceTest {
         Dose before = dose();
 
         world.on = false;
+        radiation.add(player, 1);
         turns(HOUR);
 
         assertThat(world.slowed).isFalse();
