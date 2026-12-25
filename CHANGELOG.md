@@ -18,6 +18,8 @@
 - Science calculations for other mods (`ScienceCoreApi.calculations()`): constants, units, heat, gases, gravity, orbits
   and light. They work without a server, name the source of each formula (published, or plain geometry
   for how discs in the sky look and cover each other) and refuse impossible input.
+- The API guide lists the web address of each formula's source and the day it was read, and shows how to handle a value
+  that is not known (`docs/api.md`).
 - Every command has a control on a screen (`docs/commands.md`). An admin can also take back the choice of an item whose mod
   is gone, on the material's card.
 - A wiki for server owners, players and mod authors, kept in step with the code by tests.

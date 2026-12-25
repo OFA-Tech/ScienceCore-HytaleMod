@@ -45,4 +45,6 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
-not know a value, skip the calculation. Never pass 0 for it.
+not know a value, skip the calculation. Never pass 0 for it. The
+[API guide](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/docs/api.md) has an example, and the web address
+of each source.

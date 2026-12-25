@@ -10,18 +10,26 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.science.Calculations;
 import net.ofatech.sciencecore.domain.science.GasShare;
+import net.ofatech.sciencecore.domain.science.Heat;
 import net.ofatech.sciencecore.domain.science.Unit;
 import org.junit.jupiter.api.Test;
 
 /** The examples in docs/api.md are the code between the markers here, so they compile and do what they say. */
 class DocsTest extends RuntimeTestBase {
+
+    /** How the javadoc names a source: a title from NASA or the USGS in quotes, or one of these by name. */
+    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS)[^\".]*\"([^\"]+)\""
+            + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes");
 
     @Test
     void theMaterialsExampleWorks() throws IOException {
@@ -51,6 +59,47 @@ class DocsTest extends RuntimeTestBase {
         assertThat(oxygen.least()).isZero();
         assertThat(oxygen.most()).isCloseTo(0.3, within(1e-9));
         assertInDocs("calculations");
+    }
+
+    @Test
+    void theUnknownValueExampleWorks() throws IOException {
+        runtime.setup();
+        // example unknown
+        MaterialsApi materials = ScienceCoreApi.get().materials();
+        Heat heat = ScienceCoreApi.get().calculations().heat();
+        Optional<MaterialValue> melting = materials.value("sciencecore:bronze", "sciencecore:melting-point"); // empty
+        Optional<Double> glow = melting.map(kelvin -> heat.radiated(1, 1, kelvin.low())); // W from 1 m2, still empty
+        String shown = glow.map(watts -> Math.round(watts) + " W").orElse("unknown"); // "unknown", not "0 W"
+        // end
+
+        assertThat(melting).isEmpty();
+        assertThat(shown).isEqualTo("unknown");
+        assertThat(materials
+                        .value("sciencecore:iron", "sciencecore:melting-point")
+                        .map(kelvin -> heat.radiated(1, 1, kelvin.low())))
+                .hasValueSatisfying(watts -> assertThat(watts).isPositive());
+        assertInDocs("unknown");
+    }
+
+    @Test
+    void everySourceOfAFormulaHasItsAddressAndTheDayItWasRead() throws IOException {
+        Set<String> sources = new TreeSet<>();
+        try (Stream<Path> files = Files.list(Path.of("src/main/java/net/ofatech/sciencecore/domain/science"))) {
+            for (Path file : files.toList()) {
+                String text = Files.readString(file).replaceAll("\\s*\\n\\s*\\*?\\s*", " ");
+                SOURCE.matcher(text)
+                        .results()
+                        .map(found -> found.group(1) != null ? found.group(1) : found.group())
+                        .forEach(sources::add);
+            }
+        }
+        List<String> rows = Files.readString(Path.of("docs/api.md"))
+                .lines()
+                .filter(line -> line.matches("\\| .+ \\| https://\\S+ \\| \\d{4}-\\d{2}-\\d{2} \\|"))
+                .toList();
+
+        assertThat(sources).hasSizeGreaterThan(12);
+        assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 
     @Test

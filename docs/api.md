@@ -112,5 +112,36 @@ a published one, or plain geometry for `apparentRadius` and `covered`.
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.
 
-Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value. When you
-do not know a value, skip the calculation; never pass 0 for it.
+Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value.
+
+The formulas take plain numbers, so your mod handles a value that is not known. Skip the calculation then; never pass 0
+for it. Bronze, for example, has no melting point:
+
+```java
+MaterialsApi materials = ScienceCoreApi.get().materials();
+Heat heat = ScienceCoreApi.get().calculations().heat();
+Optional<MaterialValue> melting = materials.value("sciencecore:bronze", "sciencecore:melting-point"); // empty
+Optional<Double> glow = melting.map(kelvin -> heat.radiated(1, 1, kelvin.low())); // W from 1 m2, still empty
+String shown = glow.map(watts -> Math.round(watts) + " W").orElse("unknown"); // "unknown", not "0 W"
+```
+
+A value can also be a range: `low()` and `high()` differ then.
+
+### Sources of the formulas
+
+| Source | Address | Read on |
+|---|---|---|
+| NIST Special Publication 811, appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | 2026-12-25 |
+| NIST Special Publication 330, section 2 | https://www.nist.gov/pml/special-publication-330/sp-330-section-2 | 2026-12-25 |
+| NIST Special Publication 330, section 4 | https://www.nist.gov/pml/special-publication-330/sp-330-section-4 | 2026-12-25 |
+| NIST, CODATA 2022 | https://physics.nist.gov/cuu/Constants/Table/allascii.txt | 2026-12-25 |
+| NASA, planetary fact sheet notes | https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html | 2026-12-25 |
+| NASA Glenn, Equation of State (Ideal Gas) | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
+| NASA Glenn, Weight Equation | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
+| NASA Glenn, Free Falling Objects | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |
+| NASA Glenn, Motion of Free Falling Object | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/ | 2026-12-25 |
+| NASA Glenn, Flight To Orbit | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/ | 2026-12-25 |
+| NASA, From Stargazers to Starships, section 21 | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
+| NASA, Introduction to On-Orbit Thermal Environments, 2014 | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
+| NASA, The Inverse Square Law of Light | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |
+| USGS, Specific Heat Capacity and Water | https://www.usgs.gov/special-topics/water-science-school/science/specific-heat-capacity-and-water | 2026-12-25 |
