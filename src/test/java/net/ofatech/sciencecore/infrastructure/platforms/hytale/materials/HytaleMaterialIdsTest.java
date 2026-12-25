@@ -22,12 +22,11 @@ class HytaleMaterialIdsTest {
     }
 
     @Test
-    void everyKindOfWaterAndLavaIsOnTheListAndNothingElse() throws IOException {
-        List<String> expected = ids("fluid ").stream()
-                .filter(id -> id.startsWith("Water") || id.startsWith("Lava"))
-                .toList();
+    void everyLiquidIsOnTheListAndFireIsNot() throws IOException {
+        List<String> expected =
+                ids("fluid ").stream().filter(id -> !id.contains("Fire")).toList();
 
-        assertThat(expected).hasSize(7);
+        assertThat(expected).hasSize(17);
         assertThat(HytaleMaterialIds.liquids().keySet()).containsExactlyInAnyOrderElementsOf(expected);
     }
 

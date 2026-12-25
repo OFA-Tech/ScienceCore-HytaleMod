@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import net.ofatech.sciencecore.domain.model.material.MaterialForm;
 
-/** Hytale 0.8.3's names for its bars, ores, water and lava. Uses no Hytale class, so tests can read it. */
+/** Hytale 0.8.3's names for its bars, ores and liquids. Uses no Hytale class, so tests can read it. */
 public final class HytaleMaterialIds {
 
     private static final List<String> WITH_ORE = List.of(
@@ -25,14 +25,22 @@ public final class HytaleMaterialIds {
     }
 
     public static Map<String, String> liquids() {
-        return Map.of(
-                "Water", "sciencecore:water",
-                "Water_Source", "sciencecore:water",
-                "Water_Finite", "sciencecore:water",
-                "Water_NoRegen", "sciencecore:water",
-                "Water_Source_NoRegen", "sciencecore:water",
-                "Lava", "sciencecore:lava",
-                "Lava_Source", "sciencecore:lava");
+        Map<String, String> liquids = new TreeMap<>();
+        for (String water : List.of("Water", "Water_Source", "Water_Finite", "Water_NoRegen", "Water_Source_NoRegen")) {
+            liquids.put(water, "sciencecore:water");
+        }
+        Map.of(
+                        "Lava", "lava",
+                        "Tar", "tar",
+                        "Tar_Void", "void-tar",
+                        "Slime", "slime",
+                        "Slime_Red", "red-slime",
+                        "Poison", "poison")
+                .forEach((liquid, material) -> {
+                    liquids.put(liquid, "sciencecore:" + material);
+                    liquids.put(liquid + "_Source", "sciencecore:" + material);
+                });
+        return liquids;
     }
 
     private static MaterialForm form(String metal, String form) {

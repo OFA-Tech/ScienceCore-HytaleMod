@@ -58,6 +58,14 @@ class BuiltInMaterialsTest {
                         MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")));
     }
 
+    /** Tar differs from kind to kind, and Hytale does not say which it is. The others exist only in the game. */
+    @ParameterizedTest
+    @CsvSource({"slime, FANTASY", "red-slime, FANTASY", "poison, FANTASY", "void-tar, FANTASY", "tar, MIXTURE"})
+    void theOtherLiquidsOfHytaleHaveNoValues(String liquid, Material.Type type) {
+        assertThat(material(liquid).type()).isEqualTo(type);
+        assertThat(values(liquid)).isEmpty();
+    }
+
     @Test
     void bronzeStaysUnknownBecauseItDependsOnTheAlloy() {
         assertThat(values("bronze")).isEmpty();

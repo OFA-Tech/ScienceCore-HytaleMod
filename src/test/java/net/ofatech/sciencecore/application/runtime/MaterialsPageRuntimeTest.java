@@ -85,7 +85,7 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
         assertThat(cards(hub)).hasSize(30);
         assertThat(all(hub, Paragraph.class))
                 .extracting(line -> words(line.text()))
-                .containsExactly("Showing 30 of 159. Search to find the others.");
+                .containsExactly("Showing 30 of 164. Search to find the others.");
     }
 
     @Test
@@ -115,7 +115,14 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
 
         assertThat(cards(hub))
                 .containsExactlyInAnyOrder(
-                        "sciencecore:adamantite", "sciencecore:mithril", "sciencecore:onyxium", "sciencecore:prisma");
+                        "sciencecore:adamantite",
+                        "sciencecore:mithril",
+                        "sciencecore:onyxium",
+                        "sciencecore:prisma",
+                        "sciencecore:void-tar",
+                        "sciencecore:slime",
+                        "sciencecore:red-slime",
+                        "sciencecore:poison");
     }
 
     @Test

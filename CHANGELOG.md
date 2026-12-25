@@ -6,7 +6,7 @@
 
 - The base of ScienceCore: mod identity, runtime, public API entry point (`ScienceCoreApi`), build and release workflows.
 - ControlCore 0.27.0 or newer is required.
-- The materials that all mods share, moved here from ControlCore: 118 elements and 41 more materials with their values,
+- The materials that all mods share, moved here from ControlCore: 118 elements and 46 more materials with their values,
   items and liquids. In the API (`ScienceCoreApi.materials()`), on a page in ControlCore's hub and as `/sc-material`
   commands, in English, Portuguese and Spanish.
 - Values for water, and a density range for lava, from the U.S. Geological Survey. Bronze stays unknown, because its
@@ -14,6 +14,7 @@
 - A density for saturated steam at 100 °C and 1 atm, from the National Bureau of Standards.
 - Six alloys of one exact make-up: two brasses, two carbon steels and a leaded bronze with their density, and Ti-6Al-4V with
   its melting point, from the National Bureau of Standards. Their other values are unknown.
+- The liquids of Hytale: besides water and lava also tar, void tar, slime, red slime and poison, without values.
 - 14 minerals, such as hematite, calcite and diamond, with what they are made of and a density from the U.S. Geological
   Survey, calculated from X-ray data for the pure crystal. Their other values are unknown, and no item is linked to them.
 - 13 fuels, such as diesel, natural gas and coal, with their higher heating value from the U.S. Energy Information

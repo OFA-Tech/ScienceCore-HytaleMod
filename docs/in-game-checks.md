@@ -10,8 +10,8 @@ checks in this order. To open the page: **Ctrl+F**, **Mod Hub**, **Materials**.
 |---|---|---|---|
 | SC-01 | Start the server | It starts, and the log has no error that names `ScienceCore` | The error in the log |
 | SC-02 | As the player, open Mod Hub | **Materials** is there with its icon, and opens | `MaterialsHubPage`, `Icons/Materials.png` |
-| SC-03 | Search for `iron`, then `Fe`, then clear the search. Choose each entry of **Sort** | The cards follow each time. Without a search it says that 30 of 159 are shown | `MaterialsPage` |
-| SC-04 | Open the cards of Oxygen, Water, Lava, Chalcopyrite and Mithril | Oxygen has numbers with units and a source, Water has numbers and lists its liquids, Lava has a density range, Chalcopyrite lists its three elements with their shares and says that its density is calculated, Mithril says "unknown" and never 0. Nothing is cut off | `MaterialWords`, the length of the texts |
+| SC-03 | Search for `iron`, then `Fe`, then clear the search. Choose each entry of **Sort** | The cards follow each time. Without a search it says that 30 of 164 are shown | `MaterialsPage` |
+| SC-04 | Open the cards of Oxygen, Water, Lava, Tar, Chalcopyrite and Mithril | Oxygen has numbers with units and a source, Water has numbers and lists its liquids, Lava has a density range, Tar lists its liquids and has no numbers, Chalcopyrite lists its three elements with their shares and says that its density is calculated, Mithril says "unknown" and never 0. Nothing is cut off | `MaterialWords`, the length of the texts |
 | SC-05 | As the player, open the card of Iron | There is no field, list or button to change it | `MaterialsPage.details` |
 | SC-06 | As the admin, open Iron and write 9.5 in **Set for this server** under Density | The card says 9.5 g/cm³, set on this server. The player sees it too after opening the card again | `MaterialService.setValue` |
 | SC-07 | Write `heavy`, then `0`, in the same field | Both are refused with "Write a number above 0.", and 9.5 stays | `MaterialsPage.reply` |

@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements and 41 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements and 46 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -15,6 +15,11 @@ example `sciencecore:iron`.
 | Water | `sciencecore:water` | Compound |
 | Steam | `sciencecore:steam` | Compound |
 | Lava | `sciencecore:lava` | Mixture |
+| Tar | `sciencecore:tar` | Mixture |
+| Void Tar | `sciencecore:void-tar` | Only in the game |
+| Slime | `sciencecore:slime` | Only in the game |
+| Red Slime | `sciencecore:red-slime` | Only in the game |
+| Poison | `sciencecore:poison` | Only in the game |
 | Bronze | `sciencecore:bronze` | Mixture |
 | Adamantite | `sciencecore:adamantite` | Only in the game |
 | Mithril | `sciencecore:mithril` | Only in the game |
@@ -69,6 +74,9 @@ Water has a density, a melting point and a boiling point. Lava has only a densit
 Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and
 lava come from the U.S. Geological Survey.
 
+Tar has no values, because they differ from one kind of tar to the next. Void tar, slime, red slime and poison exist only
+in the game, so they have none either.
+
 Steam has only a density, for saturated steam at 100 °C and 1 atm. At another temperature or pressure it is different.
 The number comes from the National Bureau of Standards (1939), today called NIST.
 
@@ -110,5 +118,5 @@ A value that is not known says "unknown". It is never shown as 0 or guessed. The
 
 ## Items and liquids
 
-Mods link their items to a material and a form, such as `bar` or `ore`. Hytale's own ores and bars are linked already.
+Mods link their items to a material and a form, such as `bar` or `ore`. Hytale's own ores, bars and liquids are linked already.
 A recipe can then ask for "any iron bar" and take the bar of any mod.

@@ -88,6 +88,12 @@ final class BuiltInMaterials {
                         .withValue(
                                 "sciencecore:density",
                                 MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")),
+                // No values: tar differs from kind to kind.
+                Material.mixture("sciencecore:tar", Text.key("sciencecore.material.tar", "Tar"), List.of()),
+                Material.fantasy("sciencecore:void-tar", Text.key("sciencecore.material.void_tar", "Void Tar")),
+                Material.fantasy("sciencecore:slime", Text.key("sciencecore.material.slime", "Slime")),
+                Material.fantasy("sciencecore:red-slime", Text.key("sciencecore.material.red_slime", "Red Slime")),
+                Material.fantasy("sciencecore:poison", Text.key("sciencecore.material.poison", "Poison")),
                 // No values: they depend on how much tin is in it.
                 Material.mixture(
                         "sciencecore:bronze",

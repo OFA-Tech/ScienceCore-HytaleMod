@@ -54,7 +54,9 @@ class MaterialItemsRuntimeTest extends RuntimeTestBase {
         assertThat(materials.items(IRON, "bar")).containsExactly(HYTALE_BAR);
         assertThat(materials.ofLiquid("Water_Source")).contains("sciencecore:water");
         assertThat(materials.ofItem("Ingredient_Stick")).isEmpty();
-        assertThat(materials.ofLiquid("Slime")).isEmpty();
+        assertThat(materials.ofLiquid("Slime_Red_Source")).contains("sciencecore:red-slime");
+        assertThat(materials.ofLiquid("Tar_Void")).contains("sciencecore:void-tar");
+        assertThat(materials.ofLiquid("Fire")).isEmpty();
         assertThat(materials.items(IRON, "dust")).isEmpty();
         assertThat(materials.preferredItem(IRON, "dust")).isEmpty();
     }
