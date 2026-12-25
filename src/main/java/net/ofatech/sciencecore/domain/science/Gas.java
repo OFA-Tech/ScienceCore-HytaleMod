@@ -58,7 +58,7 @@ public final class Gas {
 
     /**
      * The share of one gas in a mix. A gas that is not listed is not 0: it can be anything up to what the list leaves
-     * over.
+     * over. Source: arithmetic, all shares together are 1.
      *
      * @param mix the known shares by gas, each from 0, together at most 1
      * @param gas the gas, written as in the mix
@@ -73,7 +73,8 @@ public final class Gas {
     }
 
     /**
-     * The part of the pressure that one gas makes: p times its share by volume.
+     * The part of the pressure that one gas makes: p times its share by volume. It follows from p V = n R T, because all
+     * gases in the mix have the same volume and temperature.
      *
      * @param pressure Pa of the whole mix
      * @param share from 0 to 1

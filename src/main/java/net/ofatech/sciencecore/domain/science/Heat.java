@@ -9,10 +9,13 @@ import net.ofatech.sciencecore.domain.guard.Guard;
  */
 public final class Heat {
 
-    /** The sunlit part of the surface that gives off heat, for a flat surface that faces the sun. */
+    /** The sunlit part of the surface that gives off heat, for a flat surface that faces the sun. Source: geometry. */
     public static final double FACING = 1;
 
-    /** The same for a ball that turns fast enough to be warm all around. */
+    /**
+     * The same for a ball that turns fast enough to be warm all around. Source: geometry, it catches light on pi r^2 and
+     * gives off heat on 4 pi r^2.
+     */
     public static final double TURNING_BALL = 0.25;
 
     Heat() {}
@@ -47,7 +50,8 @@ public final class Heat {
     }
 
     /**
-     * Temperature of a dark flat surface that faces the sun, without air.
+     * Temperature of a dark flat surface that faces the sun, without air. Source: the formula of
+     * {@link #sunlitTemperature(double, double, double, double)}.
      *
      * @param sunlight W/m2
      * @return K

@@ -28,7 +28,10 @@ public final class Constants {
     /** J/(mol K), gas constant: Boltzmann times Avogadro. NIST, CODATA 2022, prints 8.314462618... */
     public static final double GAS = BOLTZMANN * AVOGADRO;
 
-    /** W/(m2 K4), Stefan-Boltzmann constant: 2 pi^5 k^4 / (15 h^3 c^2). Formula: NASA, On-Orbit Thermal Environments, 2014. */
+    /**
+     * W/(m2 K4), Stefan-Boltzmann constant: 2 pi^5 k^4 / (15 h^3 c^2). Source: NASA, "Introduction to On-Orbit Thermal
+     * Environments", 2014.
+     */
     public static final double STEFAN_BOLTZMANN = 2
             * (Math.PI * Math.PI * Math.PI * Math.PI * Math.PI)
             * (BOLTZMANN * BOLTZMANN * BOLTZMANN * BOLTZMANN)

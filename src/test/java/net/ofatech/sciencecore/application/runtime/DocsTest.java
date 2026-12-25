@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
@@ -100,6 +101,61 @@ class DocsTest extends RuntimeTestBase {
 
         assertThat(sources).hasSizeGreaterThan(12);
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
+    }
+
+    /** In its own javadoc or in that of its class. Plain geometry and arithmetic say so instead of a publisher. */
+    @Test
+    void everyConstantAndFormulaNamesItsSource() throws IOException {
+        Pattern member = Pattern.compile("(?:/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*)?"
+                + "public (?:static final double|double|GasShare|final class|enum) (\\w+)");
+        Pattern source = Pattern.compile("Source: \\w|NIST|CODATA");
+        Set<String> named = new TreeSet<>();
+        Set<String> unnamed = new TreeSet<>();
+        try (Stream<Path> files = Files.list(Path.of("src/main/java/net/ofatech/sciencecore/domain/science"))) {
+            for (Path file : files.toList()) {
+                String type = file.getFileName().toString().replace(".java", "");
+                List<MatchResult> found =
+                        member.matcher(Files.readString(file)).results().toList();
+                boolean whole =
+                        found.stream().anyMatch(match -> match.group(2).equals(type) && names(source, match.group(1)));
+                found.stream()
+                        .filter(match -> !match.group(2).equals(type))
+                        .forEach(match -> (whole || names(source, match.group(1)) ? named : unnamed)
+                                .add(type + "." + match.group(2)));
+            }
+        }
+
+        assertThat(unnamed).isEmpty();
+        assertThat(named)
+                .contains("Constants.LIGHT_SPEED", "Constants.GAS", "Light.apparentRadius", "Gas.partialPressure")
+                .contains("Unit.toSi", "Radiation.left");
+    }
+
+    private static boolean names(Pattern source, String javadoc) {
+        return javadoc != null && source.matcher(javadoc).find();
+    }
+
+    @Test
+    void thePackageMapHasTheClassesOfTheCode() throws IOException {
+        String docs = Files.readString(Path.of("docs/architecture.md"));
+        String map = docs.substring(docs.indexOf("## Package map"), docs.indexOf("Tests mirror this"));
+        Set<String> named = Pattern.compile("\\b[A-Z]\\w+")
+                .matcher(map.substring(map.indexOf("```")))
+                .results()
+                .map(MatchResult::group)
+                .collect(Collectors.toCollection(TreeSet::new));
+
+        assertThat(classesIn("")).containsAll(named);
+        assertThat(named).containsAll(classesIn("api")).containsAll(classesIn("domain"));
+    }
+
+    private static Set<String> classesIn(String folder) throws IOException {
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java/net/ofatech/sciencecore", folder))) {
+            return files.map(file -> file.getFileName().toString())
+                    .filter(name -> name.endsWith(".java") && !name.equals("package-info.java"))
+                    .map(name -> name.replace(".java", ""))
+                    .collect(Collectors.toCollection(TreeSet::new));
+        }
     }
 
     @Test

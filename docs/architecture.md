@@ -45,7 +45,7 @@ net/ofatech/sciencecore/
 │   │                                  MaterialChanged, PlayerJoined, PlayerLeft
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
-│   │                                  Constants, Unit
+│   │                                  Constants, GasShare, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities
 │       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData,
