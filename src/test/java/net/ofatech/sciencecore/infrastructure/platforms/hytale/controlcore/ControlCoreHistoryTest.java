@@ -43,8 +43,8 @@ class ControlCoreHistoryTest {
     void start() throws IOException {
         JsonObject manifest = JsonParser.parseString(Files.readString(Path.of("src/main/resources/manifest.json")))
                 .getAsJsonObject();
-        installed = manifest.get("Group").getAsString() + ":"
-                + manifest.get("Name").getAsString();
+        installed =
+                manifest.get("Group").getAsString() + ":" + manifest.get("Name").getAsString();
         // Like a server that runs only the mod our manifest names.
         ModCatalog mods = (ModCatalog) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[] {ModCatalog.class}, (proxy, method, args) -> {

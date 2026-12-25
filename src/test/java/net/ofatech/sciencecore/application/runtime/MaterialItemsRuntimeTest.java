@@ -76,16 +76,11 @@ class MaterialItemsRuntimeTest extends RuntimeTestBase {
 
             assertThat(materials.ofItem("Odd_Bar")).as("%s", order).contains(new MaterialForm(IRON, "bar"));
             assertThat(materials.items(GOLD, "bar")).as("%s", order).doesNotContain("Odd_Bar");
-            assertThat(platform.clashes.list())
-                    .as("%s", order)
-                    .singleElement()
-                    .satisfies(clash -> {
-                        assertThat(clash.entryId()).isEqualTo("odd_bar");
-                        assertThat(clash.winner().modId()).isEqualTo("mod-a");
-                        assertThat(clash.losers())
-                                .extracting(Clash.Contender::modId)
-                                .containsExactly("mod-b");
-                    });
+            assertThat(platform.clashes.list()).as("%s", order).singleElement().satisfies(clash -> {
+                assertThat(clash.entryId()).isEqualTo("odd_bar");
+                assertThat(clash.winner().modId()).isEqualTo("mod-a");
+                assertThat(clash.losers()).extracting(Clash.Contender::modId).containsExactly("mod-b");
+            });
             added.forEach(Subscription::close);
         }
     }

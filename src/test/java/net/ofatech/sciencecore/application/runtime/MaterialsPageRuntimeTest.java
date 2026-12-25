@@ -257,7 +257,8 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
     }
 
     private Viewer open(PlayerInfo player) {
-        return new Viewer(platform.hub.pages().get(PAGE), PlayerId.of(player.id().value()));
+        return new Viewer(
+                platform.hub.pages().get(PAGE), PlayerId.of(player.id().value()));
     }
 
     private Viewer opened(PlayerInfo player, String material) {
