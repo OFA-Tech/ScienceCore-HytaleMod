@@ -166,6 +166,9 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
                 .contains("{\"values\":{\"sciencecore:mithril\":{\"sciencecore:density\":0.9}},\"items\":{}}");
         restart();
         assertThat(materials.find(MITHRIL).orElseThrow().values()).containsOnlyKeys(DENSITY);
+
+        materials.resetValue(MITHRIL, DENSITY);
+        assertThat(Files.readString(platform.materialFile)).contains("{\"values\":{},\"items\":{}}");
     }
 
     @ParameterizedTest
