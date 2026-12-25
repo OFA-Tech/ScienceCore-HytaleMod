@@ -1,11 +1,14 @@
 package net.ofatech.sciencecore.application.materials;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.Map;
 import net.ofatech.sciencecore.domain.model.material.Material;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class BuiltInMaterialsTest {
 
@@ -38,6 +41,45 @@ class BuiltInMaterialsTest {
     @Test
     void bronzeStaysUnknownBecauseItDependsOnTheAlloy() {
         assertThat(values("bronze")).isEmpty();
+    }
+
+    /**
+     * EIA, Monthly Energy Review, September 2026, Appendix A and glossary: million Btu per barrel or short ton, and Btu
+     * per cubic foot. Changed by hand with 1,055.05585262 J in a Btu, 158.987294928 L in a barrel, 28.316846592 L in a
+     * cubic foot and 907.18474 kg in a short ton.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "gasoline, volume, 34.6537, 34.6537",
+        "diesel, volume, 38.2903, 38.2903",
+        "kerosene, volume, 37.6267, 37.6267",
+        "heavy-fuel-oil, volume, 41.7212, 41.7212",
+        "crude-oil, volume, 38.4894, 38.4894",
+        "ethanol, volume, 23.4852, 23.4852",
+        "biodiesel, volume, 35.5629, 35.5629",
+        "natural-gas, volume, 0.0386003, 0.0386003",
+        "anthracite, mass, 29.075, 29.075",
+        "bituminous-coal, mass, 27.912, 27.912",
+        "subbituminous-coal, mass, 19.771, 20.934",
+        "lignite, mass, 15.119, 15.119",
+        "coke, mass, 28.8424, 28.8424"
+    })
+    void aFuelHasOnlyTheHigherHeatingValueItsSourceGives(String fuel, String per, double low, double high) {
+        assertThat(values(fuel)).containsOnlyKeys("sciencecore:higher-heating-value-" + per);
+        MaterialValue value = values(fuel).get("sciencecore:higher-heating-value-" + per);
+        assertThat(value.low()).isCloseTo(low, within(low * 1e-5));
+        assertThat(value.high()).isCloseTo(high, within(high * 1e-5));
+        assertThat(value.source()).isEqualTo("U.S. Energy Information Administration (Sep 2026)");
+        assertThat(value.conditions()).isNotBlank();
+    }
+
+    /** EIA gives diesel and gasoline per gallon too: 137,380 and 124,340 Btu, with 3.785411784 L in a gallon. */
+    @Test
+    void theValuesPerBarrelAgreeWithThosePerGallon() {
+        String kind = "sciencecore:higher-heating-value-volume";
+        double perGallon = 1055.05585262e-6 / 3.785411784;
+        assertThat(values("diesel").get(kind).low()).isCloseTo(137_380 * perGallon, within(0.005));
+        assertThat(values("gasoline").get(kind).low()).isCloseTo(124_340 * perGallon, within(0.005));
     }
 
     private static Map<String, MaterialValue> values(String name) {

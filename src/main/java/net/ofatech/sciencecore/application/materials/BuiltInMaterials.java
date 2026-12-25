@@ -12,6 +12,13 @@ import net.ofatech.sciencecore.domain.model.material.ValueKind;
 final class BuiltInMaterials {
 
     private static final String USGS = "U.S. Geological Survey";
+    private static final String EIA = "U.S. Energy Information Administration (Sep 2026)";
+
+    // EIA writes million Btu for a barrel, a short ton or a thousand cubic feet. 1 Btu is 1,055.05585262 J.
+    private static final double MJ = 1055.05585262;
+    private static final double BARREL_LITRES = 158.987294928;
+    private static final double SHORT_TON_KG = 907.18474;
+    private static final double THOUSAND_CUBIC_FEET_LITRES = 28_316.846592;
 
     private BuiltInMaterials() {}
 
@@ -30,11 +37,25 @@ final class BuiltInMaterials {
                 new ValueKind(
                         "sciencecore:boiling-point",
                         Text.key("sciencecore.materials.kind.boiling_point", "Boiling point"),
-                        "K"));
+                        "K"),
+                new ValueKind(
+                        "sciencecore:higher-heating-value-mass",
+                        Text.key(
+                                "sciencecore.materials.kind.higher_heating_value_mass",
+                                "Higher heating value by mass"),
+                        "MJ/kg"),
+                new ValueKind(
+                        "sciencecore:higher-heating-value-volume",
+                        Text.key(
+                                "sciencecore.materials.kind.higher_heating_value_volume",
+                                "Higher heating value by volume"),
+                        "MJ/L"));
     }
 
     static List<Material> materials() {
-        return Stream.concat(ElementTable.read().stream(), others().stream()).toList();
+        return Stream.of(ElementTable.read(), others(), fuels())
+                .flatMap(List::stream)
+                .toList();
     }
 
     private static List<Material> others() {
@@ -62,5 +83,49 @@ final class BuiltInMaterials {
                 Material.fantasy("sciencecore:mithril", Text.key("sciencecore.material.mithril", "Mithril")),
                 Material.fantasy("sciencecore:onyxium", Text.key("sciencecore.material.onyxium", "Onyxium")),
                 Material.fantasy("sciencecore:prisma", Text.key("sciencecore.material.prisma", "Prisma")));
+    }
+
+    /** Only what EIA gives: the higher heating value, for a volume or a mass. The rest is unknown. */
+    private static List<Material> fuels() {
+        return List.of(
+                perVolume(fuel("gasoline", "Gasoline"), 5.222, BARREL_LITRES, "without ethanol"),
+                perVolume(fuel("diesel", "Diesel"), 5.770, BARREL_LITRES, "15 ppm sulfur or less"),
+                perVolume(fuel("kerosene", "Kerosene"), 5.670, BARREL_LITRES, "average"),
+                perVolume(fuel("heavy-fuel-oil", "Heavy Fuel Oil"), 6.287, BARREL_LITRES, "average"),
+                perVolume(fuel("crude-oil", "Crude Oil"), 5.800, BARREL_LITRES, "average, 1950"),
+                perVolume(
+                        Material.compound("sciencecore:ethanol", Text.key("sciencecore.material.ethanol", "Ethanol")),
+                        3.539,
+                        BARREL_LITRES,
+                        "undenatured"),
+                perVolume(fuel("biodiesel", "Biodiesel"), 5.359, BARREL_LITRES, "average"),
+                perVolume(
+                        fuel("natural-gas", "Natural Gas"),
+                        1.036,
+                        THOUSAND_CUBIC_FEET_LITRES,
+                        "US average, 60 \u00b0F, 14.73 psi"),
+                perMass(fuel("anthracite", "Anthracite"), 25, 25, "US average, as received"),
+                perMass(fuel("bituminous-coal", "Bituminous Coal"), 24, 24, "US average, as received"),
+                perMass(fuel("subbituminous-coal", "Subbituminous Coal"), 17, 18, "US average, as received"),
+                perMass(fuel("lignite", "Lignite"), 13, 13, "US average, as received"),
+                perMass(fuel("coke", "Coke"), 24.8, 24.8, "average"));
+    }
+
+    private static Material fuel(String key, String name) {
+        return Material.mixture(
+                "sciencecore:" + key, Text.key("sciencecore.material." + key.replace('-', '_'), name), List.of());
+    }
+
+    private static Material perVolume(Material fuel, double millionBtu, double litres, String conditions) {
+        return fuel.withValue(
+                "sciencecore:higher-heating-value-volume",
+                MaterialValue.of(millionBtu * MJ / litres, EIA).withConditions(conditions));
+    }
+
+    private static Material perMass(Material fuel, double low, double high, String conditions) {
+        return fuel.withValue(
+                "sciencecore:higher-heating-value-mass",
+                MaterialValue.range(low * MJ / SHORT_TON_KG, high * MJ / SHORT_TON_KG, EIA)
+                        .withConditions(conditions));
     }
 }

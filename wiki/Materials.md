@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements and 7 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements and 20 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -19,6 +19,19 @@ example `sciencecore:iron`.
 | Mithril | `sciencecore:mithril` | Only in the game |
 | Onyxium | `sciencecore:onyxium` | Only in the game |
 | Prisma | `sciencecore:prisma` | Only in the game |
+| Gasoline | `sciencecore:gasoline` | Mixture |
+| Diesel | `sciencecore:diesel` | Mixture |
+| Kerosene | `sciencecore:kerosene` | Mixture |
+| Heavy Fuel Oil | `sciencecore:heavy-fuel-oil` | Mixture |
+| Crude Oil | `sciencecore:crude-oil` | Mixture |
+| Ethanol | `sciencecore:ethanol` | Compound |
+| Biodiesel | `sciencecore:biodiesel` | Mixture |
+| Natural Gas | `sciencecore:natural-gas` | Mixture |
+| Anthracite | `sciencecore:anthracite` | Mixture |
+| Bituminous Coal | `sciencecore:bituminous-coal` | Mixture |
+| Subbituminous Coal | `sciencecore:subbituminous-coal` | Mixture |
+| Lignite | `sciencecore:lignite` | Mixture |
+| Coke | `sciencecore:coke` | Mixture |
 
 ## The values
 
@@ -28,10 +41,17 @@ example `sciencecore:iron`.
 | Density | `sciencecore:density` | g/cm³ |
 | Melting point | `sciencecore:melting-point` | K |
 | Boiling point | `sciencecore:boiling-point` | K |
+| Higher heating value by mass | `sciencecore:higher-heating-value-mass` | MJ/kg |
+| Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
 
 Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
 Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and
 lava come from the U.S. Geological Survey.
+
+The fuels have only a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
+holds. Coals and coke have it by mass, the other fuels by volume, as the source gives it. The lower heating value, without
+the heat of that steam, has no source yet and is not listed. The numbers come from the U.S. Energy Information
+Administration (Sep 2026). They are averages, so a real fuel can differ.
 
 A value that is not known says "unknown". It is never shown as 0 or guessed. The source of the numbers is in the file
 [NOTICE](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/NOTICE).

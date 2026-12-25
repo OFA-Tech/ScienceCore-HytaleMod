@@ -43,3 +43,23 @@ Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-
   It is the range of one flow, not of every lava.
 
 ScienceCore changed degrees Celsius to kelvins. The U.S. Geological Survey does not endorse ScienceCore.
+
+U.S. Energy Information Administration: heating values of fuels
+---------------------------------------------------------------
+
+Source: U.S. Energy Information Administration (Sep 2026). Read on 2026-12-25. Its data are in the public domain.
+
+- Monthly Energy Review, September 2026, Appendix A, https://www.eia.gov/totalenergy/data/monthly/pdf/mer_A_FULL.pdf, in
+  million Btu per barrel: gasoline without ethanol 5.222, diesel 5.770, kerosene 5.670, heavy (residual) fuel oil 6.287,
+  crude oil 5.800, undenatured ethanol 3.539, biodiesel 5.359; coke 24.800 million Btu per short ton.
+- The same, table A4, natural gas: 1,036 Btu per cubic foot, all US consumption in 2025, preliminary.
+- Its glossary, https://www.eia.gov/totalenergy/data/monthly/pdf/sec13.pdf, in million Btu per short ton as received:
+  anthracite 25, bituminous coal 24, subbituminous coal 17 to 18, lignite 13.
+
+The appendix gives gross, that is higher, heating values. The glossary does not say it for each coal, only that EIA
+"typically uses gross heat content values". EIA took some of them from others: gasoline and diesel from the GREET model
+of Argonne National Laboratory (December 2025); kerosene, heavy fuel oil, crude oil and coke from the U.S. Bureau of Mines;
+ethanol from W. J. Piel, "Oxygenate Flexibility for Future Fuels", ARCO Chemical Company, 1991.
+
+ScienceCore changed the units to MJ per litre and MJ per kilogram. The U.S. Energy Information Administration does not
+endorse ScienceCore.

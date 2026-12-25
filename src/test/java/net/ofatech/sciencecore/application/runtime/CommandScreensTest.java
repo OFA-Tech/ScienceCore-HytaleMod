@@ -52,7 +52,7 @@ class CommandScreensTest extends RuntimeTestBase {
     void everyControlInTheTableIsOnTheScreen() throws IOException {
         runtime.setup();
         PlayerInfo admin = platform.players.join("Admin");
-        ScienceCoreApi.get().materials().setValue("sciencecore:copper", "sciencecore:density", 9.5);
+        ScienceCoreApi.get().materials().setValue("sciencecore:aluminum", "sciencecore:density", 9.5);
         Set<String> labels = new TreeSet<>();
         platform.hub
                 .pages()

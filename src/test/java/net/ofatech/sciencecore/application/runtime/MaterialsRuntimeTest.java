@@ -59,7 +59,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
-    void theListStartsWithTheMaterialsHytaleHasAndFourKindsOfValue() {
+    void theListStartsWithTheMaterialsHytaleHasAndSixKindsOfValue() {
         assertThat(materials.all())
                 .extracting(Material::id)
                 .contains(
@@ -73,7 +73,12 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         assertThat(materials.kinds())
                 .extracting(ValueKind::id)
                 .containsExactly(
-                        "sciencecore:atomic-weight", "sciencecore:boiling-point", DENSITY, "sciencecore:melting-point");
+                        "sciencecore:atomic-weight",
+                        "sciencecore:boiling-point",
+                        DENSITY,
+                        "sciencecore:higher-heating-value-mass",
+                        "sciencecore:higher-heating-value-volume",
+                        "sciencecore:melting-point");
         assertThat(materials.find(" ScienceCore:Mithril ").orElseThrow().id()).isEqualTo(MITHRIL);
     }
 

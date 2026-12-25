@@ -6,11 +6,13 @@
 
 - The base of ScienceCore: mod identity, runtime, public API entry point (`ScienceCoreApi`), build and release workflows.
 - ControlCore 0.27.0 or newer is required.
-- The materials that all mods share, moved here from ControlCore: 118 elements and 7 more materials with their values,
+- The materials that all mods share, moved here from ControlCore: 118 elements and 20 more materials with their values,
   items and liquids. In the API (`ScienceCoreApi.materials()`), on a page in ControlCore's hub and as `/sc-material`
   commands, in English, Portuguese and Spanish.
 - Values for water, and a density range for lava, from the U.S. Geological Survey. Bronze stays unknown, because its
   values depend on the alloy.
+- 13 fuels, such as diesel, natural gas and coal, with their higher heating value from the U.S. Energy Information
+  Administration. Liquids and gas have it by volume (MJ/L), coals and coke by mass (MJ/kg). Their other values are unknown.
 - Every change an admin makes to a material is in ControlCore's History. It cannot be undone from there yet.
 - Science calculations for other mods (`ScienceCoreApi.calculations()`): constants, units, heat, gases, gravity, orbits
   and light. They work without a server, name the source of each formula (published, or plain geometry
