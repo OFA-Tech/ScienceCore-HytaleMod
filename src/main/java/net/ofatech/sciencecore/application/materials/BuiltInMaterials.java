@@ -41,8 +41,7 @@ final class BuiltInMaterials {
                 new ValueKind(
                         "sciencecore:higher-heating-value-mass",
                         Text.key(
-                                "sciencecore.materials.kind.higher_heating_value_mass",
-                                "Higher heating value by mass"),
+                                "sciencecore.materials.kind.higher_heating_value_mass", "Higher heating value by mass"),
                         "MJ/kg"),
                 new ValueKind(
                         "sciencecore:higher-heating-value-volume",
