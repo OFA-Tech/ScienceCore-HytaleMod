@@ -29,6 +29,10 @@ example `sciencecore:iron`.
 | Melting point | `sciencecore:melting-point` | K |
 | Boiling point | `sciencecore:boiling-point` | K |
 
+Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
+Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and
+lava come from the U.S. Geological Survey.
+
 A value that is not known says "unknown". It is never shown as 0 or guessed. The source of the numbers is in the file
 [NOTICE](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/NOTICE).
 

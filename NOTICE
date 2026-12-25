@@ -1,7 +1,7 @@
 ScienceCore
 ===========
 
-ScienceCore is under the MIT license, see LICENSE. It also ships facts from the source below.
+ScienceCore is under the MIT license, see LICENSE. It also ships facts from the sources below.
 
 Los Alamos National Laboratory: values of the chemical elements
 ---------------------------------------------------------------
@@ -29,3 +29,17 @@ The notice of the laboratory (https://www.lanl.gov/lanl-resources/web-policies):
     charge, provided that this Notice and any statement of authorship are reproduced on all copies. Neither the Government
     nor Triad makes any warranty, express or implied, or assumes any liability or responsibility for the use of this
     information.
+
+U.S. Geological Survey: values of water and lava
+------------------------------------------------
+
+Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-12-25.
+
+- Water, density: Water Science School, "Water Density",
+  https://www.usgs.gov/special-topics/water-science-school/science/water-density
+- Water, melting and boiling point: General Information Product 219, https://doi.org/10.3133/gip219
+- Lava, density: H. J. Moore, "Preliminary estimates of the rheological properties of 1984 Mauna Loa lava", U.S.
+  Geological Survey Professional Paper 1350, chapter 58, page 1570, which takes it from chapter 57 by Lipman and Banks.
+  It is the range of one flow, not of every lava.
+
+ScienceCore changed degrees Celsius to kelvins. The U.S. Geological Survey does not endorse ScienceCore.

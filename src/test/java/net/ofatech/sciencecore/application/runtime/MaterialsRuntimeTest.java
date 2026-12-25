@@ -31,7 +31,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class MaterialsRuntimeTest extends RuntimeTestBase {
 
-    private static final String WATER = "sciencecore:water";
+    private static final String MITHRIL = "sciencecore:mithril";
     private static final String DENSITY = "sciencecore:density";
     private static final String DIESEL = "technicalcore:diesel";
     private static final MaterialValue OWN = MaterialValue.of(0.85, "TechnicalCore");
@@ -63,24 +63,24 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         assertThat(materials.all())
                 .extracting(Material::id)
                 .contains(
-                        WATER,
+                        "sciencecore:water",
                         "sciencecore:lava",
                         "sciencecore:bronze",
                         "sciencecore:adamantite",
-                        "sciencecore:mithril",
+                        MITHRIL,
                         "sciencecore:onyxium",
                         "sciencecore:prisma");
         assertThat(materials.kinds())
                 .extracting(ValueKind::id)
                 .containsExactly(
                         "sciencecore:atomic-weight", "sciencecore:boiling-point", DENSITY, "sciencecore:melting-point");
-        assertThat(materials.find(" ScienceCore:Water ").orElseThrow().id()).isEqualTo(WATER);
+        assertThat(materials.find(" ScienceCore:Mithril ").orElseThrow().id()).isEqualTo(MITHRIL);
     }
 
     @Test
     void anUnknownValueIsEmptyAndNeverZero() {
-        assertThat(materials.value(WATER, DENSITY)).isEmpty();
-        assertThat(materials.find(WATER).orElseThrow().values()).isEmpty();
+        assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
+        assertThat(materials.find(MITHRIL).orElseThrow().values()).isEmpty();
         assertThat(materials.value("sciencecore:nothing", DENSITY)).isEmpty();
         assertThat(materials.value("not an id", DENSITY)).isEmpty();
         assertThat(materials.find("not an id")).isEmpty();
@@ -151,47 +151,47 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
 
     @Test
     void anAdminsValueIsThereAfterARestart() {
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
 
         restart();
 
-        assertThat(number(WATER)).isEqualTo(0.9);
+        assertThat(number(MITHRIL)).isEqualTo(0.9);
     }
 
     @Test
     void onlyWhatAnAdminSetIsInTheFile() throws IOException {
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
 
         assertThat(Files.readString(platform.materialFile))
-                .contains("{\"values\":{\"sciencecore:water\":{\"sciencecore:density\":0.9}},\"items\":{}}");
+                .contains("{\"values\":{\"sciencecore:mithril\":{\"sciencecore:density\":0.9}},\"items\":{}}");
         restart();
-        assertThat(materials.find(WATER).orElseThrow().values()).containsOnlyKeys(DENSITY);
+        assertThat(materials.find(MITHRIL).orElseThrow().values()).containsOnlyKeys(DENSITY);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"-0.9", "0", "null", "\"much\""})
     void aFileWithAMistakeIsNotWrittenOver(String mistake) throws IOException {
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
         String broken = Files.readString(platform.materialFile).replace("0.9", mistake);
         Files.writeString(platform.materialFile, broken);
 
         restart();
 
-        assertThat(materials.value(WATER, DENSITY)).isEmpty();
-        assertThat(materials.setValue(WATER, DENSITY, 1).error().code()).isEqualTo("Materials.Unreadable");
+        assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
+        assertThat(materials.setValue(MITHRIL, DENSITY, 1).error().code()).isEqualTo("Materials.Unreadable");
         assertThat(Files.readString(platform.materialFile)).isEqualTo(broken);
     }
 
     @Test
     void aFileThatIsNotJsonIsKeptBesideTheNewOne() throws IOException {
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
         String cut = Files.readString(platform.materialFile).replace("0.9", "");
         Files.writeString(platform.materialFile, cut);
 
         restart();
 
-        assertThat(materials.value(WATER, DENSITY)).isEmpty();
-        assertThat(materials.setValue(WATER, DENSITY, 1).isSuccess()).isTrue();
+        assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
+        assertThat(materials.setValue(MITHRIL, DENSITY, 1).isSuccess()).isTrue();
         try (var files = Files.list(platform.materialFile.getParent())) {
             assertThat(files.filter(file -> file.getFileName().toString().startsWith("materials.json.broken-")))
                     .singleElement()
@@ -201,41 +201,41 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
 
     @Test
     void aFileFromANewerVersionIsNotWrittenOver() throws IOException {
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
         String newer = Files.readString(platform.materialFile).replace("\"saveVersion\": 1", "\"saveVersion\": 9");
         assertThat(newer).contains("9,");
         Files.writeString(platform.materialFile, newer);
 
         restart();
 
-        assertThat(materials.setValue(WATER, DENSITY, 1).error().code()).isEqualTo("Saves.Protected");
-        assertThat(materials.value(WATER, DENSITY)).isEmpty();
+        assertThat(materials.setValue(MITHRIL, DENSITY, 1).error().code()).isEqualTo("Saves.Protected");
+        assertThat(materials.value(MITHRIL, DENSITY)).isEmpty();
         assertThat(Files.readString(platform.materialFile)).isEqualTo(newer);
     }
 
     @Test
     void onlyAdminsChangeValuesThroughTheApiToo() {
         MaterialsApi asGuest = materials.actingFor(guest.id());
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
 
-        assertThat(asGuest.setValue(WATER, DENSITY, 5).error().code()).isEqualTo("Materials.Forbidden");
-        assertThat(asGuest.resetValue(WATER, DENSITY).error().code()).isEqualTo("Materials.Forbidden");
-        assertThat(asGuest.value(WATER, DENSITY)).as("everyone may look").isPresent();
-        assertThat(number(WATER)).isEqualTo(0.9);
+        assertThat(asGuest.setValue(MITHRIL, DENSITY, 5).error().code()).isEqualTo("Materials.Forbidden");
+        assertThat(asGuest.resetValue(MITHRIL, DENSITY).error().code()).isEqualTo("Materials.Forbidden");
+        assertThat(asGuest.value(MITHRIL, DENSITY)).as("everyone may look").isPresent();
+        assertThat(number(MITHRIL)).isEqualTo(0.9);
         assertThat(changes()).hasSize(1);
     }
 
     @Test
     void changesAreInHistoryUnderTheAdmin() {
-        materials.actingFor(admin.id()).setValue(WATER, DENSITY, 0.9);
-        materials.actingFor(admin.id()).setValue(WATER, DENSITY, 1.1);
-        materials.actingFor(admin.id()).setValue(WATER, DENSITY, 1.1);
+        materials.actingFor(admin.id()).setValue(MITHRIL, DENSITY, 0.9);
+        materials.actingFor(admin.id()).setValue(MITHRIL, DENSITY, 1.1);
+        materials.actingFor(admin.id()).setValue(MITHRIL, DENSITY, 1.1);
 
         List<FakeHistory.Change> changes = changes();
         assertThat(changes).as("the same number again is no change").hasSize(2);
         assertThat(changes).allSatisfy(change -> {
             assertThat(change.who()).contains(admin.id());
-            assertThat(change.what()).isEqualTo("Water: Density");
+            assertThat(change.what()).isEqualTo("Mithril: Density");
         });
         assertThat(changes.getFirst().after()).isEqualTo("1.1 g/cm³");
         assertThat(changes.getLast().before()).isEqualTo("(default)");
@@ -245,10 +245,10 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
     void aChangeThatMakesNoSenseIsRefused() {
         assertThat(materials.setValue("sciencecore:nothing", DENSITY, 1).error().code())
                 .isEqualTo("Materials.Unknown");
-        assertThat(materials.setValue(WATER, "sciencecore:nothing", 1).error().code())
+        assertThat(materials.setValue(MITHRIL, "sciencecore:nothing", 1).error().code())
                 .isEqualTo("Materials.UnknownKind");
         for (double number : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
-            assertThat(materials.setValue(WATER, DENSITY, number).error().code())
+            assertThat(materials.setValue(MITHRIL, DENSITY, number).error().code())
                     .isEqualTo("Materials.BadNumber");
         }
         assertThat(changes()).isEmpty();
@@ -259,12 +259,12 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         List<MaterialChanged> heard = new ArrayList<>();
         ScienceCoreApi.get().events().subscribe(MaterialChanged.class, heard::add);
 
-        materials.setValue(WATER, DENSITY, 0.9);
-        materials.resetValue(WATER, DENSITY);
-        Subscription change = materials.changeValue("addon", 0, WATER, DENSITY, MaterialValue.of(1, "a"));
+        materials.setValue(MITHRIL, DENSITY, 0.9);
+        materials.resetValue(MITHRIL, DENSITY);
+        Subscription change = materials.changeValue("addon", 0, MITHRIL, DENSITY, MaterialValue.of(1, "a"));
         change.close();
 
-        assertThat(heard).hasSize(4).containsOnly(new MaterialChanged(WATER));
+        assertThat(heard).hasSize(4).containsOnly(new MaterialChanged(MITHRIL));
     }
 
     @Test
@@ -283,7 +283,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
             }
         });
 
-        materials.setValue(WATER, DENSITY, 0.9);
+        materials.setValue(MITHRIL, DENSITY, 0.9);
 
         assertThat(done).containsExactly(true);
     }
@@ -306,7 +306,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         materials.add(
                 "technicalcore",
                 0,
-                Material.mixture(DIESEL, Text.of("Diesel"), List.of(Part.of(WATER, 0.5)))
+                Material.mixture(DIESEL, Text.of("Diesel"), List.of(Part.of(MITHRIL, 0.5)))
                         .withValue(heat, MaterialValue.range(42, 46, "TechnicalCore")));
 
         MaterialValue value = materials.value(DIESEL, heat).orElseThrow();

@@ -5,10 +5,13 @@ import java.util.stream.Stream;
 import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.model.material.Material;
 import net.ofatech.sciencecore.domain.model.material.Material.Part;
+import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.model.material.ValueKind;
 
 /** The elements and what Hytale itself has. A value stays unknown until a source we may use gives it. */
 final class BuiltInMaterials {
+
+    private static final String USGS = "U.S. Geological Survey";
 
     private BuiltInMaterials() {}
 
@@ -36,8 +39,21 @@ final class BuiltInMaterials {
 
     private static List<Material> others() {
         return List.of(
-                Material.compound("sciencecore:water", Text.key("sciencecore.material.water", "Water")),
-                Material.mixture("sciencecore:lava", Text.key("sciencecore.material.lava", "Lava"), List.of()),
+                Material.compound("sciencecore:water", Text.key("sciencecore.material.water", "Water"))
+                        .withValue(
+                                "sciencecore:density", MaterialValue.of(1, USGS).withConditions("4 \u00b0C"))
+                        .withValue(
+                                "sciencecore:melting-point",
+                                MaterialValue.of(273.15, USGS).withConditions("1 atm"))
+                        .withValue(
+                                "sciencecore:boiling-point",
+                                MaterialValue.of(373.15, USGS).withConditions("1 atm")),
+                // Its density depends on the bubbles in it, so this is the range of one flow.
+                Material.mixture("sciencecore:lava", Text.key("sciencecore.material.lava", "Lava"), List.of())
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")),
+                // No values: they depend on how much tin is in it.
                 Material.mixture(
                         "sciencecore:bronze",
                         Text.key("sciencecore.material.bronze", "Bronze"),
