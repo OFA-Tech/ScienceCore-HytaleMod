@@ -35,7 +35,7 @@ class MaterialCommandsRuntimeTest extends RuntimeTestBase {
     void everyoneCanSearchAndReadAMaterial() {
         assertThat(text("sc-materials", guest, Map.of("search", "iron"))).isEqualTo("- Iron (sciencecore:iron)");
         assertThat(text("sc-materials", guest, Map.of()))
-                .contains("Showing 30 of 139")
+                .contains("Showing 30 of 145")
                 .doesNotContain("sciencecore:zinc");
         assertThat(text("sc-materials", guest, Map.of("search", "no such thing")))
                 .isEqualTo("No material fits.");

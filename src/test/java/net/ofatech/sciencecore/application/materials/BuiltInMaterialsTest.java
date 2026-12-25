@@ -58,6 +58,36 @@ class BuiltInMaterialsTest {
     }
 
     /**
+     * National Bureau of Standards. Brass: Scientific Paper 410, table 31, samples S315 and S320. Carbon steel: Scientific
+     * Paper 562, table 2. Leaded bronze: Research Paper 665, page 395, sample 1476 A.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "brass-90, 8.804, 'cold-rolled, 15 \u00b0C', 1921",
+        "brass-70, 8.528, 'cold-rolled, 15 \u00b0C', 1921",
+        "carbon-steel-0-28, 7.850, 'hot-rolled, 20 \u00b0C', 1927",
+        "carbon-steel-0-60, 7.838, 'hot-rolled, 20 \u00b0C', 1927",
+        "leaded-bronze, 9.028, as cast, 1934"
+    })
+    void anAlloyHasOnlyTheDensityMeasuredOnIt(String alloy, double density, String conditions, int year) {
+        assertThat(values(alloy))
+                .containsOnly(Map.entry(
+                        "sciencecore:density",
+                        MaterialValue.of(density, "National Bureau of Standards (" + year + ")")
+                                .withConditions(conditions)));
+    }
+
+    /** 1,943 K, where it starts to melt: Cezairliyan, McClure and Taylor, National Bureau of Standards, 1977, page 253. */
+    @Test
+    void ti6al4vHasOnlyTheMeltingPointMeasuredOnIt() {
+        assertThat(values("ti-6al-4v"))
+                .containsOnly(Map.entry(
+                        "sciencecore:melting-point",
+                        MaterialValue.of(1943, "National Bureau of Standards (1977)")
+                                .withConditions("starts to melt, 1 atm argon")));
+    }
+
+    /**
      * EIA, Monthly Energy Review, September 2026, Appendix A and glossary: million Btu per barrel or short ton, and Btu
      * per cubic foot. Changed by hand with 1,055.05585262 J in a Btu, 158.987294928 L in a barrel, 28.316846592 L in a
      * cubic foot and 907.18474 kg in a short ton.

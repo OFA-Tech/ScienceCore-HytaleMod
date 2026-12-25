@@ -52,7 +52,7 @@ final class BuiltInMaterials {
     }
 
     static List<Material> materials() {
-        return Stream.of(ElementTable.read(), others(), fuels())
+        return Stream.of(ElementTable.read(), others(), alloys(), fuels())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -87,6 +87,59 @@ final class BuiltInMaterials {
                 Material.fantasy("sciencecore:mithril", Text.key("sciencecore.material.mithril", "Mithril")),
                 Material.fantasy("sciencecore:onyxium", Text.key("sciencecore.material.onyxium", "Onyxium")),
                 Material.fantasy("sciencecore:prisma", Text.key("sciencecore.material.prisma", "Prisma")));
+    }
+
+    /** Alloys of one exact make-up, each with the one value that was measured on it. The rest is unknown. */
+    private static List<Material> alloys() {
+        return List.of(
+                alloy(
+                                "brass-90",
+                                "Brass (90% Copper)",
+                                Part.of("sciencecore:copper", 0.9026),
+                                Part.of("sciencecore:zinc", 0.097))
+                        .withValue("sciencecore:density", bureau(8.804, 1921, "cold-rolled, 15 \u00b0C")),
+                alloy(
+                                "brass-70",
+                                "Brass (70% Copper)",
+                                Part.of("sciencecore:copper", 0.7028),
+                                Part.of("sciencecore:zinc", 0.2966))
+                        .withValue("sciencecore:density", bureau(8.528, 1921, "cold-rolled, 15 \u00b0C")),
+                alloy(
+                                "carbon-steel-0-28",
+                                "Carbon Steel (0.28% Carbon)",
+                                Part.of("sciencecore:iron"),
+                                Part.of("sciencecore:carbon", 0.0028))
+                        .withValue("sciencecore:density", bureau(7.850, 1927, "hot-rolled, 20 \u00b0C")),
+                alloy(
+                                "carbon-steel-0-60",
+                                "Carbon Steel (0.60% Carbon)",
+                                Part.of("sciencecore:iron"),
+                                Part.of("sciencecore:carbon", 0.006))
+                        .withValue("sciencecore:density", bureau(7.838, 1927, "hot-rolled, 20 \u00b0C")),
+                alloy(
+                                "leaded-bronze",
+                                "Leaded Bronze (10% Tin, 20% Lead)",
+                                Part.of("sciencecore:copper", 0.6982),
+                                Part.of("sciencecore:tin", 0.0972),
+                                Part.of("sciencecore:lead", 0.205))
+                        .withValue("sciencecore:density", bureau(9.028, 1934, "as cast")),
+                alloy(
+                                "ti-6al-4v",
+                                "Titanium Ti-6Al-4V",
+                                Part.of("sciencecore:titanium", 0.892),
+                                Part.of("sciencecore:aluminum", 0.061),
+                                Part.of("sciencecore:vanadium", 0.042))
+                        .withValue("sciencecore:melting-point", bureau(1943, 1977, "starts to melt, 1 atm argon")));
+    }
+
+    private static Material alloy(String key, String name, Part... parts) {
+        return Material.mixture(
+                "sciencecore:" + key, Text.key("sciencecore.material." + key.replace('-', '_'), name), List.of(parts));
+    }
+
+    private static MaterialValue bureau(double value, int year, String conditions) {
+        return MaterialValue.of(value, "National Bureau of Standards (" + year + ")")
+                .withConditions(conditions);
     }
 
     /** Only what EIA gives: the higher heating value, for a volume or a mass. The rest is unknown. */
