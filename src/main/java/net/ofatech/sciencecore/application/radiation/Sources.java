@@ -42,7 +42,8 @@ public final class Sources {
     }
 
     public Subscription registerMaterial(String modId, int priority, String materialId, Emission emission) {
-        return ofMaterials.put(modId, Ids.of(materialId), priority, Guard.notNull(emission, "emission"))::close;
+        Guard.aboveZero(Guard.notNull(emission, "emission").grayPerHour(), "grayPerHour");
+        return ofMaterials.put(modId, Ids.of(materialId), priority, emission)::close;
     }
 
     public Subscription registerItem(String modId, int priority, String itemId, Emission emission) {
@@ -55,16 +56,17 @@ public final class Sources {
     }
 
     public Optional<Emission> ofItem(String itemId) {
-        return ofItems.find(itemId).or(() -> material(itemId).flatMap(this::ofMaterial));
+        return ofItems.find(itemId).or(() -> fromMaterial(itemId));
     }
 
-    private Optional<String> material(String itemId) {
+    private Optional<Emission> fromMaterial(String itemId) {
         if (gear.containsKey(itemId)) {
-            return settings.gearRadiates() ? Optional.of(gear.get(itemId)) : Optional.empty();
+            return settings.gearRadiates() ? ofMaterial(gear.get(itemId)) : Optional.of(Emission.NONE);
         }
         return materials
                 .ofItem(itemId)
                 .map(MaterialForm::materialId)
-                .or(() -> Optional.ofNullable(otherOres.get(itemId)));
+                .or(() -> Optional.ofNullable(otherOres.get(itemId)))
+                .flatMap(this::ofMaterial);
     }
 }

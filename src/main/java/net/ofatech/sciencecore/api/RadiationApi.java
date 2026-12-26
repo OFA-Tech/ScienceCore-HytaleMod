@@ -52,15 +52,15 @@ public interface RadiationApi {
      * @param modId the mod that says it
      * @param priority the higher one wins; use 0 unless it is meant to replace another mod's
      * @param materialId the material
-     * @param emission the kind and the rate
+     * @param emission the kind and the rate, not {@link Emission#NONE}
      * @return close it to take the rate out again
-     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the id is not {@code modId:name}
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the id is not {@code modId:name} or the rate is 0
      */
     Subscription registerMaterial(String modId, int priority, String materialId, Emission emission);
 
     /**
      * Says what one stack of one item gives off. It wins over the rate of the item's material, and counts for armour,
-     * tools and weapons whatever the admin chose for thorium gear.
+     * tools and weapons whatever the admin chose for thorium gear. {@link Emission#NONE} says that it gives off nothing.
      *
      * <p>This is the mod's own entry: {@link #actingFor} does not limit it. Never call it because a player asked.
      *
@@ -84,7 +84,7 @@ public interface RadiationApi {
      * What one stack of an item gives off.
      *
      * @param itemId the item's id in Hytale
-     * @return the kind and the rate; empty if it is unknown, which is not the same as 0
+     * @return the kind and the rate; {@link Emission#NONE} if it gives off nothing; empty if it is unknown
      */
     Optional<Emission> ofItem(String itemId);
 

@@ -8,7 +8,7 @@ import net.ofatech.sciencecore.domain.model.Ids;
 
 /**
  * What one stack or one block gives off. A stack counts once, however many pieces it has. An unknown rate is an empty
- * {@link Optional} and never a number, so 0 is refused.
+ * {@link Optional} and never a number, so 0 is refused. Only {@link #NONE} says that something gives off nothing.
  *
  * @param kind the kind of radiation, {@code modId:key}, for example {@link #GAMMA}
  * @param grayPerHour quick dose at 1 block, in Gy per hour
@@ -20,6 +20,11 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
     /** Gamma rays. */
     public static final String GAMMA = "sciencecore:gamma";
 
+    private static final String NOTHING = "sciencecore:none";
+
+    /** For an item that is known to give off nothing, such as a sealed container. Not for a rate you do not know. */
+    public static final Emission NONE = new Emission(NOTHING, 0, Optional.empty());
+
     /** Blocks. Nothing gives a dose from further away. */
     public static final double REACH = 16;
 
@@ -29,7 +34,11 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
     /** Checks the values. */
     public Emission {
         kind = Ids.of(kind);
-        Guard.aboveZero(grayPerHour, "grayPerHour");
+        if (kind.equals(NOTHING)) {
+            Guard.atMost(Guard.zeroOrMore(grayPerHour, "grayPerHour"), 0, "grayPerHour");
+        } else {
+            Guard.aboveZero(grayPerHour, "grayPerHour");
+        }
         Guard.notNull(source, "source").ifPresent(text -> Guard.notBlank(text, "source"));
     }
 

@@ -1,11 +1,13 @@
 package net.ofatech.sciencecore.application.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.event.Subscription;
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,7 +59,7 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         }
         assertThat(platform.gameItems.gear()).hasSize(19);
         for (String id : platform.gameItems.gear().keySet()) {
-            assertThat(radiation.ofItem(id)).as(id).isEmpty();
+            assertThat(radiation.ofItem(id)).as(id).contains(Emission.NONE);
         }
     }
 
@@ -73,7 +75,7 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
     @Test
     void aMaterialLinkDoesNotGetAroundTheGearSetting() {
         materials.addItem("mymod", 0, "Armor_Thorium_Chest", "sciencecore:thorium", "armor");
-        assertThat(radiation.ofItem("Armor_Thorium_Chest")).isEmpty();
+        assertThat(radiation.ofItem("Armor_Thorium_Chest")).contains(Emission.NONE);
 
         radiation.registerItem("mymod", 0, "Armor_Thorium_Chest", WASTE);
         assertThat(radiation.ofItem("Armor_Thorium_Chest")).contains(WASTE);
@@ -89,6 +91,27 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
 
         own.close();
         assertThat(radiation.ofItem("MyMod_Uranium_Dust")).contains(URANIUM);
+    }
+
+    @Test
+    void aModCanSayThatAnItemGivesOffNothing() {
+        materials.addItem("mymod", 0, "MyMod_Sealed_Uranium", "sciencecore:uranium", "sealed");
+
+        Subscription sealed = radiation.registerItem("mymod", 0, "MyMod_Sealed_Uranium", Emission.NONE);
+        assertThat(radiation.ofItem("MyMod_Sealed_Uranium")).contains(Emission.NONE);
+        assertThat(radiation.ofItem("Some_Item_Without_A_Link"))
+                .as("unknown stays unknown")
+                .isEmpty();
+
+        sealed.close();
+        assertThat(radiation.ofItem("MyMod_Sealed_Uranium")).contains(URANIUM);
+    }
+
+    @Test
+    void aWholeMaterialCannotBeSaidToGiveOffNothing() {
+        assertThatThrownBy(() -> radiation.registerMaterial("mymod", 1, "sciencecore:uranium", Emission.NONE))
+                .isInstanceOf(DomainException.class);
+        assertThat(radiation.ofMaterial("sciencecore:uranium")).contains(URANIUM);
     }
 
     @Test

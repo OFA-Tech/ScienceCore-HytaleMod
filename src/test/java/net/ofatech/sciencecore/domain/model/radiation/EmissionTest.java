@@ -23,6 +23,13 @@ class EmissionTest {
     }
 
     @Test
+    void nothingIsAKnownAnswerAndGivesNoDose() {
+        assertThat(Emission.NONE.grayPerHour()).isZero();
+        assertThat(Emission.NONE.at(1)).isZero();
+        assertThatThrownBy(() -> Emission.game(Emission.NONE.kind(), 1)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
     void aRateIsAGameValueUnlessItNamesItsSource() {
         assertThat(Emission.game(KIND, 1).source()).isEmpty();
         assertThat(Emission.real(KIND, 1, "A paper").source()).contains("A paper");
