@@ -47,7 +47,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
@@ -76,9 +75,8 @@ public final class HytaleBodies implements Bodies {
     /** Read again after a change, and in another world, where the player is another entity. */
     private final Map<UUID, Carried> carried = new ConcurrentHashMap<>();
 
-    private final AtomicBoolean carriedFailed = new AtomicBoolean();
-    private final AtomicBoolean droppedFailed = new AtomicBoolean();
-    private volatile boolean hearsChanges;
+    private final PlayerReads carriedReads;
+    private final PlayerReads droppedReads;
     private volatile HytaleHealing healing;
 
     /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
@@ -87,6 +85,8 @@ public final class HytaleBodies implements Bodies {
     public HytaleBodies(ComponentRegistryProxy<EntityStore> registry, Log log) {
         this.registry = registry;
         this.log = log;
+        carriedReads = new PlayerReads("Items that players carry", log);
+        droppedReads = new PlayerReads("Stacks on the ground", log);
     }
 
     @Override
@@ -94,9 +94,9 @@ public final class HytaleBodies implements Bodies {
         registry.registerSystem(new Turns(turn));
         try {
             registry.registerSystem(new InventoryChanges());
-            hearsChanges = true;
         } catch (Throwable e) {
-            carriedFails(e);
+            // Without it we would never hear that a stack is gone.
+            carriedReads.switchOff(e);
         }
     }
 
@@ -111,15 +111,10 @@ public final class HytaleBodies implements Bodies {
         if (healing != null) {
             healing.forget(player.value());
         }
+        carriedReads.forget(player.value());
+        droppedReads.forget(player.value());
         carried.remove(player.value());
         hits.remove(player.value());
-    }
-
-    private void carriedFails(Throwable e) {
-        if (carriedFailed.compareAndSet(false, true)) {
-            log.error("What players carry could not be read, so it gives no radiation", e);
-        }
-        Failures.throwIfFatal(e);
     }
 
     private record Carried(Ref<EntityStore> entity, List<String> stacks) {}
@@ -314,57 +309,49 @@ public final class HytaleBodies implements Bodies {
 
         @Override
         public List<String> carried() {
-            if (!hearsChanges) {
-                return List.of();
-            }
-            Carried last = carried.get(player);
-            if (last == null || !last.entity().equals(entity)) {
-                last = new Carried(entity, stacks());
-                carried.put(player, last);
-            }
-            return last.stacks();
+            return carriedReads.of(player, () -> {
+                Carried last = carried.get(player);
+                if (last == null || !last.entity().equals(entity)) {
+                    last = new Carried(entity, stacks());
+                    carried.put(player, last);
+                }
+                return last.stacks();
+            });
         }
 
         @Override
         public List<Dropped> dropped(int most) {
-            if (droppedFailed.get()) {
-                return List.of();
+            return droppedReads.of(player, () -> onTheGround(most));
+        }
+
+        private List<Dropped> onTheGround(int most) {
+            Eyes eyes = eyes();
+            Vector3d from = new Vector3d(eyes.x(), eyes.y(), eyes.z());
+            var index = commands.getResource(EntityModule.get().getItemSpatialResourceType())
+                    .getSpatialStructure();
+            List<Ref<EntityStore>> near = new ArrayList<>();
+            // Hytale sorts all it finds, which is slow for thousands, so look further only while there are too few.
+            for (double reach = 2; reach <= Emission.REACH && near.size() < most; reach *= 2) {
+                near.clear();
+                index.ordered(from, reach, near);
             }
-            try {
-                Eyes eyes = eyes();
-                Vector3d from = new Vector3d(eyes.x(), eyes.y(), eyes.z());
-                var index = commands.getResource(EntityModule.get().getItemSpatialResourceType())
-                        .getSpatialStructure();
-                List<Ref<EntityStore>> near = new ArrayList<>();
-                // Hytale sorts all it finds, which is slow for thousands, so look further only while there are too few.
-                for (double reach = 2; reach <= Emission.REACH && near.size() < most; reach *= 2) {
-                    near.clear();
-                    index.ordered(from, reach, near);
+            List<Dropped> stacks = new ArrayList<>();
+            for (Ref<EntityStore> ref : near.subList(0, Math.min(most, near.size()))) {
+                // The index is as old as the last tick, so a stack may be gone by now.
+                if (!ref.isValid()) {
+                    continue;
                 }
-                List<Dropped> stacks = new ArrayList<>();
-                for (Ref<EntityStore> ref : near.subList(0, Math.min(most, near.size()))) {
-                    // The index is as old as the last tick, so a stack may be gone by now.
-                    if (!ref.isValid()) {
-                        continue;
-                    }
-                    ItemComponent item = commands.getComponent(ref, ItemComponent.getComponentType());
-                    TransformComponent place = commands.getComponent(ref, TransformComponent.getComponentType());
-                    if (item != null && place != null && !ItemStack.isEmpty(item.getItemStack())) {
-                        var at = place.getPosition();
-                        stacks.add(new Dropped(
-                                item.getItemStack().getItemId(),
-                                new BlockSpot(eyes.world(), (int) Math.floor(at.x()), (int) Math.floor(at.y()), (int)
-                                        Math.floor(at.z()))));
-                    }
+                ItemComponent item = commands.getComponent(ref, ItemComponent.getComponentType());
+                TransformComponent place = commands.getComponent(ref, TransformComponent.getComponentType());
+                if (item != null && place != null && !ItemStack.isEmpty(item.getItemStack())) {
+                    var at = place.getPosition();
+                    stacks.add(new Dropped(
+                            item.getItemStack().getItemId(),
+                            new BlockSpot(eyes.world(), (int) Math.floor(at.x()), (int) Math.floor(at.y()), (int)
+                                    Math.floor(at.z()))));
                 }
-                return stacks;
-            } catch (Throwable e) {
-                if (droppedFailed.compareAndSet(false, true)) {
-                    log.error("Stacks on the ground could not be read, so they give no radiation", e);
-                }
-                Failures.throwIfFatal(e);
-                return List.of();
             }
+            return stacks;
         }
 
         @Override
@@ -399,23 +386,18 @@ public final class HytaleBodies implements Bodies {
         }
 
         private List<String> stacks() {
-            try {
-                List<String> stacks = new ArrayList<>();
-                for (var part : InventoryComponent.EVERYTHING) {
-                    InventoryComponent inventory = chunk.getComponent(index, part);
-                    if (inventory != null) {
-                        inventory.getInventory().forEach((slot, stack) -> {
-                            if (!ItemStack.isEmpty(stack)) {
-                                stacks.add(stack.getItemId());
-                            }
-                        });
-                    }
+            List<String> stacks = new ArrayList<>();
+            for (var part : InventoryComponent.EVERYTHING) {
+                InventoryComponent inventory = chunk.getComponent(index, part);
+                if (inventory != null) {
+                    inventory.getInventory().forEach((slot, stack) -> {
+                        if (!ItemStack.isEmpty(stack)) {
+                            stacks.add(stack.getItemId());
+                        }
+                    });
                 }
-                return List.copyOf(stacks);
-            } catch (Throwable e) {
-                carriedFails(e);
-                return List.of();
             }
+            return List.copyOf(stacks);
         }
 
         @Override
