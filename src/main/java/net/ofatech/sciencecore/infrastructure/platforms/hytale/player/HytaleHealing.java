@@ -19,17 +19,12 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntitySta
 import com.hypixel.hytale.server.core.modules.interaction.system.InteractionSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
-import net.ofatech.controlcore.domain.guard.Failures;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Healing;
-import net.ofatech.sciencecore.domain.model.radiation.HealingWatch;
 import net.ofatech.sciencecore.domain.ports.system.Log;
 
 /**
@@ -38,40 +33,27 @@ import net.ofatech.sciencecore.domain.ports.system.Log;
  */
 final class HytaleHealing {
 
-    private final Map<UUID, HealingWatch> watches = new ConcurrentHashMap<>();
-    private final AtomicBoolean failed = new AtomicBoolean();
     private final Function<PlayerId, Healing> healing;
-    private final Log log;
+    private final HealingWatches watches;
 
     HytaleHealing(Function<PlayerId, Healing> healing, Log log) {
         this.healing = healing;
-        this.log = log;
+        this.watches = new HealingWatches(log);
     }
 
     void register(ComponentRegistryProxy<EntityStore> registry) {
-        try {
-            registry.registerSystem(new Hits());
-            registry.registerSystem(new Before());
-            registry.registerSystem(new After());
-        } catch (Throwable e) {
-            fails(e);
-        }
+        watches.start(
+                () -> registry.registerSystem(new Hits()),
+                () -> registry.registerSystem(new Before()),
+                () -> registry.registerSystem(new After()));
     }
 
     void forget(UUID player) {
-        watches.remove(player);
+        watches.forget(player);
     }
 
-    private void fails(Throwable e) {
-        if (failed.compareAndSet(false, true)) {
-            log.error("Radiation can't weaken healing, so food and potions heal as always", e);
-        }
-        Failures.throwIfFatal(e);
-    }
-
-    private HealingWatch watch(int index, ArchetypeChunk<EntityStore> chunk) {
-        UUID player = chunk.getComponent(index, PlayerRef.getComponentType()).getUuid();
-        return watches.computeIfAbsent(player, id -> new HealingWatch());
+    private static UUID player(int index, ArchetypeChunk<EntityStore> chunk) {
+        return chunk.getComponent(index, PlayerRef.getComponentType()).getUuid();
     }
 
     private static Query<EntityStore> players() {
@@ -85,40 +67,29 @@ final class HytaleHealing {
     }
 
     private void before(int index, ArchetypeChunk<EntityStore> chunk) {
-        if (failed.get()) {
-            return;
-        }
-        try {
+        watches.with(player(index, chunk), watch -> {
             var health =
                     chunk.getComponent(index, EntityStatMap.getComponentType()).get(DefaultEntityStatTypes.getHealth());
             if (health != null) {
-                watch(index, chunk).before(health.get());
+                watch.before(health.get());
             }
-        } catch (Throwable e) {
-            fails(e);
-        }
+        });
     }
 
     private void after(int index, ArchetypeChunk<EntityStore> chunk) {
-        if (failed.get()) {
-            return;
-        }
-        try {
+        UUID player = player(index, chunk);
+        watches.with(player, watch -> {
             EntityStatMap stats = chunk.getComponent(index, EntityStatMap.getComponentType());
             int id = DefaultEntityStatTypes.getHealth();
             var health = stats.get(id);
             if (health == null) {
                 return;
             }
-            UUID player =
-                    chunk.getComponent(index, PlayerRef.getComponentType()).getUuid();
-            double back = watch(index, chunk).after(health.get(), () -> healing.apply(PlayerId.of(player)));
+            double back = watch.after(health.get(), () -> healing.apply(PlayerId.of(player)));
             if (back > 0) {
                 stats.subtractStatValue(id, (float) back);
             }
-        } catch (Throwable e) {
-            fails(e);
-        }
+        });
     }
 
     private final class Before extends EntityTickingSystem<EntityStore> {
@@ -196,13 +167,8 @@ final class HytaleHealing {
                 @Nonnull Store<EntityStore> store,
                 @Nonnull CommandBuffer<EntityStore> commands,
                 @Nonnull Damage damage) {
-            if (failed.get() || damage.isCancelled()) {
-                return;
-            }
-            try {
-                watch(index, chunk).hit(damage.getAmount());
-            } catch (Throwable e) {
-                fails(e);
+            if (!damage.isCancelled()) {
+                watches.with(player(index, chunk), watch -> watch.hit(damage.getAmount()));
             }
         }
     }

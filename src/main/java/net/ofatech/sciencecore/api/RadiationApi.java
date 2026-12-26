@@ -40,7 +40,8 @@ public interface RadiationApi {
 
     /**
      * How much of what food, potions and other items and effects heal still works, and why it is less. Already taken off
-     * for these. A mod that changes health by itself, outside items and effects, should multiply by the share.
+     * for these, also when your mod uses one. Health that your mod changes directly is not weakened reliably: heal with an
+     * effect or an item instead.
      *
      * @param player the player
      * @return the share and its cause, or an error such as {@code Radiation.Forbidden}

@@ -115,7 +115,8 @@ green and run CI on every pull request.
 **Allowed exception.** Code that must run every tick on the world thread (ECS systems, packet
 handlers) may live in `platforms/hytale/` and call our services. List each one here:
 
-- `player/HytaleHealing`: compares health before and after the systems in which items and effects heal
+- `player/HytaleHealing`: compares health before and after the systems in which items and effects heal.
+  `player/HealingWatches` keeps one watch per player and stays off if a part of it could not be added
 
 ## Lifecycle
 

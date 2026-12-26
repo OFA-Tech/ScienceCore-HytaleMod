@@ -116,7 +116,7 @@ radiation.add("mymod", player, 0.5); // Gy, all at once
 | To | Use |
 |---|---|
 | Read | `dose(player)`, `placeRate(player)`: real mSv per day, empty if it is unknown |
-| Read how much healing works | `healing(player)`: the share of what food, potions and effects heal that still works, and its `cause()`. ScienceCore already takes the rest away for items and effects, so multiply by `share()` only if your mod changes health in another way |
+| Read how much healing works | `healing(player)`: the share of what food, potions and effects heal that still works, and its `cause()`. ScienceCore already takes the rest away for items and effects, also those your mod uses. Health that your mod changes directly is not weakened reliably, so heal with an effect or an item |
 | Give and heal | `add(modId, player, gray)`, `treat(modId, player, medicines)`; both are in the log. `add` does nothing in the 60 seconds after a respawn and for whoever cannot be hurt |
 | Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
 | Say what gives off radiation | `registerMaterial(modId, priority, materialId, emission)`, and `registerItem(...)` for one item that differs. `Emission.game(kind, rate)` is a value made for the game, `Emission.real(kind, rate, source)` a real one, both in Gy per hour at 1 block. `Emission.NONE` says that an item, such as a sealed container, gives off nothing; a rate of 0 is refused |
