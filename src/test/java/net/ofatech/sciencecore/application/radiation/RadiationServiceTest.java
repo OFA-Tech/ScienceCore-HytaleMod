@@ -237,6 +237,57 @@ class RadiationServiceTest {
         assertThat(dose().quick()).isEqualTo(1);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {10, 100, 500, 1000, 1349})
+    void theSicknessWaitsWhileThePlayerCannotBeHurtAndThenGoesOn(int sickFor) {
+        radiation.add(player, 10);
+        turns(sickFor);
+        Dose before = dose();
+        float health = world.health;
+
+        world.canBeHurt = false;
+        world.reaching = List.of(WASTE);
+        turns(2 * HOUR);
+        assertThat(dose()).isEqualTo(before);
+        assertThat(world.health).isEqualTo(health);
+        assertThat(world.slowed).isFalse();
+
+        world.canBeHurt = true;
+        world.reaching = List.of();
+        turns(1348 - sickFor);
+        assertThat(world.health).as("not sooner than without the wait").isPositive();
+        turns(3);
+        assertThat(world.health).as("and not saved by it").isZero();
+    }
+
+    @Test
+    void leavingDuringTheWaitNeitherLosesTheSicknessNorSkipsTime() {
+        radiation.add(player, 10);
+        turns(1000);
+        Dose before = dose();
+        world.canBeHurt = false;
+        turns(30);
+
+        radiation.leave(player);
+        radiation = service();
+        turns(HOUR);
+
+        assertThat(dose()).isEqualTo(before);
+        assertThat(world.saved).containsEntry(player, before);
+    }
+
+    @Test
+    void theGameBarStillFallsWhileTheSicknessWaits() {
+        world.saved.put(player, new Dose(5, Stage.ILLNESS, 100, 60, 80, false, 7));
+        world.canBeHurt = false;
+
+        turns(HOUR);
+
+        assertThat(dose().bar()).isCloseTo(80 - Rules.DEFAULT.fall(), within(1e-6));
+        assertThat(dose().stageLeft()).isEqualTo(100);
+        assertThat(dose().real()).isEqualTo(7);
+    }
+
     @Test
     void anAdminCanStillSetTheDoseOfWhoCannotBeHurt() {
         world.canBeHurt = false;

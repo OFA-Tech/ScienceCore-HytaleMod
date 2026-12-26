@@ -53,12 +53,22 @@ public record Dose(
      */
     public Dose after(double grayPerHour, double millisievertPerDay, Rules rules, double seconds) {
         Guard.zeroOrMore(grayPerHour, "grayPerHour");
+        double comesIn = grayPerHour < LEAST_RATE ? 0 : grayPerHour * rules.speed() * seconds / 3600;
+        return slow(millisievertPerDay, rules, seconds).sicken(comesIn, rules, seconds);
+    }
+
+    /** Time in which the body cannot be hurt: no dose comes in and the sickness waits, but the game bar still falls. */
+    public Dose waiting(Rules rules, double seconds) {
+        return slow(0, rules, seconds);
+    }
+
+    private Dose slow(double millisievertPerDay, Rules rules, double seconds) {
         Guard.zeroOrMore(millisievertPerDay, "millisievertPerDay");
         Guard.aboveZero(seconds, "seconds");
 
         double change = (millisievertPerDay / 24 * rules.pace() - rules.fall()) * seconds / 3600;
         double nextBar = Math.clamp(bar + change, 0, FULL_BAR);
-        Dose slow = new Dose(
+        return new Dose(
                 quick,
                 stage,
                 stageLeft,
@@ -66,8 +76,6 @@ public record Dose(
                 nextBar,
                 nextBar >= FULL_BAR - ROUNDING || healsSlowly && nextBar >= FULL_BAR / 2,
                 real + millisievertPerDay * seconds / 86400);
-        double comesIn = grayPerHour < LEAST_RATE ? 0 : grayPerHour * rules.speed() * seconds / 3600;
-        return slow.sicken(comesIn, rules, seconds);
     }
 
     private Dose sicken(double comesIn, Rules rules, double seconds) {

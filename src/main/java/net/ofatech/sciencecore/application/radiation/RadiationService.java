@@ -64,10 +64,11 @@ public final class RadiationService {
                 state.safeSeconds--;
             }
             state.canBeHurt = canBeHurt;
-            boolean counts = !safe && canBeHurt;
             before = state.dose;
-            now = before.after(
-                    counts ? quickRate(player, reaching, state) : 0, counts ? slowRate(player, state) : 0, rules, 1);
+            now = canBeHurt
+                    ? before.after(
+                            safe ? 0 : quickRate(player, reaching, state), safe ? 0 : slowRate(player, state), rules, 1)
+                    : before.waiting(rules, 1);
             state.dose = now;
             state.comingIn = before.quick() > state.lastQuick
                     || now.quick() > before.quick()

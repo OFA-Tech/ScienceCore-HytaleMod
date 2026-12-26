@@ -1,5 +1,7 @@
 package net.ofatech.sciencecore.infrastructure.platforms.hytale.player;
 
+import com.hypixel.hytale.builtin.triggervolumes.TriggerVolumesPlugin;
+import com.hypixel.hytale.builtin.triggervolumes.effect.builtin.rules.NoDamageRule;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentRegistryProxy;
@@ -18,10 +20,13 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
 import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.InventoryChangeEvent;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
@@ -267,7 +272,31 @@ public final class HytaleBodies implements Bodies {
 
         @Override
         public boolean canBeHurt() {
-            return !chunk.getArchetype().contains(Invulnerable.getComponentType());
+            // The same questions as Hytale's own DamageSystems, which cancel every hit if one of them says no.
+            Player self = chunk.getComponent(index, Player.getComponentType());
+            return !chunk.getArchetype().contains(Invulnerable.getComponentType())
+                    && !chunk.getArchetype().contains(Intangible.getComponentType())
+                    && !effects.isInvulnerable()
+                    && (self == null || !self.hasSpawnProtection())
+                    && !commands.getExternalData()
+                            .getWorld()
+                            .getGameplayConfig()
+                            .getCombatConfig()
+                            .isPlayerIncomingDamageDisabled()
+                    && !inNoDamageZone();
+        }
+
+        private boolean inNoDamageZone() {
+            TriggerVolumesPlugin zones = TriggerVolumesPlugin.get();
+            TransformComponent place = chunk.getComponent(index, TransformComponent.getComponentType());
+            if (zones == null || place == null) {
+                return false;
+            }
+            return commands
+                    .getResource(zones.getManagerResourceType())
+                    .getActiveRules(place.getPosition(), NoDamageRule.class)
+                    .stream()
+                    .anyMatch(rule -> !rule.isPvpOnly() && rule.protects("Player"));
         }
 
         @Override
