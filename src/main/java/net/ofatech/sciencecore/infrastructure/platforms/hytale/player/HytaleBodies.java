@@ -332,10 +332,15 @@ public final class HytaleBodies implements Bodies {
             }
             try {
                 Eyes eyes = eyes();
+                Vector3d from = new Vector3d(eyes.x(), eyes.y(), eyes.z());
+                var index = commands.getResource(EntityModule.get().getItemSpatialResourceType())
+                        .getSpatialStructure();
                 List<Ref<EntityStore>> near = new ArrayList<>();
-                commands.getResource(EntityModule.get().getItemSpatialResourceType())
-                        .getSpatialStructure()
-                        .ordered(new Vector3d(eyes.x(), eyes.y(), eyes.z()), Emission.REACH, near);
+                // Hytale sorts all it finds, which is slow for thousands, so look further only while there are too few.
+                for (double reach = 2; reach <= Emission.REACH && near.size() < most; reach *= 2) {
+                    near.clear();
+                    index.ordered(from, reach, near);
+                }
                 List<Dropped> stacks = new ArrayList<>();
                 for (Ref<EntityStore> ref : near.subList(0, Math.min(most, near.size()))) {
                     // The index is as old as the last tick, so a stack may be gone by now.
