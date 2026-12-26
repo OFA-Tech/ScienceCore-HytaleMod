@@ -3,12 +3,19 @@ package net.ofatech.sciencecore.application.runtime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.application.radiation.Sources;
+import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.guard.DomainException;
+import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
+import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -112,6 +119,45 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         assertThatThrownBy(() -> radiation.registerMaterial("mymod", 1, "sciencecore:uranium", Emission.NONE))
                 .isInstanceOf(DomainException.class);
         assertThat(radiation.ofMaterial("sciencecore:uranium")).contains(URANIUM);
+    }
+
+    @Test
+    void whatIsCarriedCountsOncePerStackAndWhatIsUnknownGivesNothing() {
+        FakePlatform other = new FakePlatform();
+        Injector injector = new Injector(new ComponentIndex(getClass().getClassLoader()));
+        other.bind(injector::bind);
+        injector.bind(EventPublisher.class, platform.connectedPublisher);
+        Sources sources = injector.get(Sources.class);
+        sources.registerItem("mymod", 0, "MyMod_Sealed_Uranium", Emission.NONE);
+
+        assertThat(sources.of(List.of(
+                        "Ore_Thorium",
+                        "Ore_Thorium",
+                        "Ingredient_Bar_Iron",
+                        "MyMod_Sealed_Uranium",
+                        "Armor_Thorium_Chest",
+                        "Some_Item_Without_A_Link")))
+                .containsExactly(THORIUM, THORIUM);
+    }
+
+    /** Until TechnicalCore has a medicine. */
+    @Test
+    void carriedItemsDoNotReachPlayersYet() {
+        PlayerId player = platform.players.join("Player").id();
+        platform.bodies.of(player).carried = List.of("Ore_Thorium");
+
+        platform.bodies.seconds(3600);
+
+        assertThat(radiation.dose(player).value().quick()).isZero();
+    }
+
+    @Test
+    void whatAPlayerCarriedIsForgottenWhenTheyLeave() {
+        PlayerInfo player = platform.players.join("Player");
+
+        platform.connectedPublisher.publish(new PlayerLeft(player));
+
+        assertThat(platform.bodies.forgotten).containsExactly(player.id());
     }
 
     @Test

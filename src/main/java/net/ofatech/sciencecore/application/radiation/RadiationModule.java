@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.application.radiation;
 
 import com.google.auto.service.AutoService;
+import java.util.List;
 import net.ofatech.sciencecore.application.component.FeatureModule;
 import net.ofatech.sciencecore.application.component.ModuleContext;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
@@ -22,12 +23,14 @@ public final class RadiationModule implements FeatureModule {
 
     @Override
     public void setup(ModuleContext context) {
-        context.events()
-                .subscribe(
-                        PlayerLeft.class, left -> radiation.leave(left.player().id()));
+        context.events().subscribe(PlayerLeft.class, left -> {
+            radiation.leave(left.player().id());
+            bodies.forget(left.player().id());
+        });
         bodies.onRevived(radiation::revive);
         bodies.everySecond(body -> {
-            radiation.turn(body);
+            // Carried items (Sources.of(body.carried())) wait for TechnicalCore's medicine.
+            radiation.turn(body, List.of());
             line.update(body.player());
         });
     }

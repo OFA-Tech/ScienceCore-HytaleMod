@@ -8,11 +8,15 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.SystemGroup;
 import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.EntityEventSystem;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.component.system.tick.DelayedEntitySystem;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
+import com.hypixel.hytale.server.core.event.events.ecs.InventoryChangeEvent;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
@@ -24,10 +28,13 @@ import com.hypixel.hytale.server.core.modules.entitystats.StatChangeDirection;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,6 +58,12 @@ public final class HytaleBodies implements Bodies {
 
     private final Map<UUID, WholeHits> hits = new ConcurrentHashMap<>();
 
+    /** Read again after a change, and in another world, where the player is another entity. */
+    private final Map<UUID, Carried> carried = new ConcurrentHashMap<>();
+
+    private final AtomicBoolean carriedFailed = new AtomicBoolean();
+    private volatile boolean hearsChanges;
+
     /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
     private final Set<UUID> failing = ConcurrentHashMap.newKeySet();
 
@@ -62,7 +75,28 @@ public final class HytaleBodies implements Bodies {
     @Override
     public void everySecond(Consumer<Body> turn) {
         registry.registerSystem(new Turns(turn));
+        try {
+            registry.registerSystem(new InventoryChanges());
+            hearsChanges = true;
+        } catch (Throwable e) {
+            carriedFails(e);
+        }
     }
+
+    @Override
+    public void forget(PlayerId player) {
+        carried.remove(player.value());
+        hits.remove(player.value());
+    }
+
+    private void carriedFails(Throwable e) {
+        if (carriedFailed.compareAndSet(false, true)) {
+            log.error("What players carry could not be read, so it gives no radiation", e);
+        }
+        Failures.throwIfFatal(e);
+    }
+
+    private record Carried(Ref<EntityStore> entity, List<String> stacks) {}
 
     @Override
     public void onRevived(Consumer<PlayerId> listener) {
@@ -114,6 +148,29 @@ public final class HytaleBodies implements Bodies {
                 }
                 Failures.throwIfFatal(e);
             }
+        }
+    }
+
+    private final class InventoryChanges extends EntityEventSystem<EntityStore, InventoryChangeEvent> {
+
+        InventoryChanges() {
+            super(InventoryChangeEvent.class);
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return PlayerRef.getComponentType();
+        }
+
+        @Override
+        public void handle(
+                int index,
+                @Nonnull ArchetypeChunk<EntityStore> chunk,
+                @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commands,
+                @Nonnull InventoryChangeEvent event) {
+            carried.remove(
+                    chunk.getComponent(index, PlayerRef.getComponentType()).getUuid());
         }
     }
 
@@ -172,6 +229,7 @@ public final class HytaleBodies implements Bodies {
     private final class HytaleBody implements Body {
 
         private final UUID player;
+        private final int index;
         private final ArchetypeChunk<EntityStore> chunk;
         private final CommandBuffer<EntityStore> commands;
         private final Ref<EntityStore> entity;
@@ -180,6 +238,7 @@ public final class HytaleBodies implements Bodies {
 
         HytaleBody(UUID player, int index, ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commands) {
             this.player = player;
+            this.index = index;
             this.chunk = chunk;
             this.commands = commands;
             entity = chunk.getReferenceTo(index);
@@ -200,6 +259,39 @@ public final class HytaleBodies implements Bodies {
         @Override
         public boolean canBeHurt() {
             return !chunk.getArchetype().contains(Invulnerable.getComponentType());
+        }
+
+        @Override
+        public List<String> carried() {
+            if (!hearsChanges) {
+                return List.of();
+            }
+            Carried last = carried.get(player);
+            if (last == null || !last.entity().equals(entity)) {
+                last = new Carried(entity, stacks());
+                carried.put(player, last);
+            }
+            return last.stacks();
+        }
+
+        private List<String> stacks() {
+            try {
+                List<String> stacks = new ArrayList<>();
+                for (var part : InventoryComponent.EVERYTHING) {
+                    InventoryComponent inventory = chunk.getComponent(index, part);
+                    if (inventory != null) {
+                        inventory.getInventory().forEach((slot, stack) -> {
+                            if (!ItemStack.isEmpty(stack)) {
+                                stacks.add(stack.getItemId());
+                            }
+                        });
+                    }
+                }
+                return List.copyOf(stacks);
+            } catch (Throwable e) {
+                carriedFails(e);
+                return List.of();
+            }
         }
 
         @Override

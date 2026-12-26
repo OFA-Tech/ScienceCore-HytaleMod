@@ -49,12 +49,26 @@ class EmissionTest {
 
     @Test
     void onlyTheEightStrongestCountAndNeverMoreThan60() {
-        assertThat(Emission.together(List.of())).isZero();
-        assertThat(Emission.together(Collections.nCopies(20, 0.1))).isCloseTo(0.8, within(1e-9));
-        assertThat(Emission.together(List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 5.0)))
+        assertThat(Emission.together(List.of())).isEmpty();
+        assertThat(all(Collections.nCopies(20, 0.1))).isCloseTo(0.8, within(1e-9));
+        assertThat(all(List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 5.0)))
                 .as("the weakest is left out")
                 .isCloseTo(12, within(1e-9));
-        assertThat(Emission.together(List.of(60.0, 60.0))).isEqualTo(60);
+        assertThat(all(List.of(60.0, 60.0))).isCloseTo(60, within(1e-9));
+    }
+
+    @Test
+    void eachKindKeepsItsShareOfTheMost() {
+        assertThat(Emission.together(List.of(Emission.game(KIND, 90), Emission.game(Emission.GAMMA, 30))))
+                .containsOnlyKeys(KIND, Emission.GAMMA)
+                .hasEntrySatisfying(KIND, rate -> assertThat(rate).isCloseTo(45, within(1e-9)))
+                .hasEntrySatisfying(Emission.GAMMA, rate -> assertThat(rate).isCloseTo(15, within(1e-9)));
+    }
+
+    private static double all(List<Double> rates) {
+        return Emission.together(
+                        rates.stream().map(rate -> Emission.game(KIND, rate)).toList())
+                .getOrDefault(KIND, 0.0);
     }
 
     /** The two tables of the design: seconds of staying at 1 block until a quick dose is reached. */
@@ -84,7 +98,7 @@ class EmissionTest {
         "6, 8, 10, 750"
     })
     void theTimesAreThoseOfTheDesign(double rate, int stacks, double gray, double seconds) {
-        double together = Emission.together(Collections.nCopies(stacks, rate));
+        double together = all(Collections.nCopies(stacks, rate));
         double step = seconds / 100;
         Dose dose = Dose.NONE;
         for (int i = 0; i < 100; i++) {

@@ -1,5 +1,6 @@
 package net.ofatech.sciencecore.application.radiation;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -8,6 +9,7 @@ import java.util.function.UnaryOperator;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
@@ -39,8 +41,12 @@ public final class RadiationService {
         this.publisher = publisher;
     }
 
-    /** One second of one player's life. */
-    public void turn(Bodies.Body body) {
+    /**
+     * One second of one player's life.
+     *
+     * @param reaching what strong sources give at the player, before suit and race
+     */
+    public void turn(Bodies.Body body, Collection<Emission> reaching) {
         if (!settings.on() || body.dead()) {
             letGo(body);
             return;
@@ -58,11 +64,15 @@ public final class RadiationService {
                 state.safeSeconds--;
             }
             state.canBeHurt = canBeHurt;
-            double slowRate = safe || !canBeHurt ? 0 : slowRate(player, state);
+            boolean counts = !safe && canBeHurt;
             before = state.dose;
-            now = before.after(0, slowRate, rules, 1);
+            now = before.after(
+                    counts ? quickRate(player, reaching, state) : 0, counts ? slowRate(player, state) : 0, rules, 1);
             state.dose = now;
-            state.comingIn = before.quick() > state.lastQuick || now.bar() > before.bar() || now.bar() >= Dose.FULL_BAR;
+            state.comingIn = before.quick() > state.lastQuick
+                    || now.quick() > before.quick()
+                    || now.bar() > before.bar()
+                    || now.bar() >= Dose.FULL_BAR;
             state.lastQuick = now.quick();
             state.skipHealing = now.healsSlowly() && !state.skipHealing;
             stopHealing = now.stage() == Stage.ILLNESS || state.skipHealing;
@@ -161,9 +171,22 @@ public final class RadiationService {
         return new Change(before, now);
     }
 
+    private double quickRate(PlayerId player, Collection<Emission> reaching, State state) {
+        double rate = 0;
+        for (var kind : Emission.together(reaching).entrySet()) {
+            rate += kind.getValue() * passes(player, kind.getKey(), state);
+        }
+        return rate;
+    }
+
     private double slowRate(PlayerId player, State state) {
         double place = answers.place(player).orElse(0.0);
-        return place == 0 ? 0 : place * (1 - answers.suit(player, COSMIC)) * factor(player, COSMIC, state);
+        return place == 0 ? 0 : place * passes(player, COSMIC, state);
+    }
+
+    /** The share that a player's suit and race let through. */
+    private double passes(PlayerId player, String kind, State state) {
+        return (1 - answers.suit(player, kind)) * factor(player, kind, state);
     }
 
     /** If the mod that knows the race fails, its last good answer counts for as long as the player stays. */

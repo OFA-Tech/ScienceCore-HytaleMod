@@ -24,7 +24,7 @@ A platform contains translations only, never feature logic.
 | `Log` | `log/HytaleLog` | `HytaleLogger` |
 | `PlayerData` | `infrastructure/persistence/JsonPlayerDataStore` | none; `players.json` in the plugin data folder |
 | `GameItems` | `materials/HytaleGameItems`, `HytaleMaterialIds` | the item assets and their tags |
-| `Bodies` | `player/HytaleBodies` | `EntityStatMap`, `DamageSystems`, `EffectControllerComponent`, `DeathComponent` |
+| `Bodies` | `player/HytaleBodies` | `EntityStatMap`, `DamageSystems`, `EffectControllerComponent`, `DeathComponent`, `InventoryComponent`, `InventoryChangeEvent` |
 | `ChangeHistory` | `controlcore/ControlCoreHistory` | none; ControlCore's `HistoryApi` |
 | `MaterialFile` | `infrastructure/persistence/GsonMaterialFile` | none; `materials.json`, kept by ControlCore's `SavesApi` |
 | `Translations` | `infrastructure/i18n/BundledTranslations` | none; the language files in the jar |

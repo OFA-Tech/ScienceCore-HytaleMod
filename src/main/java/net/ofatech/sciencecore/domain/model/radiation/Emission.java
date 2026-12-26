@@ -2,7 +2,10 @@ package net.ofatech.sciencecore.domain.model.radiation;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.ofatech.sciencecore.domain.guard.Guard;
 import net.ofatech.sciencecore.domain.model.Ids;
 
@@ -77,18 +80,21 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
     }
 
     /**
-     * What several sources give one player: the 8 strongest, and never more than 60 Gy per hour.
+     * What several sources give one player, before suit and race: the 8 strongest, and never more than 60 Gy per hour in
+     * all. Above that every kind gets less in the same measure.
      *
-     * @param rates Gy per hour that reach the player, one for each source
-     * @return Gy per hour in all
+     * @param reaching what reaches the player, one for each source
+     * @return Gy per hour of each kind
      */
-    public static double together(Collection<Double> rates) {
-        return Math.min(
-                MOST,
-                rates.stream()
-                        .sorted(Comparator.reverseOrder())
-                        .limit(MOST_SOURCES)
-                        .mapToDouble(Double::doubleValue)
-                        .sum());
+    public static Map<String, Double> together(Collection<Emission> reaching) {
+        List<Emission> strongest = reaching.stream()
+                .sorted(Comparator.comparingDouble(Emission::grayPerHour).reversed())
+                .limit(MOST_SOURCES)
+                .toList();
+        double all = strongest.stream().mapToDouble(Emission::grayPerHour).sum();
+        double counts = all > MOST ? MOST / all : 1;
+        return strongest.stream()
+                .collect(Collectors.groupingBy(
+                        Emission::kind, Collectors.summingDouble(source -> source.grayPerHour() * counts)));
     }
 }

@@ -1,5 +1,7 @@
 package net.ofatech.sciencecore.application.radiation;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.ofatech.controlcore.api.AddonTable;
@@ -57,6 +59,14 @@ public final class Sources {
 
     public Optional<Emission> ofItem(String itemId) {
         return ofItems.find(itemId).or(() -> fromMaterial(itemId));
+    }
+
+    /** What these stacks give off, one entry for each that is known to give off something. */
+    public List<Emission> of(Collection<String> stacks) {
+        return stacks.stream()
+                .flatMap(item -> ofItem(item).stream())
+                .filter(emission -> emission.grayPerHour() > 0)
+                .toList();
     }
 
     private Optional<Emission> fromMaterial(String itemId) {

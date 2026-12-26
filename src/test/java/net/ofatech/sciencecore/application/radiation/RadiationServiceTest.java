@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,7 @@ import net.ofatech.sciencecore.domain.event.DomainEvent;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
@@ -29,6 +31,8 @@ class RadiationServiceTest {
 
     private static final double MARS = 0.67;
     private static final int HOUR = 3600;
+    private static final Emission THORIUM = Emission.game(Emission.GAMMA, 0.1);
+    private static final Emission WASTE = Emission.game(Emission.GAMMA, 6);
 
     private final PlayerId player = PlayerId.of(UUID.randomUUID());
     private final World world = new World();
@@ -43,6 +47,84 @@ class RadiationServiceTest {
 
         assertThat(dose().bar()).isCloseTo(5.10, within(0.01));
         assertThat(dose().real()).isCloseTo(MARS / 24, within(1e-9));
+    }
+
+    @Test
+    void whatReachesAPlayerAddsQuickDoseAtItsRate() {
+        world.reaching = List.of(THORIUM);
+
+        turns(HOUR);
+
+        assertThat(dose().quick()).isCloseTo(0.1, within(1e-6));
+        assertThat(dose().real()).as("never turned into slow dose").isZero();
+        assertThat(radiation.comingIn(player)).isTrue();
+
+        world.reaching = List.of();
+        turns(1);
+        assertThat(radiation.comingIn(player)).isFalse();
+        turns(5 * 60);
+        assertThat(dose().quick()).as("gone soon after it is put away").isZero();
+    }
+
+    @Test
+    void suitAndRaceEachCountOnceForQuickDose() {
+        world.reaching = List.of(Emission.game(Emission.GAMMA, 0.2));
+        world.suit = 0.5;
+        turns(HOUR);
+        assertThat(dose().quick()).isCloseTo(0.1, within(1e-6));
+
+        radiation.clear(player);
+        world.rating = new RadiationAnswers.Rating(Optional.of(2.0), false);
+        turns(HOUR);
+        assertThat(dose().quick()).isCloseTo(0.2, within(1e-6));
+    }
+
+    @Test
+    void aSuitHelpsAlsoAgainstMoreThanTheMostThatCounts() {
+        world.reaching = Collections.nCopies(8, Emission.game(Emission.GAMMA, 60));
+        world.suit = 0.5;
+
+        turns(60);
+
+        assertThat(dose().quick()).isCloseTo(0.5, within(1e-6));
+    }
+
+    @Test
+    void aSuitAndARaceAreAskedForEachKind() {
+        world.reaching = List.of(THORIUM, Emission.game("mymod:rays", 0.1));
+        world.suit = 1;
+        world.suitStops = Emission.GAMMA;
+
+        turns(HOUR);
+
+        assertThat(dose().quick()).isCloseTo(0.1, within(1e-6));
+    }
+
+    @Test
+    void nothingThatReachesCountsInTheMinuteAfterADeathOrForWhoCannotBeHurt() {
+        world.reaching = List.of(WASTE);
+        radiation.revive(player);
+        turns(60);
+        assertThat(dose().quick()).isZero();
+        turns(1);
+        assertThat(dose().quick()).isPositive();
+
+        radiation.clear(player);
+        world.canBeHurt = false;
+        turns(HOUR);
+        assertThat(dose().quick()).isZero();
+    }
+
+    @Test
+    void hotWasteKillsWhoKeepsItAndNobodyRecoversWhileItComesIn() {
+        world.reaching = List.of(WASTE);
+        turns(100 * 60 - 1);
+        assertThat(world.health).isPositive();
+        assertThat(dose().stage()).isEqualTo(Stage.ILLNESS);
+
+        turns(2);
+
+        assertThat(world.health).isZero();
     }
 
     @Test
@@ -278,7 +360,7 @@ class RadiationServiceTest {
 
     private void turns(int seconds) {
         for (int i = 0; i < seconds; i++) {
-            radiation.turn(world);
+            radiation.turn(world, world.reaching);
         }
     }
 
@@ -299,7 +381,9 @@ class RadiationServiceTest {
         private boolean on = true;
         private Rules rules = Rules.DEFAULT;
         private Optional<Double> place = Optional.empty();
+        private List<Emission> reaching = List.of();
         private double suit;
+        private String suitStops = "";
         private Rating rating = new Rating(Optional.empty(), false);
         private boolean dead;
         private boolean canBeHurt = true;
@@ -322,6 +406,11 @@ class RadiationServiceTest {
         @Override
         public boolean canBeHurt() {
             return canBeHurt;
+        }
+
+        @Override
+        public List<String> carried() {
+            return List.of();
         }
 
         @Override
@@ -371,7 +460,7 @@ class RadiationServiceTest {
 
         @Override
         public double suit(PlayerId who, String kind) {
-            return suit;
+            return suitStops.isEmpty() || suitStops.equals(kind) ? suit : 0;
         }
 
         @Override

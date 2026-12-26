@@ -1,6 +1,8 @@
 package net.ofatech.sciencecore.fakes;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -9,6 +11,7 @@ import net.ofatech.sciencecore.domain.ports.game.Bodies;
 public final class FakeBodies implements Bodies {
 
     private final Map<PlayerId, FakeBody> bodies = new LinkedHashMap<>();
+    public final List<PlayerId> forgotten = new ArrayList<>();
     private Consumer<Body> turn = body -> {};
     private Consumer<PlayerId> revived = player -> {};
 
@@ -36,9 +39,15 @@ public final class FakeBodies implements Bodies {
         revived = listener;
     }
 
+    @Override
+    public void forget(PlayerId player) {
+        forgotten.add(player);
+    }
+
     public static final class FakeBody implements Body {
 
         private final PlayerId player;
+        public List<String> carried = List.of();
         public boolean healingStopped;
         public boolean slowed;
 
@@ -59,6 +68,11 @@ public final class FakeBodies implements Bodies {
         @Override
         public boolean canBeHurt() {
             return true;
+        }
+
+        @Override
+        public List<String> carried() {
+            return carried;
         }
 
         @Override
