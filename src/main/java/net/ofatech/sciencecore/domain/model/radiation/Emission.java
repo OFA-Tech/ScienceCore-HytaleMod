@@ -31,7 +31,9 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
     /** Blocks. Nothing gives a dose from further away. */
     public static final double REACH = 16;
 
-    private static final int MOST_SOURCES = 8;
+    /** Sources that count for one player at the same time: the strongest ones. */
+    public static final int MOST_SOURCES = 8;
+
     private static final double MOST = 60;
 
     /** Checks the values. */

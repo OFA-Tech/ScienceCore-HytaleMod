@@ -77,6 +77,8 @@ public final class HytaleBodies implements Bodies {
 
     private final PlayerReads carriedReads;
     private final PlayerReads droppedReads;
+    private final PlayerReads containerReads;
+    private final HytaleContainers containers;
     private volatile HytaleHealing healing;
 
     /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
@@ -87,6 +89,8 @@ public final class HytaleBodies implements Bodies {
         this.log = log;
         carriedReads = new PlayerReads("Items that players carry", log);
         droppedReads = new PlayerReads("Stacks on the ground", log);
+        containerReads = new PlayerReads("Containers", log);
+        containers = new HytaleContainers(containerReads, log);
     }
 
     @Override
@@ -113,6 +117,7 @@ public final class HytaleBodies implements Bodies {
         }
         carriedReads.forget(player.value());
         droppedReads.forget(player.value());
+        containerReads.forget(player.value());
         carried.remove(player.value());
         hits.remove(player.value());
     }
@@ -352,6 +357,12 @@ public final class HytaleBodies implements Bodies {
                 }
             }
             return stacks;
+        }
+
+        @Override
+        public List<Container> containers() {
+            return containerReads.of(
+                    player, () -> containers.near(commands.getExternalData().getWorld(), eyes()));
         }
 
         @Override

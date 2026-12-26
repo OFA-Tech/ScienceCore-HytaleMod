@@ -42,6 +42,16 @@ public interface Bodies {
     /** One stack on the ground and the block it lies in. */
     record Dropped(String itemId, BlockSpot spot) {}
 
+    /** What is in one container block, by item id of each stack. */
+    record Contents(BlockSpot spot, List<String> stacks) {}
+
+    /** One loaded container block, equal to itself in a later second. Only to be used on the thread of its world. */
+    interface Container {
+
+        /** Empty if it cannot be read now: broken, unloaded or not filled by the game yet. Never loads land. */
+        Optional<Contents> look();
+    }
+
     /** One player's body, only to be used during its turn. */
     interface Body {
 
@@ -57,6 +67,9 @@ public interface Bodies {
 
         /** The stacks on the ground within reach of radiation, nearest first, and never more than {@code most}. */
         List<Dropped> dropped(int most);
+
+        /** The loaded container blocks within reach of radiation, in no order and without looking into them. */
+        List<Container> containers();
 
         Eyes eyes();
 

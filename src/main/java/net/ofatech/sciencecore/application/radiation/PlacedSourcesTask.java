@@ -9,9 +9,11 @@ import net.ofatech.sciencecore.application.component.TaskSchedule;
 public final class PlacedSourcesTask implements ModTask {
 
     private final PlacedSources placed;
+    private final FoundSources found;
 
-    public PlacedSourcesTask(PlacedSources placed) {
+    public PlacedSourcesTask(PlacedSources placed, FoundSources found) {
         this.placed = placed;
+        this.found = found;
     }
 
     @Override
@@ -22,5 +24,6 @@ public final class PlacedSourcesTask implements ModTask {
     @Override
     public void run() {
         placed.dropClosed();
+        found.dropClosed();
     }
 }

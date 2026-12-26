@@ -11,4 +11,7 @@ public interface RadiationSettings {
 
     /** Whether armour, tools and weapons of a radioactive metal give off radiation too. */
     boolean gearRadiates();
+
+    /** Whether radioactive items in chests and other containers count. */
+    boolean containersRadiate();
 }

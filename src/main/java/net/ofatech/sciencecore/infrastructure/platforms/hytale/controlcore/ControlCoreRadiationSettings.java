@@ -21,6 +21,7 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     private final Setting<Double> speed;
     private final Setting<Double> length;
     private final Setting<Boolean> gear;
+    private final Setting<Boolean> containers;
 
     public ControlCoreRadiationSettings(SettingsApi settings) {
         registry = settings;
@@ -68,6 +69,12 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
                 false,
                 "Thorium gear gives off radiation",
                 "Hytale's thorium armor, tools and weapons give off radiation like its ore. Warning: whoever wears the armor then gets sick, and can't recover while wearing it. Off: only the ores and the bar do.");
+        containers = register(
+                "radiation-containers",
+                SettingType.bool(),
+                true,
+                "Radiation from containers",
+                "Radioactive items in chests and other containers give a dose to everybody nearby. Off: they give none while they are inside.");
     }
 
     @Override
@@ -83,6 +90,11 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     @Override
     public boolean gearRadiates() {
         return gear.get();
+    }
+
+    @Override
+    public boolean containersRadiate() {
+        return containers.get();
     }
 
     private <T> Setting<T> register(String key, SettingType<T> type, T normal, String name, String description) {

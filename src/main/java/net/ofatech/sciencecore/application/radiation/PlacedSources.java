@@ -83,9 +83,7 @@ public final class PlacedSources {
                     Cell cell = new Cell(world, middle.x() + dx, middle.y() + dy, middle.z() + dz);
                     for (Entry entry : cells.getOrDefault(cell, Map.of()).values()) {
                         double rate = entry.placed.emission().at(distance(entry.placed.spot(), x, y, z));
-                        if (rate > 0
-                                && (strongest.size() < most
-                                        || rate > strongest.getLast().rate())) {
+                        if (rate > 0) {
                             insert(strongest, new Near(entry.placed, rate), most);
                         }
                     }
@@ -95,7 +93,11 @@ public final class PlacedSources {
         return strongest;
     }
 
-    private static void insert(List<Near> strongest, Near source, int most) {
+    /** Keeps the strongest ones, strongest first. */
+    static void insert(List<Near> strongest, Near source, int most) {
+        if (strongest.size() >= most && source.rate() <= strongest.getLast().rate()) {
+            return;
+        }
         int at = strongest.size();
         while (at > 0 && strongest.get(at - 1).rate() < source.rate()) {
             at--;

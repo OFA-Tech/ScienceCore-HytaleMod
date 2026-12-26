@@ -528,6 +528,11 @@ class RadiationServiceTest {
         }
 
         @Override
+        public List<Bodies.Container> containers() {
+            return List.of();
+        }
+
+        @Override
         public Bodies.Eyes eyes() {
             throw new AssertionError("the service does not look around");
         }
@@ -560,6 +565,11 @@ class RadiationServiceTest {
         @Override
         public boolean on() {
             return on;
+        }
+
+        @Override
+        public boolean containersRadiate() {
+            return true;
         }
 
         @Override

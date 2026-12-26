@@ -283,5 +283,7 @@ hud.radiation = Linha de radiação
 hud.radiation.desc = Aparece enquanto você recebe radiação ou está doente por causa dela.
 settings.radiation_gear = Equipamento de tório emite radiação
 settings.radiation_gear.desc = Armaduras, ferramentas e armas de tório do Hytale emitem radiação como o minério. Atenção: quem veste a armadura fica doente e não se recupera enquanto a usa. Desligado: só os minérios e a barra emitem.
+settings.radiation_containers = Radiação de recipientes
+settings.radiation_containers.desc = Itens radioativos em baús e outros recipientes dão dose a todos por perto. Desligado: não dão nenhuma enquanto estão dentro.
 radiation.table_materials = Radiação dos materiais
 radiation.table_items = Radiação dos itens

@@ -16,12 +16,15 @@ public final class RadiationModule implements FeatureModule {
     private final RadiationService radiation;
     private final RadiationLine line;
     private final PlacedSources placed;
+    private final FoundSources found;
 
-    public RadiationModule(Bodies bodies, RadiationService radiation, RadiationLine line, PlacedSources placed) {
+    public RadiationModule(
+            Bodies bodies, RadiationService radiation, RadiationLine line, PlacedSources placed, FoundSources found) {
         this.bodies = bodies;
         this.radiation = radiation;
         this.line = line;
         this.placed = placed;
+        this.found = found;
     }
 
     @Override
@@ -30,7 +33,10 @@ public final class RadiationModule implements FeatureModule {
             radiation.leave(left.player().id());
             bodies.forget(left.player().id());
         });
-        context.events().subscribe(WorldAdded.class, added -> placed.startWorld(added.world()));
+        context.events().subscribe(WorldAdded.class, added -> {
+            placed.startWorld(added.world());
+            found.startWorld(added.world());
+        });
         bodies.onRevived(radiation::revive);
         bodies.weakenHealing(radiation::healing);
         bodies.everySecond(body -> {

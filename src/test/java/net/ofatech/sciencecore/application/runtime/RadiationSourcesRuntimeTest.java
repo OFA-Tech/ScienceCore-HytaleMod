@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.Optional;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
@@ -157,8 +158,10 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
 
     /** Until TechnicalCore has a medicine. */
     @Test
-    void stacksOnTheGroundDoNotReachPlayersYet() {
+    void stacksOnTheGroundAndInContainersDoNotReachPlayersYet() {
         PlayerId player = platform.players.join("Player").id();
+        platform.bodies.of(player).containers = List.of(
+                () -> Optional.of(new Bodies.Contents(new BlockSpot("home", 1, 64, 0), List.of("Ore_Thorium"))));
         platform.bodies.of(player).dropped =
                 List.of(new Bodies.Dropped("Ore_Thorium", new BlockSpot("home", 1, 64, 0)));
 
@@ -168,6 +171,7 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         assertThat(platform.bodies.of(player).droppedReads)
                 .as("and cost nothing")
                 .isZero();
+        assertThat(platform.bodies.of(player).searches).as("and cost nothing").isZero();
     }
 
     /** Until TechnicalCore has a medicine. */
