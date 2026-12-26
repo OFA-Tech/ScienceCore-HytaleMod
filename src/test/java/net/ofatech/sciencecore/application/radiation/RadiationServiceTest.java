@@ -138,6 +138,7 @@ class RadiationServiceTest {
         world.canBeHurt = false;
         turns(1);
         radiation.add(player, 10);
+        assertThat(dose()).isEqualTo(Dose.NONE);
 
         turns(2 * HOUR);
         assertThat(dose()).isEqualTo(Dose.NONE);
