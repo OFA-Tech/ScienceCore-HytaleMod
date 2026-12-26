@@ -148,7 +148,7 @@ class ExposureTest {
         exposure.forget(body.player());
         body.blockReads = 0;
         exposure.reaching(body);
-        assertThat(body.blockReads).isPositive().isLessThanOrEqualTo(Exposure.MOST_LINES * 27);
+        assertThat(body.blockReads).isPositive().isLessThanOrEqualTo(32 * 27);
     }
 
     @Test
