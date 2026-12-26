@@ -36,7 +36,15 @@ class OwnedDoseTest extends RuntimeTestBase {
         platform.radiation.hurt = SourcesHurt.WHERE_PVP;
         platform.worlds.pvp.add("home");
         platform.bodies.of(victim.id()).eyes = new Bodies.Eyes("home", -0.5, 64.5, 0.5);
+        aSecondLater();
+    }
+
+    /** Also forgets whom the sources around the players asked in that second. */
+    private void aSecondLater() {
         platform.bodies.seconds(1);
+        platform.worlds.pvpAsked = 0;
+        platform.claims.asked.clear();
+        platform.radiation.guardsAsked.clear();
     }
 
     private void gives(Optional<PlayerId> owner, String outcome) {
@@ -120,7 +128,7 @@ class OwnedDoseTest extends RuntimeTestBase {
     void thePlaceFollowsTheVictim() {
         platform.worlds.pvp.add("arena");
         platform.bodies.of(victim.id()).eyes = new Bodies.Eyes("arena", 20.5, 64.5, 30.5);
-        platform.bodies.seconds(1);
+        aSecondLater();
 
         gives(other, GIVEN);
 

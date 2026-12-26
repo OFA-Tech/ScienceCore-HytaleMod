@@ -35,9 +35,11 @@
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the
   illness food and potions heal nothing, and with a full slow dose half. The sickness waits while a player cannot be hurt.
   Doses are saved, and have settings, a page in ControlCore's hub, a line on the screen, the `/sc-dose` commands and an API
-  (`ScienceCoreApi.radiation()`). No item or block gives a dose yet, and a place only if another mod knows its radiation.
+  (`ScienceCoreApi.radiation()`). A place gives a dose only if another mod knows its radiation.
+- **Release it together with TechnicalCore's radiation medicine.** Hytale's thorium ores and thorium bar now make players
+  sick, and can kill, when they are carried, on the ground nearby or in a container nearby. ScienceCore has no medicine of
+  its own. Thorium armor, tools and weapons give off nothing unless an admin switches it on.
 - Mods can say that a block or a machine gives off radiation (`placeSource`). It gets weaker with distance and behind blocks.
-  It does not reach players yet.
 - Admins can switch off the radiation of all items and blocks at once. Mods can say how much a block lets through
   (`registerShield`), and hear when a player's dose starts and ends.
 - Admins choose whom radioactive items and blocks hurt: everyone, others only where PvP is on, or only their owner. Mods can

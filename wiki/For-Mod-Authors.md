@@ -29,7 +29,8 @@ Result<Void> given = radiation.add("mymod", player, 0.5); // Gy, all at once
 Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty is unknown, not 0
 ```
 
-- `add` reaches the player now. What items, containers and placed sources give off does not yet.
+- What you register reaches players by itself, whether it is carried, on the ground or in a container. For a block or a
+  machine use `placeSource`.
 - Your mod can also say how strong the radiation of a place is, what a suit stops and how a body stands up to it. See the
   full page.
 - What a dose does to a player is on [Radiation](Radiation).

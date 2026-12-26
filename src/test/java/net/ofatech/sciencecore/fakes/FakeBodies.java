@@ -19,6 +19,7 @@ public final class FakeBodies implements Bodies {
 
     private final Map<PlayerId, FakeBody> bodies = new LinkedHashMap<>();
     public final List<PlayerId> forgotten = new ArrayList<>();
+    public final Set<PlayerId> failed = new HashSet<>();
     private Consumer<Body> turn = body -> {};
     private Consumer<PlayerId> revived = player -> {};
     public Function<PlayerId, Healing> healing = player -> Healing.FULL;
@@ -29,7 +30,13 @@ public final class FakeBodies implements Bodies {
 
     public void seconds(int count) {
         for (int i = 0; i < count; i++) {
-            bodies.values().forEach(turn);
+            for (FakeBody body : List.copyOf(bodies.values())) {
+                try {
+                    turn.accept(body);
+                } catch (BrokenRead e) {
+                    failed.add(body.player()); // like HytaleBodies, which goes on with the next player
+                }
+            }
         }
     }
 
@@ -57,6 +64,15 @@ public final class FakeBodies implements Bodies {
         forgotten.add(player);
     }
 
+    private static final class BrokenRead extends RuntimeException {
+
+        private static final long serialVersionUID = 1;
+
+        BrokenRead(String read) {
+            super(read);
+        }
+    }
+
     public static final class FakeBody implements Body {
 
         private final PlayerId player;
@@ -72,9 +88,20 @@ public final class FakeBodies implements Bodies {
         public final Set<BlockSpot> notLoaded = new HashSet<>();
         public int blockReads;
         public boolean slowed;
+        public boolean dead;
+        public boolean canBeHurt = true;
+        public double healthTaken;
+        /** The name of a read that fails, or empty. */
+        public String broken = "";
 
         FakeBody(PlayerId player) {
             this.player = player;
+        }
+
+        private void read(String name) {
+            if (broken.equals(name)) {
+                throw new BrokenRead(name);
+            }
         }
 
         @Override
@@ -84,12 +111,12 @@ public final class FakeBodies implements Bodies {
 
         @Override
         public boolean dead() {
-            return false;
+            return dead;
         }
 
         @Override
         public boolean canBeHurt() {
-            return true;
+            return canBeHurt;
         }
 
         @Override
@@ -112,11 +139,13 @@ public final class FakeBodies implements Bodies {
 
         @Override
         public Eyes eyes() {
+            read("eyes");
             return eyes;
         }
 
         @Override
         public Optional<Block> block(BlockSpot spot) {
+            read("block");
             blockReads++;
             return notLoaded.contains(spot)
                     ? Optional.empty()
@@ -124,7 +153,9 @@ public final class FakeBodies implements Bodies {
         }
 
         @Override
-        public void takeHealth(double share, double floor) {}
+        public void takeHealth(double share, double floor) {
+            healthTaken += share;
+        }
 
         @Override
         public void slow(boolean slow) {

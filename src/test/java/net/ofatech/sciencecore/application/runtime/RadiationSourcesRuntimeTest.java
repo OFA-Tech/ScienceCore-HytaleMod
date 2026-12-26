@@ -15,12 +15,10 @@ import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.event.WorldAdded;
 import net.ofatech.sciencecore.domain.guard.DomainException;
-import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
-import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -163,47 +161,6 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
                         "Some_Item_Without_A_Link")))
                 .extracting(Sources.Stack::emission)
                 .containsExactly(THORIUM, THORIUM);
-    }
-
-    /** Until TechnicalCore has a medicine. */
-    @Test
-    void carriedItemsDoNotReachPlayersYet() {
-        PlayerId player = platform.players.join("Player").id();
-        platform.bodies.of(player).carried = List.of("Ore_Thorium");
-
-        platform.bodies.seconds(3600);
-
-        assertThat(radiation.dose(player).value().quick()).isZero();
-    }
-
-    /** Until TechnicalCore has a medicine. */
-    @Test
-    void stacksOnTheGroundAndInContainersDoNotReachPlayersYet() {
-        PlayerId player = platform.players.join("Player").id();
-        platform.bodies.of(player).containers = List.of(
-                () -> Optional.of(new Bodies.Contents(new BlockSpot("home", 1, 64, 0), List.of("Ore_Thorium"))));
-        platform.bodies.of(player).dropped =
-                List.of(new Bodies.Dropped("Ore_Thorium", new BlockSpot("home", 1, 64, 0)));
-
-        platform.bodies.seconds(3600);
-
-        assertThat(radiation.dose(player).value().quick()).isZero();
-        assertThat(platform.bodies.of(player).droppedReads)
-                .as("and cost nothing")
-                .isZero();
-        assertThat(platform.bodies.of(player).searches).as("and cost nothing").isZero();
-    }
-
-    /** Until TechnicalCore has a medicine. */
-    @Test
-    void placedSourcesDoNotReachPlayersYet() {
-        PlayerId player = platform.players.join("Player").id();
-        platform.mods.loaded.add("Mine:MyMod");
-        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
-
-        platform.bodies.seconds(3600);
-
-        assertThat(radiation.dose(player).value().quick()).isZero();
     }
 
     @Test

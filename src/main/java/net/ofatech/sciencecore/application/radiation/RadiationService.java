@@ -51,6 +51,17 @@ public final class RadiationService {
         this.publisher = publisher;
     }
 
+    /** Whether the player's next turn can bring dose. If not, nothing around them has to be looked at. */
+    boolean takesDose(Bodies.Body body) {
+        if (!settings.on() || body.dead() || !body.canBeHurt()) {
+            return false;
+        }
+        State state = state(body.player());
+        synchronized (state) {
+            return state.safeSeconds == 0;
+        }
+    }
+
     /**
      * One second of one player's life.
      *

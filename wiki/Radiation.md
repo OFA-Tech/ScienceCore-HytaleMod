@@ -1,9 +1,17 @@
 # Radiation
 
-> Not yet tested in game. No item, block or container gives a dose yet. Until then a dose comes only from an admin or
-> from another mod.
+> Not yet tested in game.
 
 A player has two doses. One is never turned into the other. Both are on the [screen](Screens).
+
+## What gives off radiation
+
+Hytale's thorium ores and thorium bar, and items and blocks of other mods. They count when a player carries them, and
+nearby on the ground or in a container. One stack of thorium gives 0.1 Gy per hour, a value made for the game, so the first
+sickness comes after 3 hours. More stacks give more. It gets weaker with distance and behind blocks. Ore that is still in the
+ground gives nothing.
+
+The screen warns from the first second on. To stop it, throw the item away or walk away from it.
 
 ## The quick dose
 
@@ -24,8 +32,8 @@ Control and Prevention (CDC). What happens then is made for the game.
 | False recovery | 10 minutes | Nothing, but the illness still comes from 0.7 Gy |
 | Illness | 10 minutes | Food and potions heal nothing |
 
-Nobody recovers while more quick dose comes in, nor in the minute after. Eating does not save from a deadly dose. There is
-no medicine yet: it comes with another mod, TechnicalCore.
+Nobody recovers while more quick dose comes in, nor in the minute after. Eating does not save from a deadly dose, only
+medicine does. ScienceCore has none: it is in another mod, TechnicalCore, so use both.
 
 The sickness waits while a player cannot be hurt, for example in creative mode, and goes on afterwards. After a death both
 doses are gone, and for a minute no new dose comes in.
@@ -55,10 +63,10 @@ Admins find them in ControlCore's settings.
 | Fall of the radiation bar | 3 | mSv the bar loses per hour played |
 | Speed of quick radiation | 1 | 2 is twice as fast |
 | Length of the radiation sickness | 1 | 2 is twice as long |
-| Radiation from items and blocks | on | Off: no item or block gives a dose, also none of another mod. Has no effect yet |
-| Thorium gear gives off radiation | off | On: whoever wears thorium armor will get sick. Has no effect yet |
-| Radiation from containers | on | Off: items in chests give no dose. Has no effect yet |
-| Sources hurt | Everyone | Who gets a dose from items and blocks, see below. Has no effect yet |
+| Radiation from items and blocks | on | Off: no item or block gives a dose, also none of another mod |
+| Thorium gear gives off radiation | off | On: whoever wears thorium armor will get sick |
+| Radiation from containers | on | Off: items in chests give no dose |
+| Sources hurt | Everyone | Who gets a dose from items and blocks, see below |
 
 **Sources hurt** has three choices. What players carry always counts for them, also if somebody else gave it to them.
 

@@ -137,8 +137,8 @@ failure of your mod. `RadiationStageChanged` on the events bus says that a sickn
 `RadiationDoseStarted` says that a player began to take in dose, and `RadiationDoseEnded` that none came for 10 seconds or that
 they left, so walking in and out of reach of a source does not flicker. A dose from `add` counts for neither.
 
-What items, containers and placed sources give off can be read, but does not reach players yet. It will together with a
-medicine in TechnicalCore.
+What gives off radiation reaches players by itself: stacks they carry, on the ground and in containers, and placed sources.
+ScienceCore has no medicine. TechnicalCore has one, and your mod can make its own with `treat`.
 
 ## Calculations
 
