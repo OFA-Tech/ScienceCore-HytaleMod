@@ -34,7 +34,11 @@ class BuiltInMaterialsTest {
                                 MaterialValue.of(273.15, USGS).withConditions("1 atm")),
                         Map.entry(
                                 "sciencecore:boiling-point",
-                                MaterialValue.of(373.15, USGS).withConditions("1 atm")));
+                                MaterialValue.of(373.15, USGS).withConditions("1 atm")),
+                        Map.entry(
+                                "sciencecore:heat-of-melting",
+                                MaterialValue.of(1.4363 * 4.1840 * 1000 / 18.016, "National Bureau of Standards (1952)")
+                                        .withConditions("0 °C, 1 atm")));
     }
 
     /**
@@ -321,18 +325,101 @@ class BuiltInMaterialsTest {
         }
     }
 
-    /** No material has them yet: unknown, never 0. */
+    /** Worked out by hand from the numbers in NOTICE: J/(kg K), then kJ/kg twice. */
     @ParameterizedTest
     @CsvSource({
-        "water, sciencecore:specific-heat",
-        "water, sciencecore:heat-to-melting-point",
-        "water, sciencecore:heat-of-melting",
-        "iron, sciencecore:specific-heat",
-        "iron, sciencecore:heat-to-melting-point",
-        "iron, sciencecore:heat-of-melting"
+        "silver, 235.5, 245.1, 110.7, 1234.9",
+        "aluminum, 897.3, 666.3, 396.9, 933.5",
+        "gold, 127.8, 147.9, 63.7, 1336.15",
+        "cobalt, 421.0, 915.0, 274.7, 1768",
+        "copper, 384.4, 466.2, 206.8, 1357.8",
+        "nickel, 442.8, 807.0, 292.4, 1728",
+        "lead, 128.6, 41.2, 23.2, 600.6",
+        "tin, 228.4, 50.5, 60.6, 505.1",
+        "zinc, 388.3, 165.5, 111.9, 692.7"
     })
-    void theNewHeatKindsAreUnknownAndNeverZero(String material, String kind) {
-        assertThat(values(material)).doesNotContainKey(kind);
+    void nineMetalsHaveTheirHeatValues(
+            String metal, double specificHeat, double toMelting, double toMelt, String kelvins) {
+        heat(metal, "specific-heat", specificHeat, USGS, "25 \u00b0C");
+        heat(metal, "heat-to-melting-point", toMelting, USGS, "from 25 \u00b0C to " + kelvins + " K");
+        heat(metal, "heat-of-melting", toMelt, USGS, "at " + kelvins + " K");
+    }
+
+    /** The newer bulletin stops before they melt, so each value says which bulletin it is from and what was not used. */
+    @ParameterizedTest
+    @CsvSource({"iron, 449.1, 1050.4, 1809, 247.3, 1809, 272.0", "titanium, 527.4, 1166.8, 1943, 295.5, 1939, 322.5"})
+    void ironAndTitaniumTakeTheirHeatFromTwoBulletins(
+            String metal,
+            double specificHeat,
+            double toMelting,
+            String warmedTo,
+            double toMelt,
+            String meltedAt,
+            String notUsed) {
+        String both =
+                "U.S. Geological Survey: heat to reach the melting point from Bulletin 1259 (1968), heat to melt from"
+                        + " Bulletin 2131 (1995). Bulletin 1259 has " + notUsed + " kJ/kg to melt, not used";
+        heat(metal, "specific-heat", specificHeat, USGS, "25 \u00b0C");
+        heat(metal, "heat-to-melting-point", toMelting, both, "from 25 \u00b0C to " + warmedTo + " K");
+        heat(metal, "heat-of-melting", toMelt, both, "at " + meltedAt + " K");
+    }
+
+    private static void heat(String metal, String kind, double expected, String source, String conditions) {
+        MaterialValue value = values(metal).get("sciencecore:" + kind);
+        assertThat(value).as(metal + " " + kind).isNotNull();
+        assertThat(value.low()).as(metal + " " + kind).isCloseTo(expected, within(0.06));
+        assertThat(value.high()).isEqualTo(value.low());
+        assertThat(value.source()).isEqualTo(source);
+        assertThat(value.conditions()).isEqualTo(conditions);
+    }
+
+    @Test
+    void waterHasOnlyHeatOfMeltingFromTheNationalBureauOfStandards() {
+        MaterialValue melt = values("water").get("sciencecore:heat-of-melting");
+        assertThat(melt).isNotNull();
+        assertThat(melt.low()).isCloseTo(333.56, within(0.01));
+        assertThat(melt.source()).isEqualTo("National Bureau of Standards (1952)");
+        assertThat(melt.conditions()).isEqualTo("0 °C, 1 atm");
+        assertThat(values("water"))
+                .doesNotContainKeys("sciencecore:specific-heat", "sciencecore:heat-to-melting-point");
+    }
+
+    /** Values nobody has shipped read as empty, never 0: nothing was invented for them. */
+    @ParameterizedTest
+    @CsvSource({
+        "thorium",
+        "bronze",
+        "brass-90",
+        "brass-70",
+        "carbon-steel-0-28",
+        "carbon-steel-0-60",
+        "leaded-bronze",
+        "ti-6al-4v",
+        "mithril",
+        "adamantite",
+        "onyxium",
+        "prisma"
+    })
+    void theseMaterialsHaveNoneOfTheThreeHeatKinds(String material) {
+        assertThat(values(material))
+                .doesNotContainKeys(
+                        "sciencecore:specific-heat",
+                        "sciencecore:heat-to-melting-point",
+                        "sciencecore:heat-of-melting");
+    }
+
+    @Test
+    void noShippedHeatValueIsZeroOrBelow() {
+        List<String> kinds = List.of(
+                "sciencecore:specific-heat", "sciencecore:heat-to-melting-point", "sciencecore:heat-of-melting");
+        for (Material material : BuiltInMaterials.materials()) {
+            for (String kind : kinds) {
+                MaterialValue value = material.values().get(kind);
+                if (value != null) {
+                    assertThat(value.low()).as(material.id() + " " + kind).isPositive();
+                }
+            }
+        }
     }
 
     @Test

@@ -111,7 +111,10 @@ No item is linked to a mineral; link your own with `addItem(...)`.
 | Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
 | Half-life | `sciencecore:half-life` | yr |
 
-A material without a value for a kind reads as empty (`Optional.empty()`), never 0. Bronze, for example, has no values yet.
+A material without a value for a kind reads as empty (`Optional.empty()`), never 0. Specific heat, heat to reach the
+melting point and heat to melt are known for silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and
+zinc, and heat to melt for water (ice). Every other material, bronze and thorium for example, has none of the three yet. For
+iron and titanium the two heats come from two bulletins, so a sum of them is your own calculation, not a number of a source.
 
 When you act because a player asked, use `actingFor(player)` first: then only players with the permission
 `ofatech.sciencecore.admin` may change this server's values, and History names the player. It does not limit what you

@@ -113,6 +113,11 @@ The six alloys each have one value, measured on a sample of that make-up. The tw
 leaded bronze have a density. Ti-6Al-4V has a melting point: the temperature where it starts to melt. The numbers come from
 the National Bureau of Standards (1921 to 1977). An alloy with another make-up or treatment differs.
 
+Silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and zinc have a specific heat, the heat to reach
+the melting point and the heat to melt. The numbers come from the U.S. Geological Survey. For iron and titanium the two heats
+come from two of its bulletins, and the card says which. Water has the heat to melt ice, from the National Bureau of
+Standards. For every other material, thorium and bronze for example, these are unknown, never 0.
+
 The minerals have only a density. It is calculated from X-ray data for the pure crystal, so a real piece of ore, with rock in
 it, differs. The numbers come from the U.S. Geological Survey. The card of a mineral shows the share of each element by
 weight, worked out from its formula:

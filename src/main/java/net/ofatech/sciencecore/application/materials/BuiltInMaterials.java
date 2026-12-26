@@ -32,6 +32,8 @@ final class BuiltInMaterials {
                     Material::id,
                     element -> element.values().get("sciencecore:atomic-weight").low()));
 
+    private static final double CALORIE = 4.184;
+
     private BuiltInMaterials() {}
 
     static List<ValueKind> kinds() {
@@ -78,9 +80,91 @@ final class BuiltInMaterials {
     }
 
     static List<Material> materials() {
-        return Stream.of(ElementTable.read(), isotopes(), others(), alloys(), minerals(), fuels(), chemicals())
+        return Stream.of(elements(), isotopes(), others(), alloys(), minerals(), fuels(), chemicals())
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    /** The elements, some with the heat to warm and to melt them. Each number is as the bulletin has it, for a mole. */
+    private static List<Material> elements() {
+        Map<String, Map<String, MaterialValue>> heat = Map.ofEntries(
+                // The table of this page makes 11.31 of the 11.94, but Bulletin 1259 has 11.945 on its page and in its
+                // table.
+                Map.entry("sciencecore:silver", heat(107.868, 25.40, "1234.9", 21.41, 11.94)),
+                Map.entry("sciencecore:aluminum", heat(26.9822, 24.21, "933.5", 19.26, 10.71)),
+                Map.entry("sciencecore:gold", heat(196.967, 25.18, "1336.15", 21.80, 12.55)),
+                Map.entry("sciencecore:cobalt", heat(58.933, 24.81, "1768", 30.50, 16.19)),
+                Map.entry("sciencecore:copper", heat(63.546, 24.43, "1357.8", 21.82, 13.14)),
+                Map.entry("sciencecore:nickel", heat(58.69, 25.99, "1728", 27.41, 17.16)),
+                Map.entry("sciencecore:lead", heat(207.2, 26.65, "600.6", 14.23, 4.81)),
+                Map.entry("sciencecore:tin", heat(118.710, 27.11, "505.1", 11.88, 7.195)),
+                Map.entry("sciencecore:zinc", heat(65.390, 25.39, "692.7", 15.62, 7.32)),
+                Map.entry(
+                        "sciencecore:iron",
+                        heatOfTwoBulletins(55.847, 25.08, "1809", 13.81, 55.847, "1809", 14.020, "272.0")),
+                Map.entry(
+                        "sciencecore:titanium",
+                        heatOfTwoBulletins(47.88, 25.25, "1939", 14.15, 47.900, "1943", 13.358, "322.5")));
+        return ElementTable.read().stream()
+                .map(element -> {
+                    Material heated = element;
+                    for (var value : heat.getOrDefault(element.id(), Map.of()).entrySet()) {
+                        heated = heated.withValue(value.getKey(), value.getValue());
+                    }
+                    return heated;
+                })
+                .toList();
+    }
+
+    /**
+     * From Bulletin 2131.
+     *
+     * @param mole grams in a mole
+     * @param capacity J/(mol K) at 25 degrees Celsius
+     * @param melts the kelvins it melts at
+     * @param warming J/(mol K), the heat to get there divided by those kelvins
+     * @param melting kJ/mol
+     */
+    private static Map<String, MaterialValue> heat(
+            double mole, double capacity, String melts, double warming, double melting) {
+        return heat(
+                capacity * 1000 / mole,
+                warming * Double.parseDouble(melts) / mole,
+                melts,
+                melting * 1000 / mole,
+                melts,
+                USGS);
+    }
+
+    /** Bulletin 2131 stops before these melt, so the heat to get there, in kcal/mol, is from the older Bulletin 1259. */
+    private static Map<String, MaterialValue> heatOfTwoBulletins(
+            double mole,
+            double capacity,
+            String melts,
+            double melting,
+            double oldMole,
+            String oldMelts,
+            double oldWarming,
+            String notUsed) {
+        return heat(
+                capacity * 1000 / mole,
+                oldWarming * CALORIE * 1000 / oldMole,
+                oldMelts,
+                melting * 1000 / mole,
+                melts,
+                USGS
+                        + ": heat to reach the melting point from Bulletin 1259 (1968), heat to melt from Bulletin 2131 (1995)."
+                        + " Bulletin 1259 has " + notUsed + " kJ/kg to melt, not used");
+    }
+
+    private static Map<String, MaterialValue> heat(
+            double specific, double toMelting, String warmedTo, double toMelt, String meltedAt, String source) {
+        return Map.of(
+                "sciencecore:specific-heat", MaterialValue.of(specific, USGS).withConditions("25 \u00b0C"),
+                "sciencecore:heat-to-melting-point",
+                        MaterialValue.of(toMelting, source).withConditions("from 25 \u00b0C to " + warmedTo + " K"),
+                "sciencecore:heat-of-melting",
+                        MaterialValue.of(toMelt, source).withConditions("at " + meltedAt + " K"));
     }
 
     /** Each a material of its own, because the isotopes of one element have different half-lives. */
@@ -115,7 +199,10 @@ final class BuiltInMaterials {
                                 MaterialValue.of(273.15, USGS).withConditions("1 atm"))
                         .withValue(
                                 "sciencecore:boiling-point",
-                                MaterialValue.of(373.15, USGS).withConditions("1 atm")),
+                                MaterialValue.of(373.15, USGS).withConditions("1 atm"))
+                        .withValue(
+                                "sciencecore:heat-of-melting",
+                                bureau(1.4363 * CALORIE * 1000 / 18.016, 1952, "0 \u00b0C, 1 atm")),
                 Material.compound("sciencecore:steam", Text.key("sciencecore.material.steam", "Steam"))
                         .withValue(
                                 "sciencecore:density",

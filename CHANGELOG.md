@@ -59,7 +59,9 @@
 - Every command has a control on a screen (`docs/commands.md`). An admin can also take back the choice of an item whose mod
   is gone, on the material's card.
 - Three new kinds of material value: specific heat (J/(kg·K)), heat to reach the melting point from 25 °C (kJ/kg) and heat to
-  melt (kJ/kg). No material has a value for them yet: unknown stays unknown, never 0.
+  melt (kJ/kg). Silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and zinc have all three, from the
+  U.S. Geological Survey, and water has the heat to melt ice, from the National Bureau of Standards. Every other material,
+  thorium for example, stays unknown, never 0.
 - Temperature difference, specific heat and heat per kilogram join the units, with factors from NIST Special
   Publication 811, appendix B.8. A temperature difference may be below 0 and never converts to a temperature; heat per
   kilogram stays separate from the gray, although both are J/kg.

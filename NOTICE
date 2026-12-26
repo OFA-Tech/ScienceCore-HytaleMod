@@ -103,6 +103,54 @@ Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-
 
 ScienceCore did not change these numbers. The U.S. Geological Survey does not endorse ScienceCore.
 
+U.S. Geological Survey: heat to warm and to melt metals
+-------------------------------------------------------
+
+Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-12-26.
+
+- R. A. Robie and B. S. Hemingway, "Thermodynamic properties of minerals and related substances at 298.15 K and 1 bar
+  (10^5 pascals) pressure and at higher temperatures", U.S. Geological Survey Bulletin 2131 (1995),
+  https://doi.org/10.3133/b2131. For each metal: g/mol; heat capacity at 298.15 K in J/(mol K); the kelvins it melts at;
+  heat to get there divided by those kelvins, in J/(mol K); heat of fusion in kJ/mol:
+  silver 107.868; 25.40; 1234.9; 21.41; 11.94;
+  aluminum 26.9822; 24.21; 933.5; 19.26; 10.71;
+  gold 196.967; 25.18; 1336.15; 21.80; 12.55;
+  cobalt 58.933; 24.81; 1768; 30.50; 16.19;
+  copper 63.546; 24.43; 1357.8; 21.82; 13.14;
+  nickel 58.69; 25.99; 1728; 27.41; 17.16;
+  lead 207.2; 26.65; 600.6; 14.23; 4.81;
+  tin 118.710; 27.11; 505.1; 11.88; 7.195;
+  zinc 65.390; 25.39; 692.7; 15.62; 7.32.
+  For iron and titanium only the g/mol, the heat capacity, the kelvins and the heat of fusion:
+  iron 55.847; 25.08; 1809; 13.81; titanium 47.88; 25.25; 1939; 14.15.
+- R. A. Robie and D. R. Waldbaum, "Thermodynamic properties of minerals and related substances at 298.15 K (25.0 C) and
+  one atmosphere (1.013 bars) pressure and at higher temperatures", U.S. Geological Survey Bulletin 1259 (1968),
+  https://doi.org/10.3133/b1259. Heat from 298.15 K to the melting point: iron 14.020 kcal/mol to 1809 K, 55.847 g/mol;
+  titanium 13.358 kcal/mol to 1943 K, 47.900 g/mol.
+
+Iron and titanium: the tables of Bulletin 2131 stop at 1800 K, before they melt. So their heat to reach the melting point is
+from Bulletin 1259 (iron 1050.4 kJ/kg, titanium 1166.8 kJ/kg) and their heat to melt is from Bulletin 2131 (iron 247.3 kJ/kg,
+titanium 295.5 kJ/kg). Bulletin 1259 has another heat to melt, not used: iron 272.0 kJ/kg, titanium 322.5 kJ/kg. No table
+gives the sum of the two heats that ScienceCore has.
+
+Silver: Bulletin 2131 prints a heat of fusion of 11.94 kJ/mol, but the steps of its own table make 11.31. Bulletin 1259 has
+2.855 kcal/mol, which is 11.945 kJ/mol, both in print and in the steps of its table. So ScienceCore uses 11.94.
+
+ScienceCore changed these numbers from a mole to a kilogram, multiplied the heat of Bulletin 2131 by the kelvins, and changed
+calories to joules, 4.1840 J each as Bulletin 1259 has it. The U.S. Geological Survey does not endorse ScienceCore.
+
+National Bureau of Standards (now NIST): heat to melt ice
+---------------------------------------------------------
+
+Source: F. D. Rossini, D. D. Wagman, W. H. Evans, S. Levine and I. Jaffe, "Selected values of chemical thermodynamic
+properties", National Bureau of Standards Circular 500 (1952), table 2-1, page 539,
+https://doi.org/10.6028/NBS.CIRC.500. Read on 2026-12-26.
+
+- Heat of fusion of water at 0 degrees Celsius and 760 mmHg: 1.4363 kcal/mol.
+
+ScienceCore changed this to 333.6 kJ/kg, with 4.1840 J in a calorie, as the circular has it, and 18.016 g/mol. NIST does not
+endorse ScienceCore.
+
 National Bureau of Standards (now NIST): density of steam
 ---------------------------------------------------------
 
