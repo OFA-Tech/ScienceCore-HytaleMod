@@ -33,19 +33,19 @@ public final class HytaleDoseLine implements DoseLine {
 
     @Override
     public void show(PlayerId player, Optional<String> text) {
-        boolean had = text.isPresent() ? !shown.add(player) : shown.remove(player);
-        if (text.isPresent() || had) {
+        if (text.isPresent() || shown.contains(player)) {
             PlayerRef ref = Universe.get().getPlayer(player.value());
             Ref<EntityStore> entity = ref != null ? ref.getReference() : null;
             if (entity != null && entity.isValid()) {
                 Store<EntityStore> store = entity.getStore();
                 // Not at once, because this is called while the world goes through its players.
-                store.getExternalData().getWorld().execute(() -> draw(ref, entity, store, text));
+                store.getExternalData().getWorld().execute(() -> draw(player, ref, entity, store, text));
             }
         }
     }
 
-    private void draw(PlayerRef ref, Ref<EntityStore> entity, Store<EntityStore> store, Optional<String> text) {
+    private void draw(
+            PlayerId id, PlayerRef ref, Ref<EntityStore> entity, Store<EntityStore> store, Optional<String> text) {
         try {
             Player player = entity.isValid() ? store.getComponent(entity, Player.getComponentType()) : null;
             if (player == null) {
@@ -54,12 +54,15 @@ public final class HytaleDoseLine implements DoseLine {
             HudManager hud = player.getHudManager();
             if (text.isEmpty()) {
                 hud.removeCustomHud(ref, KEY);
+                // Only now: while the player changes worlds nothing is drawn, and the next second tries again.
+                shown.remove(id);
             } else if (hud.getCustomHud(KEY) instanceof Line line) {
                 line.text = text.get();
                 UICommandBuilder commands = new UICommandBuilder();
                 line.fill(commands);
                 line.update(false, commands);
             } else {
+                shown.add(id);
                 hud.addCustomHud(ref, new Line(ref, text.get()));
             }
         } catch (Throwable e) {
