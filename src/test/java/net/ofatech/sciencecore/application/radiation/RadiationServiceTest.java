@@ -15,6 +15,7 @@ import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
+import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
@@ -304,6 +305,7 @@ class RadiationServiceTest {
         private boolean canBeHurt = true;
         private float most = 100;
         private float health = most;
+        private final WholeHits hits = new WholeHits();
         private boolean healingStopped;
         private boolean slowed;
 
@@ -324,8 +326,7 @@ class RadiationServiceTest {
 
         @Override
         public void takeHealth(double share, double floor) {
-            double amount = Math.min(most * share, health - most * floor);
-            health = amount > 0 ? Math.max(0, health - (float) amount) : health;
+            health = Math.max(0, health - hits.next(health, most, share, floor));
         }
 
         @Override

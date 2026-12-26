@@ -42,7 +42,8 @@ net/ofatech/sciencecore/
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
-│   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage
+│   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage,
+│   │                                  WholeHits
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
 │   │                                  PlayerLeft, RadiationStageChanged, RadiationCleared
 │   ├── guard/                         Guard, DomainException

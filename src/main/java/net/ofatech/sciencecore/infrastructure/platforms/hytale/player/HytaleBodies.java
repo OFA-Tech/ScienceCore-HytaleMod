@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.StatChangeDirection;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +33,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.ofatech.controlcore.domain.guard.Failures;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.system.Log;
 
@@ -46,6 +48,8 @@ public final class HytaleBodies implements Bodies {
 
     /** Whose healing we stopped, so we never end a stop that another mod asked for. */
     private final Set<UUID> notHealing = ConcurrentHashMap.newKeySet();
+
+    private final Map<UUID, WholeHits> hits = new ConcurrentHashMap<>();
 
     /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
     private final Set<UUID> failing = ConcurrentHashMap.newKeySet();
@@ -209,10 +213,11 @@ public final class HytaleBodies implements Bodies {
             if (cause == null || health == null) {
                 return;
             }
-            double amount = Math.min(health.getMax() * share, health.get() - health.getMax() * floor);
+            int amount = hits.computeIfAbsent(player, id -> new WholeHits())
+                    .next(health.get(), health.getMax(), share, floor);
             if (amount > 0) {
                 var source = new Damage.EnvironmentSource(DEATH);
-                DamageSystems.executeDamage(entity, commands, new Damage(source, cause, (float) amount));
+                DamageSystems.executeDamage(entity, commands, new Damage(source, cause, amount));
             }
         }
 
