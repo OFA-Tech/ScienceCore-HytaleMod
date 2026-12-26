@@ -36,6 +36,8 @@
   illness food and potions heal nothing, and with a full slow dose half. The sickness waits while a player cannot be hurt.
   Doses are saved, and have settings, a page in ControlCore's hub, a line on the screen, the `/sc-dose` commands and an API
   (`ScienceCoreApi.radiation()`). A place gives a dose only if another mod knows its radiation.
+- Mods can read what a place's real radiation brings into the game bar per hour played (`barRate`) and how fast the bar falls
+  (`barFall`), both at the server's current settings.
 - **Release it together with TechnicalCore's radiation medicine.** Hytale's thorium ores and thorium bar now make players
   sick, and can kill, when they are carried, on the ground nearby or in a container nearby. ScienceCore has no medicine of
   its own. Thorium armor, tools and weapons give off nothing unless an admin switches it on.

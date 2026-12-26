@@ -21,4 +21,9 @@ public record Rules(double pace, double fall, double speed, double length, boole
         Guard.aboveZero(speed, "speed");
         Guard.aboveZero(length, "length");
     }
+
+    /** mSv that come into the game bar per hour played, before the fall. */
+    public double barRate(double millisievertPerDay) {
+        return Guard.zeroOrMore(millisievertPerDay, "millisievertPerDay") / 24 * pace;
+    }
 }

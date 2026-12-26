@@ -14,6 +14,7 @@ import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Healing;
+import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.result.Result;
 
 @AutoService(RadiationApi.class)
@@ -23,25 +24,33 @@ public final class RadiationApiService implements RadiationApi {
     private final Sources sources;
     private final PlacedSources placed;
     private final Shields shields;
+    private final RadiationSettings settings;
     private final Optional<PlayerId> who;
 
-    public RadiationApiService(Doses doses, Sources sources, PlacedSources placed, Shields shields) {
-        this(doses, sources, placed, shields, Optional.empty());
+    public RadiationApiService(
+            Doses doses, Sources sources, PlacedSources placed, Shields shields, RadiationSettings settings) {
+        this(doses, sources, placed, shields, settings, Optional.empty());
     }
 
     private RadiationApiService(
-            Doses doses, Sources sources, PlacedSources placed, Shields shields, Optional<PlayerId> who) {
+            Doses doses,
+            Sources sources,
+            PlacedSources placed,
+            Shields shields,
+            RadiationSettings settings,
+            Optional<PlayerId> who) {
         this.doses = doses;
         this.sources = sources;
         this.placed = placed;
         this.shields = shields;
+        this.settings = settings;
         this.who = who;
     }
 
     @Override
     public RadiationApi actingFor(PlayerId player) {
         return new RadiationApiService(
-                doses, sources, placed, shields, Optional.of(Objects.requireNonNull(player, "player")));
+                doses, sources, placed, shields, settings, Optional.of(Objects.requireNonNull(player, "player")));
     }
 
     @Override
@@ -57,6 +66,16 @@ public final class RadiationApiService implements RadiationApi {
     @Override
     public Optional<Double> placeRate(PlayerId player) {
         return doses.placeRate(player);
+    }
+
+    @Override
+    public double barRate(double millisievertPerDay) {
+        return settings.rules().barRate(millisievertPerDay);
+    }
+
+    @Override
+    public double barFall() {
+        return settings.rules().fall();
     }
 
     @Override

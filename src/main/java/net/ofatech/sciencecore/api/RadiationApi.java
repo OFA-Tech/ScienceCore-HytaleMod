@@ -57,6 +57,24 @@ public interface RadiationApi {
     Optional<Double> placeRate(PlayerId player);
 
     /**
+     * What a place's real rate brings into the game bar, at the pace the admins chose. Before suit, race and roofs, and
+     * without the bar's fall, see {@link #barFall()}. Show it apart from the real rate. Ask again each time you show it,
+     * because the pace can change. While radiation is switched off this is what would come in.
+     *
+     * @param millisievertPerDay the real rate, 0 or more; an unknown one has no game rate
+     * @return mSv per hour played
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the rate is below 0 or not a finite number
+     */
+    double barRate(double millisievertPerDay);
+
+    /**
+     * What the game bar loses all the time, also while dose comes in, as the admins chose. It never goes below 0.
+     *
+     * @return mSv per hour played, 0 or more
+     */
+    double barFall();
+
+    /**
      * Says what one stack of a material gives off. Every item linked to the material gets this rate.
      *
      * <p>This is the mod's own entry: {@link #actingFor} does not limit it. Never call it because a player asked.

@@ -88,10 +88,7 @@ public final class RadiationWords {
                 Text.key("sciencecore.radiation.place_game", "This place, in the game"),
                 place.map(rate -> Text.key(
                                         "sciencecore.radiation.per_hour", "{rate} mSv per hour, before suit and race")
-                                .with(
-                                        "rate",
-                                        Doses.number(
-                                                rate / 24 * settings.rules().pace())))
+                                .with("rate", Doses.number(settings.rules().barRate(rate))))
                         .orElseGet(RadiationWords::unknown)));
         return lines;
     }

@@ -2,6 +2,8 @@ package net.ofatech.sciencecore.application.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,10 +15,12 @@ import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.RadiationCleared;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Healing;
+import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.result.Result;
 import net.ofatech.sciencecore.fakes.ErrorCode;
@@ -65,6 +69,40 @@ class RadiationRuntimeTest extends RuntimeTestBase {
                 .isEqualTo("Radiation.Forbidden");
         assertThat(ErrorCode.of(radiation.healing(PlayerId.of(UUID.randomUUID()))))
                 .isEqualTo("Radiation.NotOnline");
+    }
+
+    @Test
+    void aPlacesRealRateIsToldAsTheGameRateOfTheCurrentSettings() {
+        assertThat(radiation.barRate(0.67)).isCloseTo(8.10, within(0.005)); // Mars, radiation-design.md 4.2
+        assertThat(radiation.barRate(0)).isZero();
+        assertThat(radiation.barFall()).isEqualTo(3);
+
+        platform.radiation.rules = new Rules(145, 5, 1, 1, true);
+
+        assertThat(radiation.barRate(0.67)).isCloseTo(4.05, within(0.005));
+        assertThat(radiation.actingFor(guest.id()).barRate(0.67)).isCloseTo(4.05, within(0.005));
+        assertThat(radiation.barFall()).isEqualTo(5);
+    }
+
+    @Test
+    void theBarMovesByTheRateAndTheFallThatAreTold() {
+        platform.radiation.rules = new Rules(200, 2, 1, 1, true);
+        platform.radiation.place = Optional.of(0.67);
+        platform.bodies.of(guest.id());
+
+        platform.bodies.seconds(3600);
+
+        assertThat(dose(guest).bar()).isCloseTo(radiation.barRate(0.67) - radiation.barFall(), within(1e-6));
+    }
+
+    @Test
+    void aRateThatIsNegativeOrNoNumberIsRefused() {
+        for (double wrong : new double[] {-0.1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> radiation.barRate(wrong))
+                    .as("" + wrong)
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("millisievertPerDay");
+        }
     }
 
     @Test

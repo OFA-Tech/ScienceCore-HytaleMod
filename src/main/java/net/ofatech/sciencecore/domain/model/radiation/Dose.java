@@ -64,10 +64,9 @@ public record Dose(
     }
 
     private Dose slow(double millisievertPerDay, Rules rules, double seconds) {
-        Guard.zeroOrMore(millisievertPerDay, "millisievertPerDay");
         Guard.aboveZero(seconds, "seconds");
 
-        double change = (millisievertPerDay / 24 * rules.pace() - rules.fall()) * seconds / 3600;
+        double change = (rules.barRate(millisievertPerDay) - rules.fall()) * seconds / 3600;
         double nextBar = Math.clamp(bar + change, 0, FULL_BAR);
         return new Dose(
                 quick,
