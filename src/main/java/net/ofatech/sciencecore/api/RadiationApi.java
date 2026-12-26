@@ -102,6 +102,21 @@ public interface RadiationApi {
     Subscription placeSource(String modId, BlockSpot spot, Emission emission, Optional<PlayerId> owner);
 
     /**
+     * Says how much radiation one block lets through, for example a door of lead. It wins over what ScienceCore works out
+     * from the block's material, also for blocks that do not fill their whole space.
+     *
+     * <p>This is the mod's own entry: {@link #actingFor} does not limit it. Never call it because a player asked.
+     *
+     * @param modId the mod that says it
+     * @param priority the higher one wins; use 0 unless it is meant to replace another mod's
+     * @param blockId the block's id in Hytale
+     * @param share from 0, which stops everything, to 1, which lets everything through
+     * @return close it to take the value out again
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the share is not a number from 0 to 1
+     */
+    Subscription registerShield(String modId, int priority, String blockId, double share);
+
+    /**
      * What one stack of a material gives off.
      *
      * @param materialId the material

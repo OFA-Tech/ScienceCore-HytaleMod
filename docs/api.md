@@ -123,6 +123,7 @@ Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty
 | Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
 | Say what gives off radiation | `registerMaterial(modId, priority, materialId, emission)`, and `registerItem(...)` for one item that differs. `Emission.game(kind, rate)` is a value made for the game, `Emission.real(kind, rate, source)` a real one, both in Gy per hour at 1 block. `Emission.NONE` says that an item, such as a sealed container, gives off nothing; a rate of 0 is refused |
 | Say that a block or a machine gives off radiation | `placeSource(modId, new BlockSpot(world, x, y, z), emission)` when it is placed and each time its land is loaded; close what you get back when it is broken or unloaded. `modId` is here `Group:Name` of your manifest. The same spot counts once |
+| Say how much a block lets through | `registerShield(modId, priority, blockId, share)`, from 0 for nothing to 1 for everything. It wins over what ScienceCore works out from the block's material. Anything else is refused |
 | Read what gives off radiation | `ofMaterial(id)`, `ofItem(id)`: for one stack, whatever its size; empty if it is unknown, `Emission.NONE` if an item gives off nothing |
 | Act because a player asked | `actingFor(player)`: they read their own dose, and only admins read others or change any |
 
@@ -130,6 +131,8 @@ Your mod can also answer questions, through a ControlCore link: `PlaceRadiation`
 `RadiationSuit` what a worn suit stops, and `RadiationRating` how a body stands up to it. An impossible answer counts as a
 failure of your mod. `RadiationStageChanged` on the events bus says that a sickness began, went on or ended, and
 `RadiationCleared` that an admin or a mod took a dose away: empty your own meter then, if you have one.
+`RadiationDoseStarted` says that a player began to take in dose, and `RadiationDoseEnded` that none came for 10 seconds or that
+they left, so walking in and out of reach of a source does not flicker. A dose from `add` counts for neither.
 
 What items, containers and placed sources give off can be read, but does not reach players yet. It will together with a
 medicine in TechnicalCore.

@@ -9,13 +9,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.ofatech.sciencecore.application.materials.MaterialService;
 import net.ofatech.sciencecore.domain.model.PlayerId;
-import net.ofatech.sciencecore.domain.model.material.MaterialForm;
 import net.ofatech.sciencecore.domain.model.radiation.BlockLine;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
-import net.ofatech.sciencecore.domain.model.radiation.Shield;
+import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 
 /** What reaches a player from everything around and on them, before suit and race. */
@@ -32,18 +30,25 @@ public final class Exposure {
     private final Sources sources;
     private final PlacedSources placed;
     private final FoundSources found;
-    private final MaterialService materials;
+    private final Shields shields;
+    private final RadiationSettings settings;
     private final Map<PlayerId, Seen> seen = new ConcurrentHashMap<>();
 
-    public Exposure(Sources sources, PlacedSources placed, FoundSources found, MaterialService materials) {
+    public Exposure(
+            Sources sources, PlacedSources placed, FoundSources found, Shields shields, RadiationSettings settings) {
         this.sources = sources;
         this.placed = placed;
         this.found = found;
-        this.materials = materials;
+        this.shields = shields;
+        this.settings = settings;
     }
 
     /** Call it once a second for each player, during their turn. */
     public List<Reaching> reaching(Bodies.Body body) {
+        if (!settings.strongSources()) {
+            seen.remove(body.player());
+            return List.of();
+        }
         List<Reaching> reaching = new ArrayList<>();
         for (Sources.Stack stack : sources.of(body.carried())) {
             reaching.add(new Reaching(
@@ -106,24 +111,9 @@ public final class Exposure {
             if (block.isEmpty()) {
                 return 0;
             }
-            share *= passes(block.get());
+            share *= shields.passes(block.get());
         }
         return share;
-    }
-
-    private double passes(Bodies.Block block) {
-        double otherwise = block.full() ? Shield.FULL_BLOCK : 1;
-        double solid = materials
-                .ofItem(block.itemId())
-                .filter(of -> block.full() && of.form().equals("block"))
-                .map(MaterialForm::materialId)
-                .map(material -> Shield.of(material, otherwise))
-                .orElse(otherwise);
-        double liquid = materials
-                .ofLiquid(block.liquidId())
-                .map(material -> Shield.of(material, 1))
-                .orElse(1.0);
-        return solid * liquid;
     }
 
     /** What the blocks in between let through and what the sources are called, while the player stands still. */

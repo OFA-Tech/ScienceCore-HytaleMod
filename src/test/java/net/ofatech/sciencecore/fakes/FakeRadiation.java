@@ -15,6 +15,7 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
 
     public final Map<PlayerId, Dose> saved = new ConcurrentHashMap<>();
     public boolean on = true;
+    public boolean strong = true;
     public boolean gear;
     public boolean containers = true;
     public Optional<Double> place = Optional.empty();
@@ -32,6 +33,11 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
     @Override
     public boolean on() {
         return on;
+    }
+
+    @Override
+    public boolean strongSources() {
+        return strong;
     }
 
     @Override

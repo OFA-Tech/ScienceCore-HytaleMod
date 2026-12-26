@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.ofatech.sciencecore.domain.event.DomainEvent;
+import net.ofatech.sciencecore.domain.event.RadiationDoseEnded;
+import net.ofatech.sciencecore.domain.event.RadiationDoseStarted;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
@@ -40,6 +42,9 @@ class RadiationServiceTest {
     private final PlayerId player = PlayerId.of(UUID.randomUUID());
     private final World world = new World();
     private final List<RadiationStageChanged> heard = new ArrayList<>();
+    private final List<DomainEvent> doses = new ArrayList<>();
+    private final DomainEvent started = new RadiationDoseStarted(player);
+    private final DomainEvent ended = new RadiationDoseEnded(player);
     private RadiationService radiation = service();
 
     @Test
@@ -138,6 +143,84 @@ class RadiationServiceTest {
         world.place = Optional.of(0.0);
         turns(1);
         assertThat(radiation.adding(player)).isEqualTo(NOTHING);
+    }
+
+    @Test
+    void aDoseStartsOnceAndEndsAfterTenSecondsWithoutOne() {
+        turns(5);
+        assertThat(doses).isEmpty();
+
+        world.reaching = List.of(THORIUM);
+        turns(1);
+        assertThat(doses).containsExactly(started);
+        turns(100);
+        world.reaching = List.of();
+        turns(9);
+        assertThat(doses).containsExactly(started);
+
+        turns(1);
+        assertThat(doses).containsExactly(started, ended);
+        turns(100);
+        assertThat(doses).containsExactly(started, ended);
+    }
+
+    @Test
+    void atTheEdgeOfASourceTheEventsDoNotFlicker() {
+        for (int i = 0; i < 100; i++) {
+            world.reaching = List.of(THORIUM);
+            turns(1);
+            world.reaching = List.of();
+            turns(9);
+        }
+
+        assertThat(doses).containsExactly(started);
+    }
+
+    @Test
+    void fromASourceToAPlaceIsOneDoseAndADoseAllAtOnceIsNone() {
+        radiation.add(player, 1);
+        turns(1);
+        assertThat(doses).isEmpty();
+
+        world.reaching = List.of(THORIUM);
+        turns(1);
+        world.reaching = List.of();
+        world.place = Optional.of(MARS);
+        turns(100);
+        assertThat(doses).containsExactly(started);
+    }
+
+    @Test
+    void aDoseAlsoEndsForWhoGetsNoneAnyMoreAndForWhoLeaves() {
+        world.reaching = List.of(THORIUM);
+        List<Runnable> none = List.of(() -> world.canBeHurt = false, () -> world.on = false, () -> world.dead = true);
+        for (Runnable reason : none) {
+            world.canBeHurt = true;
+            world.on = true;
+            world.dead = false;
+            doses.clear();
+            turns(1);
+            reason.run();
+            turns(10);
+            assertThat(doses).containsExactly(started, ended);
+        }
+        world.dead = false;
+        doses.clear();
+        turns(1);
+
+        radiation.leave(player);
+        radiation.leave(player);
+
+        assertThat(doses).containsExactly(started, ended);
+    }
+
+    @Test
+    void whoNeverTookADoseLeavesWithoutAnEvent() {
+        turns(1);
+
+        radiation.leave(player);
+
+        assertThat(doses).isEmpty();
     }
 
     @Test
@@ -542,7 +625,11 @@ class RadiationServiceTest {
         return new RadiationService(world, world, world, new EventPublisher() {
             @Override
             public <E extends DomainEvent> E publish(E event) {
-                heard.add((RadiationStageChanged) event);
+                if (event instanceof RadiationStageChanged stage) {
+                    heard.add(stage);
+                } else {
+                    doses.add(event);
+                }
                 return event;
             }
         });
@@ -629,6 +716,11 @@ class RadiationServiceTest {
         @Override
         public boolean on() {
             return on;
+        }
+
+        @Override
+        public boolean strongSources() {
+            return true;
         }
 
         @Override

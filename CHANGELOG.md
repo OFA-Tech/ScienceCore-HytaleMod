@@ -38,6 +38,8 @@
   (`ScienceCoreApi.radiation()`). No item or block gives a dose yet, and a place only if another mod knows its radiation.
 - Mods can say that a block or a machine gives off radiation (`placeSource`). It gets weaker with distance and behind blocks.
   It does not reach players yet.
+- Admins can switch off the radiation of all items and blocks at once. Mods can say how much a block lets through
+  (`registerShield`), and hear when a player's dose starts and ends.
 - The Radiation page and the line on the screen name what adds dose, but never where. The server log says where, and whose
   source it is if that is known, at most once a minute for each player.
 - The API guide lists the web address of each formula's source and the day it was read, and shows how to handle a value

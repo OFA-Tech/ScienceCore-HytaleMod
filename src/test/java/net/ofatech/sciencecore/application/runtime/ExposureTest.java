@@ -14,6 +14,7 @@ import net.ofatech.sciencecore.application.materials.MaterialService;
 import net.ofatech.sciencecore.application.radiation.Exposure;
 import net.ofatech.sciencecore.application.radiation.PlacedSources;
 import net.ofatech.sciencecore.application.radiation.Reaching;
+import net.ofatech.sciencecore.application.radiation.Shields;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
@@ -33,6 +34,7 @@ class ExposureTest {
     private PlacedSources placed;
     private Exposure exposure;
     private MaterialService materials;
+    private Shields shields;
     private final FakeBodies.FakeBody body = platform.bodies.of(PlayerId.of(UUID.randomUUID()));
 
     @BeforeEach
@@ -43,6 +45,7 @@ class ExposureTest {
         placed = injector.get(PlacedSources.class);
         exposure = injector.get(Exposure.class);
         materials = injector.get(MaterialService.class);
+        shields = injector.get(Shields.class);
         platform.mods.loaded.add(MOD);
         body.eyes = new Bodies.Eyes("home", 0.5, 64.5, 0.5);
     }
@@ -95,6 +98,54 @@ class ExposureTest {
 
         body.blocks.put(new BlockSpot("home", 1, 64, 0), new Bodies.Block("", false, "Water_Source"));
         assertThat(rate()).isCloseTo(0.5 * Math.exp(-0.0706 * 1.0 * 100), within(1e-9));
+    }
+
+    @Test
+    void aModSaysWhatItsBlockLetsThroughAlsoIfItDoesNotFillItsSpace() {
+        place(4, 8);
+        materials.addItem("mymod", 0, "Block_Iron", "sciencecore:iron", "block");
+        wall(1, "Lead_Door", false);
+        wall(2, "Block_Iron", true);
+        shields.register("mymod", 0, "Lead_Door", 0.1);
+        var iron = shields.register("mymod", 0, "Block_Iron", 0.2);
+
+        assertThat(rate()).isCloseTo(0.5 * 0.1 * 0.2, within(1e-9));
+
+        iron.close();
+        assertThat(rate()).as("the real value again").isLessThan(1e-9);
+
+        shields.register("mymod", 0, "Block_Iron", 1);
+        assertThat(rate()).isCloseTo(0.5 * 0.1, within(1e-9));
+        shields.register("other", 1, "Lead_Door", 0);
+        assertThat(rate()).isZero();
+    }
+
+    @Test
+    void waterInARegisteredBlockStillCounts() {
+        place(4, 8);
+        shields.register("mymod", 0, "Lead_Door", 0.1);
+        body.blocks.put(new BlockSpot("home", 1, 64, 0), new Bodies.Block("Lead_Door", false, "Water_Source"));
+
+        assertThat(rate()).isCloseTo(0.5 * 0.1 * Math.exp(-0.0706 * 1.0 * 100), within(1e-9));
+    }
+
+    @Test
+    void switchedOffNoStrongSourceCountsAndNothingIsSearched() {
+        body.carried = List.of("Ore_Thorium");
+        body.dropped = List.of(new Bodies.Dropped("Ore_Thorium", new BlockSpot("home", 1, 64, 0)));
+        body.containers = List.of(
+                () -> Optional.of(new Bodies.Contents(new BlockSpot("home", 1, 64, 0), List.of("Ore_Thorium"))));
+        place(4, 8);
+        platform.radiation.strong = false;
+
+        for (int second = 0; second < 10; second++) {
+            assertThat(exposure.reaching(body)).isEmpty();
+        }
+        assertThat(List.of(body.blockReads, body.droppedReads, body.searches)).containsOnly(0);
+
+        platform.radiation.strong = true;
+        exposure.reaching(body);
+        assertThat(exposure.reaching(body)).hasSize(4);
     }
 
     @Test

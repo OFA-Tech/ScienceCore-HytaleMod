@@ -20,6 +20,7 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     private final Setting<Double> fall;
     private final Setting<Double> speed;
     private final Setting<Double> length;
+    private final Setting<Boolean> strong;
     private final Setting<Boolean> gear;
     private final Setting<Boolean> containers;
 
@@ -65,6 +66,12 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
                 rules.length(),
                 "Length of the radiation sickness",
                 "How long the sickness lasts. 1 is normal, 2 is twice as long.");
+        strong = register(
+                "radiation-sources",
+                SettingType.bool(),
+                true,
+                "Radiation from items and blocks",
+                "Radioactive items and blocks give a dose, also those of other mods. Off: none of them does, wherever they are. Places such as other planets still do.");
         gear = register(
                 "radiation-gear",
                 SettingType.bool(),
@@ -82,6 +89,11 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     @Override
     public boolean on() {
         return on.get();
+    }
+
+    @Override
+    public boolean strongSources() {
+        return strong.get();
     }
 
     @Override

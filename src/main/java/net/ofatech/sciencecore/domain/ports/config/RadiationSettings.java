@@ -7,6 +7,9 @@ public interface RadiationSettings {
 
     boolean on();
 
+    /** Whether radioactive items and blocks give a dose at all, also those of other mods. */
+    boolean strongSources();
+
     Rules rules();
 
     /** Whether armour, tools and weapons of a radioactive metal give off radiation too. */

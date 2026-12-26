@@ -9,6 +9,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
+import net.ofatech.sciencecore.domain.event.DomainEvent;
+import net.ofatech.sciencecore.domain.event.RadiationDoseEnded;
+import net.ofatech.sciencecore.domain.event.RadiationDoseStarted;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
@@ -30,6 +33,9 @@ public final class RadiationService {
 
     private static final int SAVE_EVERY = 60;
     private static final int SAFE_AFTER_DEATH = 60;
+
+    /** Seconds without dose before it has ended, so that nothing flickers at the edge of a source. */
+    private static final int ENDS_AFTER = 10;
 
     private final Map<PlayerId, State> players = new ConcurrentHashMap<>();
     private final DoseStore store;
@@ -56,10 +62,13 @@ public final class RadiationService {
             letGo(body);
             State known = players.get(player);
             if (known != null) {
+                Optional<DomainEvent> dosing;
                 synchronized (known) {
                     known.adding = Adding.NOTHING;
                     known.comingIn = false;
+                    dosing = known.dosing(player);
                 }
+                dosing.ifPresent(publisher::publish);
             }
             return;
         }
@@ -68,6 +77,7 @@ public final class RadiationService {
         State state = state(player);
         Dose before;
         Dose now;
+        Optional<DomainEvent> dosing;
         synchronized (state) {
             boolean safe = state.safeSeconds > 0;
             if (safe) {
@@ -81,6 +91,7 @@ public final class RadiationService {
             if (!takesDose) {
                 state.adding = Adding.NOTHING;
             }
+            dosing = state.dosing(player);
             now = canBeHurt ? before.after(quick, slow, rules, 1) : before.waiting(rules, 1);
             state.dose = now;
             state.comingIn = before.quick() > state.lastQuick
@@ -92,6 +103,7 @@ public final class RadiationService {
                 save(player, state);
             }
         }
+        dosing.ifPresent(publisher::publish);
         tell(player, before, now);
         if (!canBeHurt) {
             letGo(body);
@@ -185,8 +197,13 @@ public final class RadiationService {
     public void leave(PlayerId player) {
         State state = players.remove(player);
         if (state != null) {
+            boolean dosing;
             synchronized (state) {
                 save(player, state);
+                dosing = state.dosing;
+            }
+            if (dosing) {
+                publisher.publish(new RadiationDoseEnded(player));
             }
         }
     }
@@ -287,11 +304,28 @@ public final class RadiationService {
         private boolean comingIn;
         private double lastQuick;
         private Adding adding = Adding.NOTHING;
+        private boolean dosing;
+        private int quietSeconds;
 
         State(Dose dose) {
             this.dose = dose;
             saved = dose;
             lastQuick = dose.quick();
+        }
+
+        /** Call it once a second. Whether a dose has just started or ended. */
+        Optional<DomainEvent> dosing(PlayerId player) {
+            if (!adding.equals(Adding.NOTHING)) {
+                quietSeconds = 0;
+                if (!dosing) {
+                    dosing = true;
+                    return Optional.of(new RadiationDoseStarted(player));
+                }
+            } else if (dosing && ++quietSeconds >= ENDS_AFTER) {
+                dosing = false;
+                return Optional.of(new RadiationDoseEnded(player));
+            }
+            return Optional.empty();
         }
     }
 }

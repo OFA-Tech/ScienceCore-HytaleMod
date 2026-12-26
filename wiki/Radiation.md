@@ -55,6 +55,7 @@ Admins find them in ControlCore's settings.
 | Fall of the radiation bar | 3 | mSv the bar loses per hour played |
 | Speed of quick radiation | 1 | 2 is twice as fast |
 | Length of the radiation sickness | 1 | 2 is twice as long |
+| Radiation from items and blocks | on | Off: no item or block gives a dose, also none of another mod. Has no effect yet |
 | Thorium gear gives off radiation | off | On: whoever wears thorium armor will get sick. Has no effect yet |
 | Radiation from containers | on | Off: items in chests give no dose. Has no effect yet |
 

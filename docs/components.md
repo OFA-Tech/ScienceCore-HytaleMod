@@ -81,7 +81,7 @@ public final class SayBye implements ModEventHandler<PlayerLeft> {
 ```
 
 Events available today: `PlayerJoined`, `PlayerLeft`, `WorldAdded`, `MaterialChanged`, `RadiationStageChanged`,
-`RadiationCleared`. To get a new Hytale event, translate it in
+`RadiationDoseStarted`, `RadiationDoseEnded`, `RadiationCleared`. To get a new Hytale event, translate it in
 `platforms/hytale/event/HytaleGameEvents` (see [platforms.md](platforms.md)).
 
 ## Feature modules

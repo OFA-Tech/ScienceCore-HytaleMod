@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.application.radiation.Doses;
 import net.ofatech.sciencecore.application.radiation.PlacedSources;
+import net.ofatech.sciencecore.application.radiation.Shields;
 import net.ofatech.sciencecore.application.radiation.Sources;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -21,22 +22,26 @@ public final class RadiationApiService implements RadiationApi {
     private final Doses doses;
     private final Sources sources;
     private final PlacedSources placed;
+    private final Shields shields;
     private final Optional<PlayerId> who;
 
-    public RadiationApiService(Doses doses, Sources sources, PlacedSources placed) {
-        this(doses, sources, placed, Optional.empty());
+    public RadiationApiService(Doses doses, Sources sources, PlacedSources placed, Shields shields) {
+        this(doses, sources, placed, shields, Optional.empty());
     }
 
-    private RadiationApiService(Doses doses, Sources sources, PlacedSources placed, Optional<PlayerId> who) {
+    private RadiationApiService(
+            Doses doses, Sources sources, PlacedSources placed, Shields shields, Optional<PlayerId> who) {
         this.doses = doses;
         this.sources = sources;
         this.placed = placed;
+        this.shields = shields;
         this.who = who;
     }
 
     @Override
     public RadiationApi actingFor(PlayerId player) {
-        return new RadiationApiService(doses, sources, placed, Optional.of(Objects.requireNonNull(player, "player")));
+        return new RadiationApiService(
+                doses, sources, placed, shields, Optional.of(Objects.requireNonNull(player, "player")));
     }
 
     @Override
@@ -67,6 +72,11 @@ public final class RadiationApiService implements RadiationApi {
     @Override
     public Subscription placeSource(String modId, BlockSpot spot, Emission emission, Optional<PlayerId> owner) {
         return placed.place(modId, spot, emission, owner);
+    }
+
+    @Override
+    public Subscription registerShield(String modId, int priority, String blockId, double share) {
+        return shields.register(modId, priority, blockId, share);
     }
 
     @Override

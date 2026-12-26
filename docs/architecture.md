@@ -45,7 +45,8 @@ net/ofatech/sciencecore/
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage,
 │   │                                  WholeHits, BlockSpot, BlockLine, Shield, Healing, HealingWatch
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
-│   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared
+│   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared,
+│   │                                  RadiationDoseStarted, RadiationDoseEnded
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit
@@ -70,7 +71,8 @@ net/ofatech/sciencecore/
 │   │                                  may read and change it; Sources: what materials and items give
 │   │                                  off; PlacedSources: the blocks of mods that radiate;
 │   │                                  FoundSources: stacks on the ground and in containers, with a
-│   │                                  limit per second; Exposure: what reaches a player, as
+│   │                                  limit per second; Shields: what blocks let
+│   │                                  through; Exposure: what reaches a player, as
 │   │                                  Reaching; SourceLog: whose source it was, for the server log;
 │   │                                  the hub page, the commands
 │   ├── text/                          Texts (each player in their own language)

@@ -9,6 +9,7 @@ import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.application.radiation.PlacedSources;
+import net.ofatech.sciencecore.application.radiation.Shields;
 import net.ofatech.sciencecore.application.radiation.Sources;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.Subscription;
@@ -124,6 +125,24 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         assertThatThrownBy(() -> radiation.registerMaterial("mymod", 1, "sciencecore:uranium", Emission.NONE))
                 .isInstanceOf(DomainException.class);
         assertThat(radiation.ofMaterial("sciencecore:uranium")).contains(URANIUM);
+    }
+
+    @Test
+    void anImpossibleShieldIsRefusedAndAPossibleOneIsKeptUntilItIsClosed() {
+        Shields shields = runtime.get(Shields.class);
+        for (double share :
+                new double[] {-0.01, 1.01, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> radiation.registerShield("mymod", 0, "Lead_Door", share))
+                    .as("%s", share)
+                    .isInstanceOf(DomainException.class);
+        }
+        assertThatThrownBy(() -> radiation.registerShield("mymod", 0, " ", 0.5)).isInstanceOf(DomainException.class);
+        assertThat(shields.registered("Lead_Door")).isEmpty();
+
+        Subscription door = radiation.registerShield("mymod", 0, "Lead_Door", 0.1);
+        assertThat(shields.registered("Lead_Door")).contains(0.1);
+        door.close();
+        assertThat(shields.registered("Lead_Door")).isEmpty();
     }
 
     @Test
