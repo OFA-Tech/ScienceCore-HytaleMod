@@ -18,6 +18,7 @@ final class BuiltInMaterials {
 
     private static final String USGS = "U.S. Geological Survey";
     private static final String EIA = "U.S. Energy Information Administration (Sep 2026)";
+    private static final String NIOSH = "NIOSH Pocket Guide (CDC)";
 
     // EIA writes million Btu for a barrel, a short ton or a thousand cubic feet. 1 Btu is 1,055.05585262 J.
     private static final double MJ = 1055.05585262;
@@ -65,7 +66,7 @@ final class BuiltInMaterials {
     }
 
     static List<Material> materials() {
-        return Stream.of(ElementTable.read(), isotopes(), others(), alloys(), minerals(), fuels())
+        return Stream.of(ElementTable.read(), isotopes(), others(), alloys(), minerals(), fuels(), chemicals())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -277,19 +278,26 @@ final class BuiltInMaterials {
                                 .withConditions("calculated from X-ray data for the pure crystal, " + conditions));
     }
 
-    /** Only what EIA gives: the higher heating value, for a volume or a mass. The rest is unknown. */
+    /** The higher heating value, for a volume or a mass, from EIA. NIOSH has more for three of them. The rest is unknown. */
     private static List<Material> fuels() {
         return List.of(
-                perVolume(fuel("gasoline", "Gasoline"), 5.222, BARREL_LITRES, "without ethanol"),
+                // NIOSH has one boiling point for it, but a mixture boils over a range.
+                perVolume(fuel("gasoline", "Gasoline"), 5.222, BARREL_LITRES, "without ethanol")
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.range(0.72, 0.76, NIOSH).withConditions("60 \u00b0F (15.6 \u00b0C)")),
                 perVolume(fuel("diesel", "Diesel"), 5.770, BARREL_LITRES, "15 ppm sulfur or less"),
-                perVolume(fuel("kerosene", "Kerosene"), 5.670, BARREL_LITRES, "average"),
+                perVolume(fuel("kerosene", "Kerosene"), 5.670, BARREL_LITRES, "average")
+                        .withValue("sciencecore:density", guide(0.81, "20 \u00b0C"))
+                        .withValue("sciencecore:melting-point", MaterialValue.of(227.6, NIOSH))
+                        .withValue(
+                                "sciencecore:boiling-point",
+                                MaterialValue.range(448.2, 598.2, NIOSH).withConditions("1 atm")),
                 perVolume(fuel("heavy-fuel-oil", "Heavy Fuel Oil"), 6.287, BARREL_LITRES, "average"),
                 perVolume(fuel("crude-oil", "Crude Oil"), 5.800, BARREL_LITRES, "average, 1950"),
-                perVolume(
-                        Material.compound("sciencecore:ethanol", Text.key("sciencecore.material.ethanol", "Ethanol")),
-                        3.539,
-                        BARREL_LITRES,
-                        "undenatured"),
+                perVolume(chemical("ethanol", "Ethanol", 159.3), 3.539, BARREL_LITRES, "undenatured")
+                        .withValue("sciencecore:density", guide(0.79, "20 \u00b0C"))
+                        .withValue("sciencecore:boiling-point", guide(351.5, "1 atm")),
                 perVolume(fuel("biodiesel", "Biodiesel"), 5.359, BARREL_LITRES, "average"),
                 perVolume(
                         fuel("natural-gas", "Natural Gas"),
@@ -301,6 +309,40 @@ final class BuiltInMaterials {
                 perMass(fuel("subbituminous-coal", "Subbituminous Coal"), 17, 18, "US average, as received"),
                 perMass(fuel("lignite", "Lignite"), 13, 13, "US average, as received"),
                 perMass(fuel("coke", "Coke"), 24.8, 24.8, "average"));
+    }
+
+    /** Liquids, and ammonia, which is a gas at room temperature. */
+    private static List<Material> chemicals() {
+        return List.of(
+                chemical("methanol", "Methanol", 175.4)
+                        .withValue("sciencecore:density", guide(0.79, "20 \u00b0C"))
+                        .withValue("sciencecore:boiling-point", guide(337.0, "1 atm")),
+                chemical("acetone", "Acetone", 177.6)
+                        .withValue("sciencecore:density", guide(0.79, "20 \u00b0C"))
+                        .withValue("sciencecore:boiling-point", guide(329.3, "1 atm")),
+                // No boiling point: it falls apart first.
+                chemical("glycerol", "Glycerol", 290.9).withValue("sciencecore:density", guide(1.26, "20 \u00b0C")),
+                chemical("sulfuric-acid", "Sulfuric Acid", 283.7)
+                        .withValue("sciencecore:density", guide(1.84, "20 \u00b0C, 96 to 98% acid"))
+                        .withValue("sciencecore:boiling-point", guide(563.2, "1 atm, strength of the acid not stated")),
+                chemical("nitric-acid", "Nitric Acid", 230.9)
+                        .withValue("sciencecore:density", guide(1.50, "25 \u00b0C"))
+                        .withValue("sciencecore:boiling-point", guide(355.9, "1 atm, strength of the acid not stated")),
+                chemical("hydrogen-peroxide", "Hydrogen Peroxide", 262.0)
+                        .withValue("sciencecore:density", guide(1.39, "20 \u00b0C"))
+                        .withValue("sciencecore:boiling-point", guide(414.3, "1 atm")),
+                // No density: NIOSH only compares the gas with air.
+                chemical("ammonia", "Ammonia", 195.4)
+                        .withValue("sciencecore:boiling-point", guide(239.8, "1 atm, a gas at room temperature")));
+    }
+
+    private static Material chemical(String key, String name, double meltingPoint) {
+        return Material.compound("sciencecore:" + key, Text.key("sciencecore.material." + key.replace('-', '_'), name))
+                .withValue("sciencecore:melting-point", MaterialValue.of(meltingPoint, NIOSH));
+    }
+
+    private static MaterialValue guide(double value, String conditions) {
+        return MaterialValue.of(value, NIOSH).withConditions(conditions);
     }
 
     private static Material fuel(String key, String name) {

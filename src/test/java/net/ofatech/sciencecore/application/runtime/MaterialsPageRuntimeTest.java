@@ -87,7 +87,7 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
         assertThat(cards(hub)).hasSize(30);
         assertThat(all(hub, Paragraph.class))
                 .extracting(line -> words(line.text()))
-                .containsExactly("Showing 30 of 171. Search to find the others.");
+                .containsExactly("Showing 30 of 178. Search to find the others.");
     }
 
     @Test
@@ -159,6 +159,17 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
         Viewer hub = opened(guest, "sciencecore:mithril");
 
         assertThat(fact(hub, "value:sciencecore:mithril/" + DENSITY)).isEqualTo("unknown");
+    }
+
+    @Test
+    void ammoniaIsAGasAtRoomTemperatureAndItsDensityIsUnknown() {
+        Viewer hub = opened(guest, "sciencecore:ammonia");
+
+        assertThat(fact(hub, "value:sciencecore:ammonia/" + DENSITY)).isEqualTo("unknown");
+        assertThat(fact(hub, "value:sciencecore:ammonia/sciencecore:boiling-point"))
+                .contains("239.8 K")
+                .contains("a gas at room temperature")
+                .contains("NIOSH Pocket Guide (CDC)");
     }
 
     @Test

@@ -150,6 +150,21 @@ Credit: Centers for Disease Control and Prevention (CDC). Read on 2026-12-25 in 
 ScienceCore did not change these doses. How long each stage lasts in the game, and what it does to a player, are game rules
 and not from the CDC. The CDC does not endorse ScienceCore.
 
+Centers for Disease Control and Prevention: values of liquids and ammonia
+-------------------------------------------------------------------------
+
+Credit: National Institute for Occupational Safety and Health (NIOSH), Centers for Disease Control and Prevention (CDC). Read
+on 2026-12-26.
+
+- "NIOSH Pocket Guide to Chemical Hazards", https://www.cdc.gov/niosh/npg/, which is free of charge there. Specific gravity,
+  freezing point and boiling point, each from the page of the substance, https://www.cdc.gov/niosh/npg/npgdNNNN.html:
+  ethanol (0262), gasoline (0299, only the specific gravity), kerosene (0366), methanol (0397), acetone (0004), glycerol
+  (0302), sulfuric acid (0577), nitric acid (0447), hydrogen peroxide (0335), ammonia (0028, no specific gravity).
+
+ScienceCore changed degrees Fahrenheit to kelvins, rounded to 0.1. It gives the specific gravity, which compares with water
+at 4 degrees Celsius, as a density in g/cm3: at this precision the number is the same. The CDC and NIOSH do not endorse
+ScienceCore.
+
 NASA/JPL-Caltech: radiation on Mars
 -----------------------------------
 

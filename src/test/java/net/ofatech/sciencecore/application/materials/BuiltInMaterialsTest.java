@@ -246,7 +246,9 @@ class BuiltInMaterialsTest {
         "coke, mass, 28.8424, 28.8424"
     })
     void aFuelHasOnlyTheHigherHeatingValueItsSourceGives(String fuel, String per, double low, double high) {
-        assertThat(values(fuel)).containsOnlyKeys("sciencecore:higher-heating-value-" + per);
+        assertThat(values(fuel).keySet())
+                .filteredOn(kind -> kind.contains("heating-value"))
+                .containsExactly("sciencecore:higher-heating-value-" + per);
         MaterialValue value = values(fuel).get("sciencecore:higher-heating-value-" + per);
         assertThat(value.low()).isCloseTo(low, within(low * 1e-5));
         assertThat(value.high()).isCloseTo(high, within(high * 1e-5));
@@ -261,6 +263,60 @@ class BuiltInMaterialsTest {
         double perGallon = 1055.05585262e-6 / 3.785411784;
         assertThat(values("diesel").get(kind).low()).isCloseTo(137_380 * perGallon, within(0.005));
         assertThat(values("gasoline").get(kind).low()).isCloseTo(124_340 * perGallon, within(0.005));
+    }
+
+    /**
+     * NIOSH Pocket Guide to Chemical Hazards, one page for each. Its degrees Fahrenheit were changed to kelvins by hand. An
+     * empty cell is a value we do not know.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "ethanol, 0.79, 0.79, 20 \u00b0C, 159.3, 351.5, 351.5, 1 atm",
+        "gasoline, 0.72, 0.76, 60 \u00b0F (15.6 \u00b0C), , , ,",
+        "kerosene, 0.81, 0.81, 20 \u00b0C, 227.6, 448.2, 598.2, 1 atm",
+        "methanol, 0.79, 0.79, 20 \u00b0C, 175.4, 337.0, 337.0, 1 atm",
+        "acetone, 0.79, 0.79, 20 \u00b0C, 177.6, 329.3, 329.3, 1 atm",
+        "glycerol, 1.26, 1.26, 20 \u00b0C, 290.9, , ,",
+        "sulfuric-acid, 1.84, 1.84, '20 \u00b0C, 96 to 98% acid', 283.7, 563.2, 563.2, '1 atm, strength of the acid not stated'",
+        "nitric-acid, 1.50, 1.50, 25 \u00b0C, 230.9, 355.9, 355.9, '1 atm, strength of the acid not stated'",
+        "hydrogen-peroxide, 1.39, 1.39, 20 \u00b0C, 262.0, 414.3, 414.3, 1 atm",
+        "ammonia, , , , 195.4, 239.8, 239.8, '1 atm, a gas at room temperature'"
+    })
+    void aChemicalHasTheValuesOfThePocketGuideAndNoOthers(
+            String name,
+            Double densityLow,
+            Double densityHigh,
+            String densityConditions,
+            Double melting,
+            Double boilingLow,
+            Double boilingHigh,
+            String boilingConditions) {
+        String guide = "NIOSH Pocket Guide (CDC)";
+        Map<String, MaterialValue> expected = new LinkedHashMap<>();
+        if (densityLow != null) {
+            expected.put(
+                    "sciencecore:density",
+                    MaterialValue.range(densityLow, densityHigh, guide).withConditions(densityConditions));
+        }
+        if (melting != null) {
+            expected.put("sciencecore:melting-point", MaterialValue.of(melting, guide));
+        }
+        if (boilingLow != null) {
+            expected.put(
+                    "sciencecore:boiling-point",
+                    MaterialValue.range(boilingLow, boilingHigh, guide).withConditions(boilingConditions));
+        }
+        Map<String, MaterialValue> actual = new LinkedHashMap<>(values(name));
+        actual.keySet().removeIf(kind -> kind.contains("heating-value"));
+
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    @Test
+    void crudeOilDieselAndBiodieselHaveNothingButTheirHeatingValue() {
+        for (String fuel : List.of("crude-oil", "diesel", "biodiesel")) {
+            assertThat(values(fuel)).as(fuel).containsOnlyKeys("sciencecore:higher-heating-value-volume");
+        }
     }
 
     private static Map<String, MaterialValue> values(String name) {

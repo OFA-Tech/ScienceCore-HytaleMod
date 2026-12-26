@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements, 7 isotopes and 46 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements, 7 isotopes and 53 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -74,6 +74,13 @@ U.S. Geological Survey. They do nothing to players.
 | Subbituminous Coal | `sciencecore:subbituminous-coal` | Mixture |
 | Lignite | `sciencecore:lignite` | Mixture |
 | Coke | `sciencecore:coke` | Mixture |
+| Methanol | `sciencecore:methanol` | Compound |
+| Acetone | `sciencecore:acetone` | Compound |
+| Glycerol | `sciencecore:glycerol` | Compound |
+| Sulfuric Acid | `sciencecore:sulfuric-acid` | Compound |
+| Nitric Acid | `sciencecore:nitric-acid` | Compound |
+| Hydrogen Peroxide | `sciencecore:hydrogen-peroxide` | Compound |
+| Ammonia | `sciencecore:ammonia` | Compound |
 
 ## The values
 
@@ -125,10 +132,21 @@ weight, worked out from its formula:
 The chalcopyrite that was measured had a little less sulfur than its formula: CuFeS1.90. Diamond is only carbon, but denser than the
 density on the card of Carbon. No item is linked to a mineral.
 
-The fuels have only a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
+The fuels have a higher heating value: the heat of burning them, with the heat that the steam in the smoke still
 holds. Coals and coke have it by mass, the other fuels by volume, as the source gives it. The lower heating value, without
 the heat of that steam, has no source yet and is not listed. The numbers come from the U.S. Energy Information
 Administration (Sep 2026). They are averages, so a real fuel can differ.
+
+Ethanol, kerosene and gasoline also have a density, and ethanol and kerosene a melting and a boiling point. Kerosene is a
+mixture and boils over a range. Gasoline does too, but its source gives only one number, so its boiling point is unknown.
+
+Methanol, acetone, glycerol, sulfuric acid, nitric acid and hydrogen peroxide are liquids at room temperature. Ammonia is a
+gas at room temperature: it is liquid only when cold or under pressure, and its density is unknown. Glycerol falls apart
+before it boils, so it has no boiling point. The density of sulfuric acid is for 96 to 98% acid. The source does not say how
+strong the sulfuric and the nitric acid were for the boiling points.
+
+These numbers come from the NIOSH Pocket Guide to Chemical Hazards of the CDC. The densities are at 20 °C, but for nitric
+acid (25 °C) and gasoline (60 °F, which is 15.6 °C).
 
 A value that is not known says "unknown". It is never shown as 0 or guessed. The source of the numbers is in the file
 [NOTICE](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/NOTICE).
