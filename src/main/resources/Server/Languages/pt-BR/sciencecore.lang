@@ -246,6 +246,7 @@ history.what.dose = {player}: dose de radiação
 errors.radiation.forbidden = Só administradores podem ver as doses de outros jogadores e mudar doses.
 errors.radiation.bad_number = Esse número não pode ser usado. O máximo é {most}.
 errors.radiation.not_online = Esse jogador não está online.
+errors.radiation.protected = Nenhuma dose foi dada. Este servidor protege esse jogador dela.
 radiation.title = Radiação
 radiation.off = A radiação está desligada neste servidor. As doses esperam e não fazem nada.
 radiation.player = Jogador

@@ -41,7 +41,8 @@
 - Admins can switch off the radiation of all items and blocks at once. Mods can say how much a block lets through
   (`registerShield`), and hear when a player's dose starts and ends.
 - Admins choose whom radioactive items and blocks hurt: everyone, others only where PvP is on, or only their owner. Mods can
-  protect players from the sources of others (`RadiationGuard`).
+  protect players from the sources of others (`RadiationGuard`). A dose that a mod gives in a player's name, such as a spell,
+  follows the same choice.
 - The Radiation page and the line on the screen name what adds dose, but never where. The server log says where, and whose
   source it is if that is known, at most once a minute for each player.
 - The API guide lists the web address of each formula's source and the day it was read, and shows how to handle a value

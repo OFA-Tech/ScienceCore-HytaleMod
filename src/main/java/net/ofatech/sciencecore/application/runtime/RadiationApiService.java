@@ -95,6 +95,11 @@ public final class RadiationApiService implements RadiationApi {
     }
 
     @Override
+    public Result<Void> add(String modId, PlayerId player, double gray, Optional<PlayerId> owner) {
+        return doses.add(modId, player, gray, owner, who);
+    }
+
+    @Override
     public Result<Void> treat(String modId, PlayerId player, int medicines) {
         return doses.treat(modId, player, medicines, who);
     }

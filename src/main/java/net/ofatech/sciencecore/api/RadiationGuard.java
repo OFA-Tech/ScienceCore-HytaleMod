@@ -6,7 +6,8 @@ import net.ofatech.sciencecore.domain.model.PlayerId;
 /**
  * Offered by a mod that protects players from each other, for example members of one group. Offer it through a ControlCore
  * link. It is asked only while the server's setting "Sources hurt" is "Where PvP is on", about once a second for each player
- * and owner, on the thread of the player's world. One refusal is enough, and a guard that fails counts as one.
+ * and owner, and for each dose that a mod gives in an owner's name, on the thread of the player's world. One refusal is
+ * enough, and a guard that fails counts as one.
  *
  * @since API 1.1.0
  */

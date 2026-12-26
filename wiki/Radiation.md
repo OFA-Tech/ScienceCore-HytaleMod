@@ -68,4 +68,6 @@ Admins find them in ControlCore's settings.
 | Where PvP is on | Others only if the world has PvP on, the claim they stand in does not protect them, and no other mod does. A claim protects from sources of players who may not build there. If the owner is not known, as on the ground and in containers, it protects those who may build there |
 | Only their owner | Only who carries or placed the source. What lies on the ground or in containers gives no dose |
 
+A dose that another mod gives in a player's name, such as a spell, follows the same choice.
+
 Admins can also see and change doses, see [Commands and permissions](Commands-and-Permissions).

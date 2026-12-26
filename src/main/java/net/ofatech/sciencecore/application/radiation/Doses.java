@@ -26,6 +26,7 @@ public final class Doses {
     static final double MOST_QUICK = 1000;
 
     private final RadiationService radiation;
+    private final Harm harm;
     private final Players players;
     private final Permissions permissions;
     private final ChangeHistory history;
@@ -34,12 +35,14 @@ public final class Doses {
 
     public Doses(
             RadiationService radiation,
+            Harm harm,
             Players players,
             Permissions permissions,
             ChangeHistory history,
             EventPublisher publisher,
             Log log) {
         this.radiation = radiation;
+        this.harm = harm;
         this.players = players;
         this.permissions = permissions;
         this.history = history;
@@ -80,6 +83,27 @@ public final class Doses {
             radiation.add(player, gray);
             log.debug(modId + " gave " + found.name() + " " + number(gray) + " Gy");
             return null;
+        });
+    }
+
+    public Result<Void> add(
+            String modId, PlayerId player, double gray, Optional<PlayerId> owner, Optional<PlayerId> who) {
+        Guard.notBlank(modId, "modId");
+        return allowed(player, who, gray > 0 && gray <= MOST_QUICK, MOST_QUICK).flatMap(found -> {
+            if (!harm.allows(player, owner)) {
+                return Result.failure(Error.forbidden(
+                        "Radiation.Protected",
+                        Text.key(
+                                "sciencecore.errors.radiation.protected",
+                                "No dose was given. This server protects that player from it.")));
+            }
+            radiation.add(player, gray);
+            String cause = owner.map(id -> players.find(id)
+                            .map(PlayerInfo::name)
+                            .orElse(id.value().toString()))
+                    .orElse("unknown");
+            log.debug(modId + " gave " + found.name() + " " + number(gray) + " Gy, caused by " + cause);
+            return Result.success();
         });
     }
 

@@ -138,12 +138,30 @@ public interface RadiationApi {
      * is switched off, in the 60 seconds after a respawn, and for whoever cannot be hurt, such as in creative mode. It is
      * still a success then; read the dose to know.
      *
+     * <p>The setting "Sources hurt" does not limit it, because it does not say whose dose it is. If a player causes it, such as
+     * with a spell, use {@link #add(String, PlayerId, double, Optional)}.
+     *
      * @param modId the mod that gives it, for the log
      * @param player the player
      * @param gray above 0, at most 1000
      * @return success, or an error such as {@code Radiation.BadNumber}
      */
     Result<Void> add(String modId, PlayerId player, double gray);
+
+    /**
+     * The same for a dose that somebody causes, such as a spell or a thrown item. The setting "Sources hurt" decides whether
+     * it counts, as for a block that the owner placed. If it does not, nothing is given and the error is
+     * {@code Radiation.Protected}. Where PvP has to be on, that is also so until the player has been in the world for a second.
+     *
+     * <p>Call it on the thread of the player's world: claims and the {@link RadiationGuard}s of other mods may be asked.
+     *
+     * @param modId the mod that gives it, for the log
+     * @param player the player who gets the dose
+     * @param gray above 0, at most 1000
+     * @param owner who causes it; empty if you do not know. Without it nobody is hurt while only owners are
+     * @return success, or an error such as {@code Radiation.Protected} or {@code Radiation.BadNumber}
+     */
+    Result<Void> add(String modId, PlayerId player, double gray, Optional<PlayerId> owner);
 
     /**
      * Works like medicine: each one takes the quick dose down to the next milder row. The slow dose stays.
