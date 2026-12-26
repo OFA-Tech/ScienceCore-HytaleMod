@@ -1,5 +1,6 @@
 package net.ofatech.sciencecore.domain.science;
 
+import java.util.EnumSet;
 import java.util.Locale;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
@@ -86,7 +87,60 @@ public enum Unit {
     /** 1 000 000 J/kg. */
     MEGAJOULE_PER_KILOGRAM(Quantity.HEAT_PER_MASS, "MJ/kg", 1e6),
     /** The British thermal unit of the International Table per pound: 2 326 J/kg. */
-    BTU_PER_POUND(Quantity.HEAT_PER_MASS, "Btu/lb", 2326);
+    BTU_PER_POUND(Quantity.HEAT_PER_MASS, "Btu/lb", 2326),
+
+    SQUARE_METRE(Quantity.AREA, "m²", 1),
+    SQUARE_CENTIMETRE(Quantity.AREA, "cm²", 1e-4),
+    SQUARE_KILOMETRE(Quantity.AREA, "km²", 1e6),
+    HECTARE(Quantity.AREA, "ha", 1e4),
+    /** The acre of the U.S. survey foot. */
+    ACRE(Quantity.AREA, "acre", 4_046.873),
+    SQUARE_FOOT(Quantity.AREA, "ft²", 0.09290304),
+
+    CUBIC_METRE(Quantity.VOLUME, "m³", 1),
+    LITRE(Quantity.VOLUME, "L", 1e-3),
+    MILLILITRE(Quantity.VOLUME, "mL", 1e-6),
+    US_GALLON(Quantity.VOLUME, "US gal", 3.785412e-3),
+    UK_GALLON(Quantity.VOLUME, "UK gal", 4.54609e-3),
+    CUBIC_FOOT(Quantity.VOLUME, "ft³", 0.02831685),
+    /** 42 US gallons of oil. */
+    BARREL(Quantity.VOLUME, "bbl", 0.1589873),
+
+    METRE_PER_SECOND(Quantity.SPEED, "m/s", 1),
+    KILOMETRE_PER_HOUR(Quantity.SPEED, "km/h", 1.0 / 3.6),
+    MILE_PER_HOUR(Quantity.SPEED, "mi/h", 0.44704),
+    KNOT(Quantity.SPEED, "kn", 0.5144444),
+
+    METRE_PER_SECOND_SQUARED(Quantity.ACCELERATION, "m/s²", 1),
+    /** Symbol gₙ, so it does not look like the gram. */
+    STANDARD_GRAVITY(Quantity.ACCELERATION, "gₙ", Constants.STANDARD_GRAVITY),
+
+    KILOGRAM_PER_CUBIC_METRE(Quantity.DENSITY, "kg/m³", 1),
+    GRAM_PER_CUBIC_CENTIMETRE(Quantity.DENSITY, "g/cm³", 1e3),
+    POUND_PER_CUBIC_FOOT(Quantity.DENSITY, "lb/ft³", 16.01846),
+
+    CUBIC_METRE_PER_SECOND(Quantity.VOLUME_FLOW, "m³/s", 1),
+    LITRE_PER_SECOND(Quantity.VOLUME_FLOW, "L/s", 1e-3),
+    LITRE_PER_MINUTE(Quantity.VOLUME_FLOW, "L/min", 1e-3 / 60),
+    CUBIC_FOOT_PER_MINUTE(Quantity.VOLUME_FLOW, "ft³/min", 4.719474e-4),
+
+    KILOGRAM_PER_SECOND(Quantity.MASS_FLOW, "kg/s", 1),
+    TONNE_PER_HOUR(Quantity.MASS_FLOW, "t/h", 1e3 / 3600),
+
+    NEWTON(Quantity.FORCE, "N", 1),
+    KILONEWTON(Quantity.FORCE, "kN", 1e3),
+    KILOGRAM_FORCE(Quantity.FORCE, "kgf", Constants.STANDARD_GRAVITY),
+    POUND_FORCE(Quantity.FORCE, "lbf", 4.448222),
+
+    NEWTON_METRE(Quantity.TORQUE, "N·m", 1),
+    POUND_FORCE_FOOT(Quantity.TORQUE, "lbf·ft", 1.355818),
+
+    RADIAN_PER_SECOND(Quantity.ANGULAR_SPEED, "rad/s", 1),
+    REVOLUTION_PER_MINUTE(Quantity.ANGULAR_SPEED, "rpm", 2 * Math.PI / 60),
+
+    RADIAN(Quantity.ANGLE, "rad", 1),
+    DEGREE(Quantity.ANGLE, "°", Math.PI / 180),
+    REVOLUTION(Quantity.ANGLE, "rev", 2 * Math.PI);
 
     /** What a unit measures. */
     public enum Quantity {
@@ -107,8 +161,35 @@ public enum Unit {
         /** Not below 0: joule per kilogram and kelvin. */
         SPECIFIC_HEAT,
         /** Not below 0: heat to warm, melt or boil each kilogram. */
-        HEAT_PER_MASS
+        HEAT_PER_MASS,
+        AREA,
+        VOLUME,
+        SPEED,
+        ACCELERATION,
+        DENSITY,
+        /** May be below 0: flow the other way. */
+        VOLUME_FLOW,
+        /** May be below 0: flow the other way. */
+        MASS_FLOW,
+        FORCE,
+        TORQUE,
+        ANGULAR_SPEED,
+        ANGLE
     }
+
+    /** Kinds that may be below 0. Every other kind stops at 0. */
+    private static final EnumSet<Quantity> MAY_BE_BELOW_ZERO = EnumSet.of(
+            Quantity.ENERGY,
+            Quantity.POWER,
+            Quantity.TEMPERATURE_DIFFERENCE,
+            Quantity.SPEED,
+            Quantity.ACCELERATION,
+            Quantity.VOLUME_FLOW,
+            Quantity.MASS_FLOW,
+            Quantity.FORCE,
+            Quantity.TORQUE,
+            Quantity.ANGULAR_SPEED,
+            Quantity.ANGLE);
 
     private final Quantity quantity;
     private final String symbol;
@@ -169,8 +250,6 @@ public enum Unit {
 
     private double checked(double si) {
         String name = quantity.name().toLowerCase(Locale.ROOT);
-        return quantity == Quantity.ENERGY || quantity == Quantity.POWER || quantity == Quantity.TEMPERATURE_DIFFERENCE
-                ? Guard.finite(si, name)
-                : Guard.zeroOrMore(si, name);
+        return MAY_BE_BELOW_ZERO.contains(quantity) ? Guard.finite(si, name) : Guard.zeroOrMore(si, name);
     }
 }

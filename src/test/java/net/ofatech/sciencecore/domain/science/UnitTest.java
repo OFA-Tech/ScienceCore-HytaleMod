@@ -1,10 +1,14 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Arrays;
+import java.util.EnumSet;
 import net.ofatech.sciencecore.domain.guard.DomainException;
+import net.ofatech.sciencecore.domain.science.Unit.Quantity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -158,5 +162,155 @@ class UnitTest {
     void specificHeatStaysApartFromTemperature() {
         assertThatThrownBy(() -> Unit.JOULE_PER_KILOGRAM_KELVIN.to(Unit.KELVIN, 1))
                 .isInstanceOf(DomainException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "SQUARE_METRE, AREA, m², 1",
+        "SQUARE_CENTIMETRE, AREA, cm², 0.0001",
+        "SQUARE_KILOMETRE, AREA, km², 1000000",
+        "HECTARE, AREA, ha, 10000",
+        "ACRE, AREA, acre, 4046.873",
+        "SQUARE_FOOT, AREA, ft², 0.09290304",
+        "CUBIC_METRE, VOLUME, m³, 1",
+        "LITRE, VOLUME, L, 0.001",
+        "MILLILITRE, VOLUME, mL, 0.000001",
+        "US_GALLON, VOLUME, US gal, 0.003785412",
+        "UK_GALLON, VOLUME, UK gal, 0.00454609",
+        "CUBIC_FOOT, VOLUME, ft³, 0.02831685",
+        "BARREL, VOLUME, bbl, 0.1589873",
+        "METRE_PER_SECOND, SPEED, m/s, 1",
+        "KILOMETRE_PER_HOUR, SPEED, km/h, 0.2777777777777778",
+        "MILE_PER_HOUR, SPEED, mi/h, 0.44704",
+        "KNOT, SPEED, kn, 0.5144444",
+        "METRE_PER_SECOND_SQUARED, ACCELERATION, m/s², 1",
+        "STANDARD_GRAVITY, ACCELERATION, gₙ, 9.80665",
+        "KILOGRAM_PER_CUBIC_METRE, DENSITY, kg/m³, 1",
+        "GRAM_PER_CUBIC_CENTIMETRE, DENSITY, g/cm³, 1000",
+        "POUND_PER_CUBIC_FOOT, DENSITY, lb/ft³, 16.01846",
+        "CUBIC_METRE_PER_SECOND, VOLUME_FLOW, m³/s, 1",
+        "LITRE_PER_SECOND, VOLUME_FLOW, L/s, 0.001",
+        "LITRE_PER_MINUTE, VOLUME_FLOW, L/min, 0.00001666666666666667",
+        "CUBIC_FOOT_PER_MINUTE, VOLUME_FLOW, ft³/min, 0.0004719474",
+        "KILOGRAM_PER_SECOND, MASS_FLOW, kg/s, 1",
+        "TONNE_PER_HOUR, MASS_FLOW, t/h, 0.2777777777777778",
+        "NEWTON, FORCE, N, 1",
+        "KILONEWTON, FORCE, kN, 1000",
+        "KILOGRAM_FORCE, FORCE, kgf, 9.80665",
+        "POUND_FORCE, FORCE, lbf, 4.448222",
+        "NEWTON_METRE, TORQUE, N·m, 1",
+        "POUND_FORCE_FOOT, TORQUE, lbf·ft, 1.355818",
+        "RADIAN_PER_SECOND, ANGULAR_SPEED, rad/s, 1",
+        "REVOLUTION_PER_MINUTE, ANGULAR_SPEED, rpm, 0.1047197551196598",
+        "RADIAN, ANGLE, rad, 1",
+        "DEGREE, ANGLE, °, 0.0174532925199433",
+        "REVOLUTION, ANGLE, rev, 6.283185307179586"
+    })
+    void everydayUnitsHaveTheirQuantitySymbolAndFactor(Unit unit, Quantity quantity, String symbol, double factor) {
+        assertThat(unit.quantity()).isEqualTo(quantity);
+        assertThat(unit.symbol()).isEqualTo(symbol);
+        assertThat(unit.toSi(1)).isCloseTo(factor, within(factor * 1e-12));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Quantity.class)
+    void eachQuantityAppliesItsSignRule(Quantity quantity) {
+        var signed = EnumSet.of(
+                Quantity.ENERGY,
+                Quantity.POWER,
+                Quantity.TEMPERATURE_DIFFERENCE,
+                Quantity.SPEED,
+                Quantity.ACCELERATION,
+                Quantity.VOLUME_FLOW,
+                Quantity.MASS_FLOW,
+                Quantity.FORCE,
+                Quantity.TORQUE,
+                Quantity.ANGULAR_SPEED,
+                Quantity.ANGLE);
+        var nonnegative = EnumSet.of(
+                Quantity.TEMPERATURE,
+                Quantity.PRESSURE,
+                Quantity.LENGTH,
+                Quantity.MASS,
+                Quantity.TIME,
+                Quantity.ABSORBED_DOSE,
+                Quantity.DOSE_EQUIVALENT,
+                Quantity.ACTIVITY,
+                Quantity.SPECIFIC_HEAT,
+                Quantity.HEAT_PER_MASS,
+                Quantity.AREA,
+                Quantity.VOLUME,
+                Quantity.DENSITY);
+        assertThat(signed.contains(quantity) ^ nonnegative.contains(quantity))
+                .as("%s belongs in exactly one sign list", quantity)
+                .isTrue();
+
+        Unit si = Arrays.stream(Unit.values())
+                .filter(unit -> unit.quantity() == quantity)
+                .findFirst()
+                .orElseThrow();
+        if (signed.contains(quantity)) {
+            assertThatCode(() -> {
+                        assertThat(si.toSi(-1)).isEqualTo(-1);
+                        assertThat(si.fromSi(-1)).isEqualTo(-1);
+                    })
+                    .doesNotThrowAnyException();
+        } else {
+            assertThatThrownBy(() -> si.toSi(-1)).isInstanceOf(DomainException.class);
+            assertThatThrownBy(() -> si.fromSi(-1)).isInstanceOf(DomainException.class);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Unit.class)
+    void refusesNonFiniteValues(Unit unit) {
+        for (double value : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> unit.toSi(value)).isInstanceOf(DomainException.class);
+            assertThatThrownBy(() -> unit.fromSi(value)).isInstanceOf(DomainException.class);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "NEWTON_METRE, JOULE",
+        "RADIAN_PER_SECOND, BECQUEREL",
+        "CUBIC_METRE, KILOGRAM",
+        "KILOGRAM_PER_CUBIC_METRE, KILOGRAM",
+        "METRE_PER_SECOND, METRE_PER_SECOND_SQUARED"
+    })
+    void refusesEverydayUnitsOfDifferentQuantities(Unit first, Unit second) {
+        assertThatThrownBy(() -> first.to(second, 1)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> second.to(first, 1)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void forceTimesLengthHasTheSameNumberAsTorque() {
+        double joules = Unit.POUND_FORCE.toSi(1) * Unit.FOOT.toSi(1);
+        assertThat(joules).isCloseTo(Unit.POUND_FORCE_FOOT.toSi(1), within(joules * 1e-7));
+    }
+
+    @Test
+    void oneHundredKilometresPerHourInMetresPerSecond() {
+        assertThat(Unit.KILOMETRE_PER_HOUR.to(Unit.METRE_PER_SECOND, 100)).isCloseTo(27.7778, within(0.00005));
+    }
+
+    @Test
+    void oneRpmGivesTwoPiRadiansInSixtySeconds() {
+        assertThat(Unit.REVOLUTION_PER_MINUTE.toSi(1) * 60).isCloseTo(2 * Math.PI, within(1e-12));
+    }
+
+    @Test
+    void petroleumBarrelIsFortyTwoUsGallonsWithinRounding() {
+        assertThat(Unit.BARREL.to(Unit.US_GALLON, 1)).isCloseTo(42, within(42e-6));
+    }
+
+    @Test
+    void onlyTemperatureDifferencesShareSymbols() {
+        assertThat(Arrays.stream(Unit.values())
+                        .filter(unit -> unit != Unit.KELVIN_DIFFERENCE
+                                && unit != Unit.CELSIUS_DIFFERENCE
+                                && unit != Unit.FAHRENHEIT_DIFFERENCE)
+                        .map(Unit::symbol))
+                .doesNotHaveDuplicates();
     }
 }

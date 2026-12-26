@@ -191,6 +191,21 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Radiation | `GRAY`, `SIEVERT`, `BECQUEREL` — gray and sievert never convert into each other |
 | Specific heat | `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT` |
 | Heat per kilogram | `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND` — J/kg, like the gray, but never the same as one |
+| Area | `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT` |
+| Volume | `CUBIC_METRE`, `LITRE`, `MILLILITRE`, `US_GALLON`, `UK_GALLON`, `CUBIC_FOOT`, `BARREL` |
+| Speed | `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT` |
+| Acceleration | `METRE_PER_SECOND_SQUARED`, `STANDARD_GRAVITY`; its symbol is `gₙ`, not the gram's `g` |
+| Density | `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT` |
+| Volume flow | `CUBIC_METRE_PER_SECOND`, `LITRE_PER_SECOND`, `LITRE_PER_MINUTE`, `CUBIC_FOOT_PER_MINUTE` |
+| Mass flow | `KILOGRAM_PER_SECOND`, `TONNE_PER_HOUR` |
+| Force | `NEWTON`, `KILONEWTON`, `KILOGRAM_FORCE`, `POUND_FORCE` |
+| Torque | `NEWTON_METRE`, `POUND_FORCE_FOOT`; N·m as torque, never energy (J) |
+| Angular speed | `RADIAN_PER_SECOND`, `REVOLUTION_PER_MINUTE`; rad/s, never activity (Bq) |
+| Angle | `RADIAN`, `DEGREE`, `REVOLUTION` |
+
+Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
+may be below 0. Every other kind stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do
+angular speed and activity.
 
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays

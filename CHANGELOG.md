@@ -66,3 +66,6 @@
   Publication 811, appendix B.8. A temperature difference may be below 0 and never converts to a temperature; heat per
   kilogram stays separate from the gray, although both are J/kg.
 - A wiki for server owners, players and mod authors, kept in step with the code by tests.
+- Everyday units for area, volume, speed, acceleration, density, volume flow, mass flow, force, torque, angular speed and
+  angle, with factors from NIST Special Publication 811, appendix B.8. Standard gravity is `gₙ` so it does not look like
+  the gram. Torque (N·m) never converts to energy (J), and angular speed (rad/s) never converts to activity (Bq).

@@ -52,6 +52,20 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Radiation: `GRAY`, `SIEVERT`, `BECQUEREL`. They do not convert into each other
 - Specific heat: `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT`
 - Heat to warm, melt or boil each kilogram: `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND`. J/kg, like the gray, but never the same as one
+- Area: `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT`
+- Volume: `CUBIC_METRE`, `LITRE`, `MILLILITRE`, `US_GALLON`, `UK_GALLON`, `CUBIC_FOOT`, `BARREL`. It never converts to mass
+- Speed: `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT`
+- Acceleration: `METRE_PER_SECOND_SQUARED`, `STANDARD_GRAVITY`. Its symbol is `gₙ`, not the gram's `g`
+- Density: `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT`
+- Volume flow: `CUBIC_METRE_PER_SECOND`, `LITRE_PER_SECOND`, `LITRE_PER_MINUTE`, `CUBIC_FOOT_PER_MINUTE`
+- Mass flow: `KILOGRAM_PER_SECOND`, `TONNE_PER_HOUR`
+- Force: `NEWTON`, `KILONEWTON`, `KILOGRAM_FORCE`, `POUND_FORCE`
+- Torque: `NEWTON_METRE`, `POUND_FORCE_FOOT`. N·m as torque, never energy (J)
+- Angular speed: `RADIAN_PER_SECOND`, `REVOLUTION_PER_MINUTE`. rad/s, never activity (Bq)
+- Angle: `RADIAN`, `DEGREE`, `REVOLUTION`
+
+Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
+may be below 0. Every other kind stops at 0. Torque and energy stay apart, and so do angular speed and activity.
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
 not know a value, skip the calculation. Never pass 0 for it. The
