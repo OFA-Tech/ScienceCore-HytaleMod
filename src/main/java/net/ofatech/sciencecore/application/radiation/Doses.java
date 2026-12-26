@@ -66,6 +66,10 @@ public final class Doses {
         return dose(player, who).map(dose -> healing(player));
     }
 
+    public Result<Boolean> onHold(PlayerId player, Optional<PlayerId> who) {
+        return dose(player, who).map(dose -> radiation.onHold(player));
+    }
+
     Healing healing(PlayerId player) {
         return radiation.healing(player);
     }

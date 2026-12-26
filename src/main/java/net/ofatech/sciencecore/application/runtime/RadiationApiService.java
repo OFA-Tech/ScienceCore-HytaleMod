@@ -64,6 +64,11 @@ public final class RadiationApiService implements RadiationApi {
     }
 
     @Override
+    public Result<Boolean> onHold(PlayerId player) {
+        return doses.onHold(player, who);
+    }
+
+    @Override
     public Optional<Double> placeRate(PlayerId player) {
         return doses.placeRate(player);
     }

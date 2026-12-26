@@ -25,6 +25,7 @@ import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.result.Result;
 import net.ofatech.sciencecore.fakes.ErrorCode;
+import net.ofatech.sciencecore.fakes.FakeBodies;
 import net.ofatech.sciencecore.fakes.FakeHistory.Change;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,48 @@ class RadiationRuntimeTest extends RuntimeTestBase {
 
         assertThat(body.slowed).isTrue();
         assertThat(stages).containsExactly(Stage.BEFORE_SICKNESS, Stage.FIRST_SICKNESS);
+    }
+
+    @Test
+    void otherModsHearWhetherTheSicknessIsOnHold() {
+        FakeBodies.FakeBody body = platform.bodies.of(guest.id());
+        for (double gray : new double[] {0, 5}) {
+            radiation.setQuick(guest.id(), gray);
+            body.canBeHurt = true;
+            platform.bodies.seconds(2);
+            assertThat(radiation.onHold(guest.id()).value()).as(gray + " Gy").isFalse();
+
+            body.canBeHurt = false;
+            platform.bodies.seconds(1);
+            Dose held = dose(guest);
+            platform.bodies.seconds(5);
+            assertThat(radiation.onHold(guest.id()).value()).as(gray + " Gy").isTrue();
+            assertThat(dose(guest)).isEqualTo(held);
+        }
+        assertThat(radiation.actingFor(guest.id()).onHold(guest.id()).value()).isTrue();
+        assertThat(ErrorCode.of(radiation.actingFor(guest.id()).onHold(admin.id())))
+                .isEqualTo("Radiation.Forbidden");
+        assertThat(ErrorCode.of(radiation.onHold(PlayerId.of(UUID.randomUUID()))))
+                .isEqualTo("Radiation.NotOnline");
+
+        body.canBeHurt = true;
+        platform.bodies.seconds(1);
+        assertThat(radiation.onHold(guest.id()).value()).isFalse();
+    }
+
+    @Test
+    void theHoldIsStillRightWhileRadiationIsOff() {
+        FakeBodies.FakeBody body = platform.bodies.of(guest.id());
+        platform.bodies.seconds(1);
+        platform.radiation.on = false;
+
+        body.canBeHurt = false;
+        platform.bodies.seconds(1);
+        assertThat(radiation.onHold(guest.id()).value()).isTrue();
+
+        body.canBeHurt = true;
+        platform.bodies.seconds(1);
+        assertThat(radiation.onHold(guest.id()).value()).isFalse();
     }
 
     @Test

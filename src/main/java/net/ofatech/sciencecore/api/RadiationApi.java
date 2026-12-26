@@ -49,6 +49,17 @@ public interface RadiationApi {
     Result<Healing> healing(PlayerId player);
 
     /**
+     * Whether radiation sickness stands still for a player now because nothing can hurt them: creative mode, spawn
+     * protection, a zone or world without damage and the like. Also told for a player who is not sick, so that your mod can
+     * hold its own time with it. Looked at once a second, so it can be a second old, and is false in the first second after
+     * a player joins. It says nothing about radiation being switched off or about death.
+     *
+     * @param player the player
+     * @return whether it is on hold, or an error such as {@code Radiation.Forbidden}
+     */
+    Result<Boolean> onHold(PlayerId player);
+
+    /**
      * The real dose rate where a player is, before suit and race.
      *
      * @param player the player

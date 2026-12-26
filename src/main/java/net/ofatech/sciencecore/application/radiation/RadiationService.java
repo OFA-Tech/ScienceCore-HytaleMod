@@ -74,7 +74,9 @@ public final class RadiationService {
             State known = players.get(player);
             if (known != null) {
                 Optional<DomainEvent> dosing;
+                boolean canBeHurt = body.canBeHurt();
                 synchronized (known) {
+                    known.canBeHurt = canBeHurt;
                     known.adding = Adding.NOTHING;
                     known.comingIn = false;
                     dosing = known.dosing(player);
@@ -142,6 +144,14 @@ public final class RadiationService {
         State state = state(player);
         synchronized (state) {
             return state.canBeHurt ? state.dose.healing() : Healing.FULL;
+        }
+    }
+
+    /** Whether nothing could hurt the player in their last second, sick or not. */
+    public boolean onHold(PlayerId player) {
+        State state = state(player);
+        synchronized (state) {
+            return !state.canBeHurt;
         }
     }
 

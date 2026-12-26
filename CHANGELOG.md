@@ -40,6 +40,7 @@
   (`barFall`), both at the server's current settings.
 - Mods hear when a player takes medicine against radiation sickness (`RadiationTreated`) and can read whether the present
   sickness was treated (`Dose.treated()`), also after a restart. Mods can add a line to a player's dose screen (`RadiationNote`).
+- Mods can read whether a player's radiation sickness is on hold because nothing can hurt them (`onHold`).
 - **Release it together with TechnicalCore's radiation medicine.** Hytale's thorium ores and thorium bar now make players
   sick, and can kill, when they are carried, on the ground nearby or in a container nearby. ScienceCore has no medicine of
   its own. Thorium armor, tools and weapons give off nothing unless an admin switches it on.
