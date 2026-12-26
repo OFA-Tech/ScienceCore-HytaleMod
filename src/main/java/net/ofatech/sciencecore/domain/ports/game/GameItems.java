@@ -20,6 +20,9 @@ public interface GameItems {
     /** Armour, tools and weapons of a radioactive metal: the material id by item id. */
     Map<String, String> gear();
 
+    /** The translation key of an item's name; empty if there is no such item. */
+    Optional<String> nameKey(String itemId);
+
     /**
      * Marks the items of every mod, so recipes at the game's own workbenches can ask for a material. The function is
      * asked once the server has started and again for items that are loaded later.

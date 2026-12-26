@@ -12,7 +12,6 @@ import net.ofatech.sciencecore.domain.ports.command.ArgType;
 import net.ofatech.sciencecore.domain.ports.command.CommandContext;
 import net.ofatech.sciencecore.domain.ports.command.CommandSpec;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
-import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.result.Error;
 import net.ofatech.sciencecore.domain.result.Result;
 
@@ -20,12 +19,12 @@ import net.ofatech.sciencecore.domain.result.Result;
 public final class DoseSetCommand implements ModCommand {
 
     private final Doses doses;
-    private final RadiationSettings settings;
+    private final RadiationWords words;
     private final Texts texts;
 
-    public DoseSetCommand(Doses doses, RadiationSettings settings, Texts texts) {
+    public DoseSetCommand(Doses doses, RadiationWords words, Texts texts) {
         this.doses = doses;
-        this.settings = settings;
+        this.words = words;
         this.texts = texts;
     }
 
@@ -51,7 +50,6 @@ public final class DoseSetCommand implements ModCommand {
                         "Radiation.BadKind",
                         Text.key("sciencecore.errors.radiation.bad_kind", "Write quick or slow.")));
         };
-        return result.flatMap(
-                done -> new RadiationWords(doses, settings).reply(player, who, texts.forSender(context.sender())));
+        return result.flatMap(done -> words.reply(player, who, texts.forSender(context.sender())));
     }
 }

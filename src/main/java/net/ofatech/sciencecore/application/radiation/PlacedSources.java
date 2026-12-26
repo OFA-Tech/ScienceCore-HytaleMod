@@ -3,12 +3,14 @@ package net.ofatech.sciencecore.application.radiation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
+import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.ports.game.Worlds;
@@ -17,7 +19,12 @@ import net.ofatech.sciencecore.domain.ports.mods.ModLookup;
 /** The loaded blocks that mods say give off radiation. Safe to use from any thread. */
 public final class PlacedSources {
 
-    public record Placed(BlockSpot spot, Emission emission) {}
+    /**
+     * @param itemId empty if it is not known
+     * @param owner empty if it is not known
+     */
+    public record Placed(
+            BlockSpot spot, Emission emission, Reaching.From from, String itemId, Optional<PlayerId> owner) {}
 
     /** @param rate Gy per hour at the place that was asked for, with nothing in between */
     public record Near(Placed source, double rate) {}
@@ -53,14 +60,15 @@ public final class PlacedSources {
         this.worlds = worlds;
     }
 
-    public Subscription place(String modId, BlockSpot spot, Emission emission) {
+    public Subscription place(String modId, BlockSpot spot, Emission emission, Optional<PlayerId> owner) {
         Guard.notNull(spot, "spot");
+        Guard.notNull(owner, "owner");
         Guard.aboveZero(Guard.notNull(emission, "emission").grayPerHour(), "grayPerHour");
         if (!mods.isLoaded(Guard.notBlank(modId, "modId"))) {
             throw new DomainException("no loaded mod is called '" + modId + "'. Use Group:Name of its manifest");
         }
         Cell cell = Cell.of(spot);
-        Entry entry = new Entry(modId, new Placed(spot, emission));
+        Entry entry = new Entry(modId, new Placed(spot, emission, Reaching.From.BLOCK, "", owner));
         cells.compute(cell, (key, there) -> {
             Map<BlockSpot, Entry> sources = there == null ? new ConcurrentHashMap<>() : there;
             sources.put(spot, entry);

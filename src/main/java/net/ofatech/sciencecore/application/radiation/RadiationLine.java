@@ -14,12 +14,15 @@ public final class RadiationLine {
 
     private final RadiationService radiation;
     private final RadiationSettings settings;
+    private final RadiationWords words;
     private final DoseLine line;
     private final Texts texts;
 
-    public RadiationLine(RadiationService radiation, RadiationSettings settings, DoseLine line, Texts texts) {
+    public RadiationLine(
+            RadiationService radiation, RadiationSettings settings, RadiationWords words, DoseLine line, Texts texts) {
         this.radiation = radiation;
         this.settings = settings;
+        this.words = words;
         this.line = line;
         this.texts = texts;
     }
@@ -31,26 +34,37 @@ public final class RadiationLine {
     private Optional<String> text(PlayerId player) {
         Dose dose = radiation.dose(player);
         var tr = texts.forPlayer(Optional.of(player));
+        Optional<String> source = words.adding(player, tr).stream().findFirst();
         if (dose.stage() != Stage.NONE) {
-            return Optional.of(tr.translate(Text.key("sciencecore.radiation.line.sick", "Radiation: {stage}, {time}")
-                    .with(
-                            "stage",
-                            tr.translate(RadiationWords.stage(dose.stage())),
-                            "time",
-                            RadiationWords.time(dose.stageLeft()))));
+            Text sick = source.isEmpty()
+                    ? Text.key("sciencecore.radiation.line.sick", "Radiation: {stage}, {time}")
+                    : Text.key(
+                                    "sciencecore.radiation.line.sick_from",
+                                    "Radiation: {stage}, {time}. Coming in: {source}")
+                            .with("source", source.get());
+            return Optional.of(tr.translate(sick.with(
+                    "stage",
+                    tr.translate(RadiationWords.stage(dose.stage())),
+                    "time",
+                    RadiationWords.time(dose.stageLeft()))));
         }
         if (!radiation.comingIn(player)) {
             return Optional.empty();
         }
-        return Optional.of(tr.translate(Text.key(
+        Text comingIn = source.isEmpty()
+                ? Text.key(
                         "sciencecore.radiation.line.coming_in",
                         "Radiation is coming in: {quick} Gy, {now} of {most} mSv")
-                .with(
-                        "quick",
-                        Doses.number(dose.quick()),
-                        "now",
-                        Doses.number(dose.bar()),
-                        "most",
-                        Doses.number(Dose.FULL_BAR))));
+                : Text.key(
+                                "sciencecore.radiation.line.coming_in_from",
+                                "Radiation is coming in from {source}: {quick} Gy, {now} of {most} mSv")
+                        .with("source", source.get());
+        return Optional.of(tr.translate(comingIn.with(
+                "quick",
+                Doses.number(dose.quick()),
+                "now",
+                Doses.number(dose.bar()),
+                "most",
+                Doses.number(Dose.FULL_BAR))));
     }
 }

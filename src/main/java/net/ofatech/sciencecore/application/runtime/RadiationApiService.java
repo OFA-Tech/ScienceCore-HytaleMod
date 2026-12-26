@@ -65,8 +65,8 @@ public final class RadiationApiService implements RadiationApi {
     }
 
     @Override
-    public Subscription placeSource(String modId, BlockSpot spot, Emission emission) {
-        return placed.place(modId, spot, emission);
+    public Subscription placeSource(String modId, BlockSpot spot, Emission emission, Optional<PlayerId> owner) {
+        return placed.place(modId, spot, emission, owner);
     }
 
     @Override

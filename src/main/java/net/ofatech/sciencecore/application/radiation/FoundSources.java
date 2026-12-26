@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -39,7 +40,8 @@ public final class FoundSources {
         List<PlacedSources.Near> near = new ArrayList<>();
         for (Bodies.Dropped stack : dropped) {
             sources.ofItem(stack.itemId()).ifPresent(emission -> {
-                var source = new PlacedSources.Placed(stack.spot(), emission);
+                var source = new PlacedSources.Placed(
+                        stack.spot(), emission, Reaching.From.GROUND, stack.itemId(), Optional.empty());
                 double rate = emission.at(PlacedSources.distance(stack.spot(), eyes.x(), eyes.y(), eyes.z()));
                 if (rate > 0) {
                     near.add(new PlacedSources.Near(source, rate));

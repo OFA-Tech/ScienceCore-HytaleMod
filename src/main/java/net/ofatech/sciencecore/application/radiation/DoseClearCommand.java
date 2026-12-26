@@ -10,19 +10,18 @@ import net.ofatech.sciencecore.domain.ports.command.ArgType;
 import net.ofatech.sciencecore.domain.ports.command.CommandContext;
 import net.ofatech.sciencecore.domain.ports.command.CommandSpec;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
-import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.result.Result;
 
 @AutoService(ModCommand.class)
 public final class DoseClearCommand implements ModCommand {
 
     private final Doses doses;
-    private final RadiationSettings settings;
+    private final RadiationWords words;
     private final Texts texts;
 
-    public DoseClearCommand(Doses doses, RadiationSettings settings, Texts texts) {
+    public DoseClearCommand(Doses doses, RadiationWords words, Texts texts) {
         this.doses = doses;
-        this.settings = settings;
+        this.words = words;
         this.texts = texts;
     }
 
@@ -38,7 +37,6 @@ public final class DoseClearCommand implements ModCommand {
         PlayerInfo player = context.player("player");
         Optional<PlayerId> who = context.sender().player().map(PlayerInfo::id);
         return doses.clear(player.id(), who)
-                .flatMap(done ->
-                        new RadiationWords(doses, settings).reply(player, who, texts.forSender(context.sender())));
+                .flatMap(done -> words.reply(player, who, texts.forSender(context.sender())));
     }
 }

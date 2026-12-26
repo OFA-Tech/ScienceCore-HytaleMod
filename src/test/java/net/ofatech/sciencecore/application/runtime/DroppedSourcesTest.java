@@ -6,12 +6,14 @@ import static org.assertj.core.api.Assertions.within;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import net.ofatech.sciencecore.application.event.DomainEventBus;
 import net.ofatech.sciencecore.application.materials.MaterialService;
 import net.ofatech.sciencecore.application.radiation.Exposure;
 import net.ofatech.sciencecore.application.radiation.PlacedSources;
+import net.ofatech.sciencecore.application.radiation.Reaching;
 import net.ofatech.sciencecore.application.radiation.Sources;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
@@ -56,7 +58,7 @@ class DroppedSourcesTest {
     }
 
     private double rate() {
-        return Emission.together(exposure.reaching(body)).values().stream()
+        return Emission.together(Reaching.emissions(exposure.reaching(body))).values().stream()
                 .mapToDouble(Double::doubleValue)
                 .sum();
     }
@@ -95,7 +97,7 @@ class DroppedSourcesTest {
     void carriedPlacedAndDroppedSourcesShareTheEightStrongest() {
         body.carried = Collections.nCopies(3, "Ore_Thorium");
         body.dropped = Collections.nCopies(20, thorium(1));
-        placed.place("Mine:MyMod", new BlockSpot("home", 2, 64, 0), Emission.game(Emission.GAMMA, 4));
+        placed.place("Mine:MyMod", new BlockSpot("home", 2, 64, 0), Emission.game(Emission.GAMMA, 4), Optional.empty());
 
         assertThat(rate()).isCloseTo(1 + 7 * 0.1, within(1e-9));
     }

@@ -30,6 +30,10 @@ no medicine yet: it comes with another mod, TechnicalCore.
 The sickness waits while a player cannot be hurt, for example in creative mode, and goes on afterwards. After a death both
 doses are gone, and for a minute no new dose comes in.
 
+The screen names what adds dose, but not where it is. For server owners, the first dose from a source that the player does
+not carry or own is written to the server log with the place, and with the owner if the source's mod names one. Each source
+is written once for as long as the player stays, and at most one line a minute for each player.
+
 ## The slow dose
 
 It comes from places, such as other planets, and is counted in millisievert (mSv). Another mod has to know how strong the

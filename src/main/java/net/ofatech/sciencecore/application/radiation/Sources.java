@@ -19,6 +19,9 @@ import net.ofatech.sciencecore.domain.ports.game.GameItems;
 /** What materials and items give off. Empty means unknown. */
 public final class Sources {
 
+    /** A stack that gives off something. */
+    public record Stack(String itemId, Emission emission) {}
+
     private static final String OURS = "sciencecore";
 
     private final AddonTable<Emission> ofMaterials;
@@ -62,10 +65,10 @@ public final class Sources {
     }
 
     /** What these stacks give off, one entry for each that is known to give off something. */
-    public List<Emission> of(Collection<String> stacks) {
+    public List<Stack> of(Collection<String> stacks) {
         return stacks.stream()
-                .flatMap(item -> ofItem(item).stream())
-                .filter(emission -> emission.grayPerHour() > 0)
+                .flatMap(item -> ofItem(item).map(emission -> new Stack(item, emission)).stream())
+                .filter(stack -> stack.emission().grayPerHour() > 0)
                 .toList();
     }
 

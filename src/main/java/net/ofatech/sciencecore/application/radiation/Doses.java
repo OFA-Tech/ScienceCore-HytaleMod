@@ -66,6 +66,10 @@ public final class Doses {
         return radiation.healing(player);
     }
 
+    RadiationService.Adding adding(PlayerId player) {
+        return radiation.adding(player);
+    }
+
     public Optional<Double> placeRate(PlayerId player) {
         return radiation.placeRate(player);
     }

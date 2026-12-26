@@ -45,7 +45,7 @@ class RadiationLineRuntimeTest extends RuntimeTestBase {
     void theLineIsThereWhileThePlaceFillsTheBarAndGoesWhenItStops() {
         radiation.setSlow(player.id(), 40);
         platform.radiation.place = Optional.of(MARS);
-        assertThat(afterOneSecond()).startsWith("Radiation is coming in: 0 Gy, 40");
+        assertThat(afterOneSecond()).startsWith("Radiation is coming in from this place: 0 Gy, 40");
 
         platform.radiation.place = Optional.of(0.0);
         assertThat(afterOneSecond()).isEqualTo(NO_LINE);

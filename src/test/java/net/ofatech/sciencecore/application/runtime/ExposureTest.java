@@ -1,16 +1,19 @@
 package net.ofatech.sciencecore.application.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.ofatech.sciencecore.application.event.DomainEventBus;
 import net.ofatech.sciencecore.application.materials.MaterialService;
 import net.ofatech.sciencecore.application.radiation.Exposure;
 import net.ofatech.sciencecore.application.radiation.PlacedSources;
+import net.ofatech.sciencecore.application.radiation.Reaching;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
@@ -45,7 +48,8 @@ class ExposureTest {
     }
 
     private void place(int x, double grayPerHour) {
-        placed.place(MOD, new BlockSpot("home", x, 64, 0), Emission.game(Emission.GAMMA, grayPerHour));
+        placed.place(
+                MOD, new BlockSpot("home", x, 64, 0), Emission.game(Emission.GAMMA, grayPerHour), Optional.empty());
     }
 
     private void wall(int x, String item, boolean full) {
@@ -55,7 +59,7 @@ class ExposureTest {
     /** As for somebody who has just come here. */
     private double rate() {
         exposure.forget(body.player());
-        return Emission.together(exposure.reaching(body)).values().stream()
+        return Emission.together(Reaching.emissions(exposure.reaching(body))).values().stream()
                 .mapToDouble(Double::doubleValue)
                 .sum();
     }
@@ -130,12 +134,34 @@ class ExposureTest {
     }
 
     @Test
+    void everythingThatReachesAPlayerSaysWhatItIsWhereAndWhose() {
+        PlayerId owner = PlayerId.of(UUID.randomUUID());
+        BlockSpot reactor = new BlockSpot("home", 2, 64, 0);
+        BlockSpot ground = new BlockSpot("home", 1, 64, 0);
+        BlockSpot chest = new BlockSpot("home", 0, 64, 1);
+        body.carried = List.of("Ore_Thorium");
+        body.dropped = List.of(new Bodies.Dropped("Ore_Thorium", ground));
+        body.containers = List.of(() -> Optional.of(new Bodies.Contents(chest, List.of("Ore_Thorium"))));
+        body.blocks.put(reactor, new Bodies.Block("Reactor", true, ""));
+        placed.place(MOD, reactor, Emission.game(Emission.GAMMA, 1), Optional.of(owner));
+
+        exposure.reaching(body); // chests are looked into from the next second on
+        assertThat(exposure.reaching(body))
+                .extracting(Reaching::from, Reaching::itemId, Reaching::spot, Reaching::owner)
+                .containsExactlyInAnyOrder(
+                        tuple(Reaching.From.CARRIED, "Ore_Thorium", Optional.empty(), Optional.of(body.player())),
+                        tuple(Reaching.From.GROUND, "Ore_Thorium", Optional.of(ground), Optional.empty()),
+                        tuple(Reaching.From.CONTAINER, "Ore_Thorium", Optional.of(chest), Optional.empty()),
+                        tuple(Reaching.From.BLOCK, "Reactor", Optional.of(reactor), Optional.of(owner)));
+    }
+
+    @Test
     void manySourcesInOnePlaceReadFewBlocks() {
         List<BlockSpot> spots = new ArrayList<>();
         for (int i = 0; i < 1000; i++) {
             spots.add(new BlockSpot("home", 3 + i % 10, 60 + i / 10 % 10, i / 100));
         }
-        spots.forEach(spot -> placed.place(MOD, spot, Emission.game(Emission.GAMMA, 6)));
+        spots.forEach(spot -> placed.place(MOD, spot, Emission.game(Emission.GAMMA, 6), Optional.empty()));
 
         exposure.reaching(body);
         assertThat(body.blockReads).isPositive().isLessThanOrEqualTo(8 * 27);
@@ -158,7 +184,7 @@ class ExposureTest {
         place(4, 8);
         exposure.reaching(body);
         int first = body.blockReads;
-        assertThat(first).isEqualTo(3);
+        assertThat(first).as("3 blocks in between, and the source for its name").isEqualTo(4);
 
         for (int second = 1; second < 5; second++) {
             exposure.reaching(body);
@@ -175,7 +201,8 @@ class ExposureTest {
 
     @Test
     void aSourceThatIsTakenAwayStopsAtOnceAlsoForWhoStandsStill() {
-        var source = placed.place(MOD, new BlockSpot("home", 2, 64, 0), Emission.game(Emission.GAMMA, 6));
+        var source =
+                placed.place(MOD, new BlockSpot("home", 2, 64, 0), Emission.game(Emission.GAMMA, 6), Optional.empty());
         assertThat(rate()).isPositive();
 
         source.close();

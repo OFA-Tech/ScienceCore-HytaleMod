@@ -43,8 +43,16 @@ public final class Exposure {
     }
 
     /** Call it once a second for each player, during their turn. */
-    public List<Emission> reaching(Bodies.Body body) {
-        List<Emission> reaching = new ArrayList<>(sources.of(body.carried()));
+    public List<Reaching> reaching(Bodies.Body body) {
+        List<Reaching> reaching = new ArrayList<>();
+        for (Sources.Stack stack : sources.of(body.carried())) {
+            reaching.add(new Reaching(
+                    stack.emission(),
+                    Reaching.From.CARRIED,
+                    stack.itemId(),
+                    Optional.empty(),
+                    Optional.of(body.player())));
+        }
         Bodies.Eyes eyes = body.eyes();
         List<PlacedSources.Near> candidates = found.near(body, eyes);
         candidates.addAll(placed.near(eyes.world(), eyes.x(), eyes.y(), eyes.z(), MOST_LINES));
@@ -61,14 +69,22 @@ public final class Exposure {
         Set<BlockSpot> lines = new HashSet<>();
         for (PlacedSources.Near candidate : candidates) {
             lines.add(candidate.source().spot());
-            if (lines.size() > MOST_LINES || Emission.full(reaching, candidate.rate())) {
+            if (lines.size() > MOST_LINES || Emission.full(Reaching.emissions(reaching), candidate.rate())) {
                 break;
             }
             double rate = candidate.rate()
                     * before.passes.computeIfAbsent(candidate.source().spot(), spot -> passes(body, spot));
             if (rate > 0) {
-                Emission whole = candidate.source().emission();
-                reaching.add(new Emission(whole.kind(), rate, whole.source()));
+                PlacedSources.Placed source = candidate.source();
+                Emission whole = source.emission();
+                reaching.add(new Reaching(
+                        new Emission(whole.kind(), rate, whole.source()),
+                        source.from(),
+                        source.itemId().isEmpty()
+                                ? before.names.computeIfAbsent(source.spot(), spot -> name(body, spot))
+                                : source.itemId(),
+                        Optional.of(source.spot()),
+                        source.owner()));
             }
         }
         return reaching;
@@ -76,6 +92,10 @@ public final class Exposure {
 
     public void forget(PlayerId player) {
         seen.remove(player);
+    }
+
+    private static String name(Bodies.Body body, BlockSpot spot) {
+        return body.block(spot).map(Bodies.Block::itemId).orElse("");
     }
 
     private double passes(Bodies.Body body, BlockSpot source) {
@@ -106,11 +126,12 @@ public final class Exposure {
         return solid * liquid;
     }
 
-    /** What the blocks in between let through, for as long as the player stands still. */
+    /** What the blocks in between let through and what the sources are called, while the player stands still. */
     private static final class Seen {
 
         private final Bodies.Eyes eyes;
         private final Map<BlockSpot, Double> passes = new HashMap<>();
+        private final Map<BlockSpot, String> names = new HashMap<>();
         private int seconds;
 
         Seen(Bodies.Eyes eyes) {

@@ -29,14 +29,22 @@ final class RadiationPage {
     private final PlayerId viewer;
     private final Doses doses;
     private final RadiationSettings settings;
+    private final RadiationWords words;
     private final Players players;
     private final Translator tr;
     private volatile String chosen;
 
-    RadiationPage(PlayerId viewer, Doses doses, RadiationSettings settings, Players players, Translator tr) {
+    RadiationPage(
+            PlayerId viewer,
+            Doses doses,
+            RadiationSettings settings,
+            RadiationWords words,
+            Players players,
+            Translator tr) {
         this.viewer = viewer;
         this.doses = doses;
         this.settings = settings;
+        this.words = words;
         this.players = players;
         this.tr = tr;
         chosen = id(viewer);
@@ -84,8 +92,7 @@ final class RadiationPage {
     private void show(PlayerId target, Dose dose, List<HubElement> elements) {
         elements.add(HubElement.Progress.of(
                 "progress", Text.key("sciencecore.radiation.bar", "Slow dose in the game"), dose.bar(), Dose.FULL_BAR));
-        new RadiationWords(doses, settings)
-                .lines(target, dose)
+        words.lines(target, dose, tr)
                 .forEach(line -> elements.add(HubElement.Fact.of(line.id(), line.label(), line.value())));
     }
 

@@ -32,13 +32,13 @@ A platform contains translations only, never feature logic.
 | `RadiationAnswers` | `controlcore/ControlCoreRadiationAnswers` | none; ControlCore's links to other mods |
 | `ChangeHistory` | `controlcore/ControlCoreHistory` | none; ControlCore's `HistoryApi` |
 | `MaterialFile` | `infrastructure/persistence/GsonMaterialFile` | none; `materials.json`, kept by ControlCore's `SavesApi` |
-| `Translations` | `infrastructure/i18n/BundledTranslations` | none; the language files in the jar |
+| `Translations` | `i18n/HytaleTranslations`, `infrastructure/i18n/BundledTranslations` | `I18nModule`, for names that are not ours, such as items; our language files in the jar come first |
 | `Clock` | `infrastructure/system/SystemClock` | none |
 
 `bind` also passes on three parts of ControlCore's API as they are: `ClashesApi`, `SavesApi` and `HubPagesApi`.
 ControlCore is required, so it needs no `ModPlatform`.
 
-`PlayerData`, `MaterialFile`, `Translations` and `Clock` are not Hytale code, but `HytalePlatform.bind`
+`PlayerData`, `MaterialFile`, `BundledTranslations` and `Clock` are not Hytale code, but `HytalePlatform.bind`
 creates them because it binds every port and knows the data folder.
 
 ### Updating Hytale

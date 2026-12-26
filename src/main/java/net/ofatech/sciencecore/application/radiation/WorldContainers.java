@@ -50,18 +50,20 @@ final class WorldContainers {
     private void look(Held held, Sources sources) {
         Optional<Bodies.Contents> contents = held.container.look();
         held.spot = contents.map(Bodies.Contents::spot).orElse(null);
-        held.emissions =
+        held.radiating =
                 contents.map(inside -> strongest(sources.of(inside.stacks()))).orElse(List.of());
-        if (held.emissions.isEmpty()) {
+        if (held.radiating.isEmpty()) {
             radiating.remove(held);
         } else {
             radiating.add(held);
         }
     }
 
-    private static List<Emission> strongest(List<Emission> stacks) {
+    private static List<Sources.Stack> strongest(List<Sources.Stack> stacks) {
         return stacks.stream()
-                .sorted(Comparator.comparingDouble(Emission::grayPerHour).reversed())
+                .sorted(Comparator.comparingDouble(
+                                (Sources.Stack stack) -> stack.emission().grayPerHour())
+                        .reversed())
                 .limit(Emission.MOST_SOURCES)
                 .toList();
     }
@@ -88,23 +90,27 @@ final class WorldContainers {
         List<PlacedSources.Near> strongest = new ArrayList<>();
         Map<BlockSpot, Held> at = new HashMap<>();
         for (Held held : radiating) {
-            Emission first = held.emissions.getFirst();
-            double rate = first.at(PlacedSources.distance(held.spot, eyes.x(), eyes.y(), eyes.z()));
+            Sources.Stack first = held.radiating.getFirst();
+            double rate = first.emission().at(PlacedSources.distance(held.spot, eyes.x(), eyes.y(), eyes.z()));
             if (rate > 0) {
                 at.put(held.spot, held);
                 PlacedSources.insert(
-                        strongest,
-                        new PlacedSources.Near(new PlacedSources.Placed(held.spot, first), rate),
-                        Exposure.MOST_LINES);
+                        strongest, new PlacedSources.Near(placed(held.spot, first), rate), Exposure.MOST_LINES);
             }
         }
         for (PlacedSources.Near container : strongest) {
             BlockSpot spot = container.source().spot();
             double distance = PlacedSources.distance(spot, eyes.x(), eyes.y(), eyes.z());
-            for (Emission stack : at.get(spot).emissions) {
-                near.add(new PlacedSources.Near(new PlacedSources.Placed(spot, stack), stack.at(distance)));
+            for (Sources.Stack stack : at.get(spot).radiating) {
+                near.add(new PlacedSources.Near(
+                        placed(spot, stack), stack.emission().at(distance)));
             }
         }
+    }
+
+    private static PlacedSources.Placed placed(BlockSpot spot, Sources.Stack stack) {
+        return new PlacedSources.Placed(
+                spot, stack.emission(), Reaching.From.CONTAINER, stack.itemId(), Optional.empty());
     }
 
     void clear() {
@@ -118,7 +124,7 @@ final class WorldContainers {
 
         private final Bodies.Container container;
         private BlockSpot spot;
-        private List<Emission> emissions = List.of();
+        private List<Sources.Stack> radiating = List.of();
         private long due;
         private long seen;
 

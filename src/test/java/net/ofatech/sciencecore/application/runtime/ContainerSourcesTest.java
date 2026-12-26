@@ -11,6 +11,7 @@ import java.util.UUID;
 import net.ofatech.sciencecore.application.event.DomainEventBus;
 import net.ofatech.sciencecore.application.radiation.Exposure;
 import net.ofatech.sciencecore.application.radiation.FoundSources;
+import net.ofatech.sciencecore.application.radiation.Reaching;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
@@ -71,7 +72,7 @@ class ContainerSourcesTest {
     }
 
     private double rate() {
-        return Emission.together(exposure.reaching(body)).values().stream()
+        return Emission.together(Reaching.emissions(exposure.reaching(body))).values().stream()
                 .mapToDouble(Double::doubleValue)
                 .sum();
     }

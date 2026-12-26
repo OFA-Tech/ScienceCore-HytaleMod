@@ -36,12 +36,14 @@ Everyone sees their own two doses. What they do is on [Radiation](Radiation). On
 
 - **Quick dose** comes from strong sources, in Gy, and makes sick. **Sickness**, **Time left** and **What comes next** say
   how far it is.
+- **Adds dose now** names what gives a dose at this moment, the strongest first, such as an item in a container. It never
+  says where, so it cannot be used to find hidden chests. Nothing is listed while no dose comes in.
 - **Slow dose in the game** comes from places such as other planets, in mSv. A full bar halves
   **Healing from food and potions** until it is below half. In the illness they heal nothing.
 - **Real slow dose for the time played** is what a body would really have received, without the faster pace of the game.
 - **This place, real** and **This place, in the game** say how strong the radiation is where you are, or "unknown".
 
-A line on the screen says so while you take in radiation or are sick from it. Hide it with **Radiation line** in
+A line on the screen says so while you take in radiation or are sick from it, and names the strongest source. Hide it with **Radiation line** in
 ControlCore's preferences, under HUD.
 
 Admins also choose a **Player** who is online, and can use **Set the quick dose**, **Set the slow dose** and

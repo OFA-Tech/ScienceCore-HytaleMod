@@ -95,10 +95,11 @@ public interface RadiationApi {
      * @param modId the mod that owns the block, as {@code Group:Name} of its manifest
      * @param spot the block
      * @param emission the kind and the rate at 1 block, not {@link Emission#NONE}
+     * @param owner who placed the block, for the server log; empty if you do not know
      * @return close it to take the source away; closing it after another source took its place does nothing
      * @throws net.ofatech.sciencecore.domain.guard.DomainException if no such mod is loaded or the rate is 0
      */
-    Subscription placeSource(String modId, BlockSpot spot, Emission emission);
+    Subscription placeSource(String modId, BlockSpot spot, Emission emission, Optional<PlayerId> owner);
 
     /**
      * What one stack of a material gives off.

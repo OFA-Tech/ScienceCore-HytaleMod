@@ -37,6 +37,7 @@ import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.Contr
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreRadiationAnswers;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreRadiationSettings;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.event.HytaleGameEvents;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.i18n.HytaleTranslations;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.log.HytaleLog;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.materials.HytaleGameItems;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.mods.HytaleModLookup;
@@ -82,7 +83,7 @@ public final class HytalePlatform implements Platform {
         binder.bind(Bodies.class, new HytaleBodies(plugin.getEntityStoreRegistry(), log));
         binder.bind(Worlds.class, new HytaleWorlds());
         binder.bind(ModLookup.class, new HytaleModLookup());
-        binder.bind(Translations.class, new BundledTranslations());
+        binder.bind(Translations.class, new HytaleTranslations(new BundledTranslations()));
         binder.bind(GameItems.class, new HytaleGameItems(plugin.getEventRegistry(), log));
         binder.bind(
                 MaterialFile.class,

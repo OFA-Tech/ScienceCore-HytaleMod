@@ -142,6 +142,7 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
                         "MyMod_Sealed_Uranium",
                         "Armor_Thorium_Chest",
                         "Some_Item_Without_A_Link")))
+                .extracting(Sources.Stack::emission)
                 .containsExactly(THORIUM, THORIUM);
     }
 
@@ -179,7 +180,7 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
     void placedSourcesDoNotReachPlayersYet() {
         PlayerId player = platform.players.join("Player").id();
         platform.mods.loaded.add("Mine:MyMod");
-        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
 
         platform.bodies.seconds(3600);
 
@@ -190,11 +191,11 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
     void placedSourcesOfClosedWorldsAndModsAreTakenAwayByTheRunningMod() {
         PlacedSources placed = runtime.get(PlacedSources.class);
         platform.mods.loaded.add("Mine:MyMod");
-        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
         platform.connectedPublisher.publish(new WorldAdded("home"));
         assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();
 
-        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
         platform.mods.loaded.remove("Mine:MyMod");
         platform.scheduler.runAll();
         assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();

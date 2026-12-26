@@ -49,6 +49,11 @@ public final class HytaleGameItems implements GameItems {
     }
 
     @Override
+    public Optional<String> nameKey(String itemId) {
+        return Optional.ofNullable(Item.getAssetMap().getAsset(itemId)).map(Item::getTranslationKey);
+    }
+
+    @Override
     public void markWith(Function<String, Optional<MaterialForm>> formOf) {
         // Not while the files load: an item inherits its parent's tags then, and would count as a bar it only looks
         // like.

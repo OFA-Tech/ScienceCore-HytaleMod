@@ -33,6 +33,7 @@ class RadiationServiceTest {
 
     private static final double MARS = 0.67;
     private static final int HOUR = 3600;
+    private static final RadiationService.Adding NOTHING = new RadiationService.Adding(List.of(), false);
     private static final Emission THORIUM = Emission.game(Emission.GAMMA, 0.1);
     private static final Emission WASTE = Emission.game(Emission.GAMMA, 6);
 
@@ -115,6 +116,65 @@ class RadiationServiceTest {
         world.canBeHurt = false;
         turns(HOUR);
         assertThat(dose().quick()).isZero();
+    }
+
+    @Test
+    void whatAddsDoseIsTheEightStrongestAndThePlace() {
+        List<Emission> many = new ArrayList<>(Collections.nCopies(8, THORIUM));
+        many.add(Emission.game(Emission.GAMMA, 0.01));
+        many.add(WASTE);
+        world.reaching = many;
+        world.place = Optional.of(MARS);
+
+        turns(1);
+
+        assertThat(Reaching.emissions(radiation.adding(player).strong()))
+                .hasSize(8)
+                .startsWith(WASTE)
+                .doesNotContain(Emission.game(Emission.GAMMA, 0.01));
+        assertThat(radiation.adding(player).place()).isTrue();
+
+        world.reaching = List.of();
+        world.place = Optional.of(0.0);
+        turns(1);
+        assertThat(radiation.adding(player)).isEqualTo(NOTHING);
+    }
+
+    @Test
+    void whatASuitStopsWholeDoesNotAddDose() {
+        Emission rays = Emission.game("mymod:rays", 0.1);
+        world.reaching = List.of(THORIUM, rays);
+        world.place = Optional.of(MARS);
+        world.suit = 1;
+        world.suitStops = Emission.GAMMA;
+        turns(1);
+        assertThat(Reaching.emissions(radiation.adding(player).strong())).containsExactly(rays);
+
+        world.suitStops = RadiationService.COSMIC;
+        turns(1);
+        assertThat(radiation.adding(player).place()).isFalse();
+        assertThat(radiation.adding(player).strong()).hasSize(2);
+    }
+
+    @Test
+    void nothingAddsDoseToWhoGetsNone() {
+        world.reaching = List.of(WASTE);
+        world.place = Optional.of(MARS);
+        List<Runnable> none = List.of(
+                () -> world.canBeHurt = false,
+                () -> world.on = false,
+                () -> world.dead = true,
+                () -> radiation.revive(player));
+        for (Runnable reason : none) {
+            world.canBeHurt = true;
+            world.on = true;
+            world.dead = false;
+            turns(1);
+            assertThat(radiation.adding(player).strong()).hasSize(1);
+            reason.run();
+            turns(1);
+            assertThat(radiation.adding(player)).isEqualTo(NOTHING);
+        }
     }
 
     @Test
@@ -470,8 +530,12 @@ class RadiationServiceTest {
 
     private void turns(int seconds) {
         for (int i = 0; i < seconds; i++) {
-            radiation.turn(world, world.reaching);
+            radiation.turn(world, world.reaching.stream().map(this::carried).toList());
         }
+    }
+
+    private Reaching carried(Emission emission) {
+        return new Reaching(emission, Reaching.From.CARRIED, "Waste", Optional.empty(), Optional.of(player));
     }
 
     private RadiationService service() {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.util.List;
+import java.util.Optional;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
@@ -32,6 +33,10 @@ class PlacedSourcesTest {
         mods.loaded.add(OTHER);
     }
 
+    private static PlacedSources.Placed source(BlockSpot spot, Emission emission) {
+        return new PlacedSources.Placed(spot, emission, Reaching.From.BLOCK, "", Optional.empty());
+    }
+
     private List<PlacedSources.Placed> nearSpot() {
         return placed.near("home", 10.5, 64.5, 10.5, 32).stream()
                 .map(PlacedSources.Near::source)
@@ -40,8 +45,8 @@ class PlacedSourcesTest {
 
     @Test
     void aSourceIsThereUntilItsModClosesIt() {
-        Subscription source = placed.place(MOD, SPOT, WASTE);
-        assertThat(nearSpot()).containsExactly(new PlacedSources.Placed(SPOT, WASTE));
+        Subscription source = placed.place(MOD, SPOT, WASTE, Optional.empty());
+        assertThat(nearSpot()).containsExactly(source(SPOT, WASTE));
 
         source.close();
         source.close();
@@ -51,20 +56,20 @@ class PlacedSourcesTest {
 
     @Test
     void theSameSpotTwiceCountsOnceAndTheOldHandleDoesNotCloseTheNewSource() {
-        Subscription old = placed.place(MOD, SPOT, WASTE);
-        Subscription now = placed.place(OTHER, SPOT, WEAK);
-        assertThat(nearSpot()).containsExactly(new PlacedSources.Placed(SPOT, WEAK));
+        Subscription old = placed.place(MOD, SPOT, WASTE, Optional.empty());
+        Subscription now = placed.place(OTHER, SPOT, WEAK, Optional.empty());
+        assertThat(nearSpot()).containsExactly(source(SPOT, WEAK));
 
         old.close();
-        assertThat(nearSpot()).containsExactly(new PlacedSources.Placed(SPOT, WEAK));
+        assertThat(nearSpot()).containsExactly(source(SPOT, WEAK));
         now.close();
         assertThat(nearSpot()).isEmpty();
     }
 
     @Test
     void theSameSourceAgainIsStillClosedOnlyByItsOwnHandle() {
-        Subscription old = placed.place(MOD, SPOT, WASTE);
-        placed.place(MOD, SPOT, WASTE);
+        Subscription old = placed.place(MOD, SPOT, WASTE, Optional.empty());
+        placed.place(MOD, SPOT, WASTE, Optional.empty());
 
         old.close();
 
@@ -73,22 +78,22 @@ class PlacedSourcesTest {
 
     @Test
     void aMovedSourceIsOnlyAtItsNewSpot() {
-        Subscription before = placed.place(MOD, SPOT, WASTE);
+        Subscription before = placed.place(MOD, SPOT, WASTE, Optional.empty());
         BlockSpot next = new BlockSpot("home", 11, 64, 10);
 
         before.close();
-        placed.place(MOD, next, WASTE);
+        placed.place(MOD, next, WASTE, Optional.empty());
 
-        assertThat(nearSpot()).containsExactly(new PlacedSources.Placed(next, WASTE));
+        assertThat(nearSpot()).containsExactly(source(next, WASTE));
     }
 
     @Test
     void onlySourcesWithinSixteenBlocksOfTheSameWorldAreFound() {
-        placed.place(MOD, new BlockSpot("home", 26, 64, 10), WASTE);
-        placed.place(MOD, new BlockSpot("home", 27, 64, 10), WASTE);
-        placed.place(MOD, new BlockSpot("home", -6, 64, 10), WASTE);
-        placed.place(MOD, new BlockSpot("home", 10, 48, 10), WASTE);
-        placed.place(MOD, new BlockSpot("away", 10, 64, 10), WASTE);
+        placed.place(MOD, new BlockSpot("home", 26, 64, 10), WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("home", 27, 64, 10), WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("home", -6, 64, 10), WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("home", 10, 48, 10), WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("away", 10, 64, 10), WASTE, Optional.empty());
 
         assertThat(nearSpot())
                 .extracting(source -> source.spot().x(), source -> source.spot().y())
@@ -98,7 +103,7 @@ class PlacedSourcesTest {
     @Test
     void onlyTheStrongestAreKeptAndTheStrongestComesFirst() {
         for (int distance : new int[] {5, 2, 9, 3, 7, 4}) {
-            placed.place(MOD, new BlockSpot("home", 10 + distance, 64, 10), WASTE);
+            placed.place(MOD, new BlockSpot("home", 10 + distance, 64, 10), WASTE, Optional.empty());
         }
 
         assertThat(placed.near("home", 10.5, 64.5, 10.5, 3))
@@ -108,8 +113,8 @@ class PlacedSourcesTest {
 
     @Test
     void aClosedWorldLeavesNothingBehind() {
-        Subscription gone = placed.place(MOD, SPOT, WASTE);
-        placed.place(MOD, new BlockSpot("away", 0, 0, 0), WASTE);
+        Subscription gone = placed.place(MOD, SPOT, WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("away", 0, 0, 0), WASTE, Optional.empty());
 
         worlds.closed.add("home");
         placed.dropClosed();
@@ -124,8 +129,8 @@ class PlacedSourcesTest {
 
     @Test
     void aNewWorldOfTheSameNameStartsWithoutTheOldSources() {
-        placed.place(MOD, SPOT, WASTE);
-        placed.place(MOD, new BlockSpot("away", 0, 0, 0), WASTE);
+        placed.place(MOD, SPOT, WASTE, Optional.empty());
+        placed.place(MOD, new BlockSpot("away", 0, 0, 0), WASTE, Optional.empty());
 
         placed.startWorld("home");
 
@@ -135,16 +140,16 @@ class PlacedSourcesTest {
 
     @Test
     void aModThatIsSwitchedOffLeavesNothingBehind() {
-        placed.place(MOD, SPOT, WASTE);
+        placed.place(MOD, SPOT, WASTE, Optional.empty());
         BlockSpot others = new BlockSpot("home", 12, 64, 10);
-        placed.place(OTHER, others, WASTE);
+        placed.place(OTHER, others, WASTE, Optional.empty());
 
         placed.dropClosed();
         assertThat(nearSpot()).hasSize(2);
 
         mods.loaded.remove(MOD);
         placed.dropClosed();
-        assertThat(nearSpot()).containsExactly(new PlacedSources.Placed(others, WASTE));
+        assertThat(nearSpot()).containsExactly(source(others, WASTE));
 
         mods.loaded.remove(OTHER);
         placed.dropClosed();
@@ -153,8 +158,10 @@ class PlacedSourcesTest {
 
     @Test
     void aModThatIsNotLoadedAndASourceWithoutARateAreRefused() {
-        assertThatThrownBy(() -> placed.place("mymod", SPOT, WASTE)).isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> placed.place(MOD, SPOT, Emission.NONE)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> placed.place("mymod", SPOT, WASTE, Optional.empty()))
+                .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> placed.place(MOD, SPOT, Emission.NONE, Optional.empty()))
+                .isInstanceOf(DomainException.class);
         assertThat(placed.isEmpty()).isTrue();
     }
 }

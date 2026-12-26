@@ -13,19 +13,22 @@ import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
+import net.ofatech.sciencecore.domain.ports.game.GameItems;
 import net.ofatech.sciencecore.domain.result.Result;
 
 /** Says what radiation has done to a player, the same way on the page and in chat. */
-final class RadiationWords {
+public final class RadiationWords {
 
     record Line(String id, Text label, Text value) {}
 
     private final Doses doses;
     private final RadiationSettings settings;
+    private final GameItems items;
 
-    RadiationWords(Doses doses, RadiationSettings settings) {
+    public RadiationWords(Doses doses, RadiationSettings settings, GameItems items) {
         this.doses = doses;
         this.settings = settings;
+        this.items = items;
     }
 
     static Text off() {
@@ -33,7 +36,7 @@ final class RadiationWords {
                 "sciencecore.radiation.off", "Radiation is switched off on this server. Doses wait and do nothing.");
     }
 
-    List<Line> lines(PlayerId player, Dose dose) {
+    List<Line> lines(PlayerId player, Dose dose, Translator tr) {
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(
                 "quick",
@@ -45,6 +48,13 @@ final class RadiationWords {
                     "time-left",
                     Text.key("sciencecore.radiation.time_left", "Time left"),
                     Text.of(time(dose.stageLeft()))));
+        }
+        List<String> adding = adding(player, tr);
+        if (!adding.isEmpty()) {
+            lines.add(new Line(
+                    "adding",
+                    Text.key("sciencecore.radiation.adding", "Adds dose now"),
+                    Text.of(String.join("; ", adding))));
         }
         lines.add(new Line("next", Text.key("sciencecore.radiation.next", "What comes next"), next(dose)));
         lines.add(new Line(
@@ -86,12 +96,39 @@ final class RadiationWords {
         return lines;
     }
 
+    /** What adds dose now, strongest first and the place last. Never says where: that would find hidden chests. */
+    List<String> adding(PlayerId player, Translator tr) {
+        RadiationService.Adding adding = doses.adding(player);
+        List<String> names = new ArrayList<>();
+        adding.strong().forEach(source -> names.add(tr.translate(name(source, tr))));
+        if (adding.place()) {
+            names.add(tr.translate(Text.key("sciencecore.radiation.from.place", "this place")));
+        }
+        return names.stream().distinct().toList();
+    }
+
+    private Text name(Reaching source, Translator tr) {
+        String item = source.itemId();
+        if (item.isEmpty()) {
+            return Text.key("sciencecore.radiation.from.unknown_block", "a block nearby");
+        }
+        Text name = switch (source.from()) {
+            case CARRIED -> Text.key("sciencecore.radiation.from.carried", "{item}, carried");
+            case GROUND -> Text.key("sciencecore.radiation.from.ground", "{item}, on the ground");
+            case CONTAINER -> Text.key("sciencecore.radiation.from.container", "{item}, in a container");
+            case BLOCK -> Text.key("sciencecore.radiation.from.block", "{item}, a block nearby");
+        };
+        return name.with(
+                "item",
+                tr.translate(items.nameKey(item).map(key -> Text.key(key, item)).orElseGet(() -> Text.of(item))));
+    }
+
     /** The answer of a command: the player's name and every line. */
     Result<Reply> reply(PlayerInfo player, Optional<PlayerId> who, Translator tr) {
         return doses.dose(player.id(), who)
                 .map(dose -> Reply.of(player.name() + "\n"
                         + (settings.on() ? "" : tr.translate(off()) + "\n")
-                        + lines(player.id(), dose).stream()
+                        + lines(player.id(), dose, tr).stream()
                                 .map(line -> tr.translate(line.label()) + ": " + tr.translate(line.value()))
                                 .collect(Collectors.joining("\n"))));
     }

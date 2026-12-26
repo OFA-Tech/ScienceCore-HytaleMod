@@ -15,14 +15,21 @@ public final class RadiationModule implements FeatureModule {
     private final Bodies bodies;
     private final RadiationService radiation;
     private final RadiationLine line;
+    private final SourceLog log;
     private final PlacedSources placed;
     private final FoundSources found;
 
     public RadiationModule(
-            Bodies bodies, RadiationService radiation, RadiationLine line, PlacedSources placed, FoundSources found) {
+            Bodies bodies,
+            RadiationService radiation,
+            RadiationLine line,
+            SourceLog log,
+            PlacedSources placed,
+            FoundSources found) {
         this.bodies = bodies;
         this.radiation = radiation;
         this.line = line;
+        this.log = log;
         this.placed = placed;
         this.found = found;
     }
@@ -32,6 +39,7 @@ public final class RadiationModule implements FeatureModule {
         context.events().subscribe(PlayerLeft.class, left -> {
             radiation.leave(left.player().id());
             bodies.forget(left.player().id());
+            log.forget(left.player().id());
         });
         context.events().subscribe(WorldAdded.class, added -> {
             placed.startWorld(added.world());
@@ -43,6 +51,7 @@ public final class RadiationModule implements FeatureModule {
             // Sources (Exposure.reaching(body), and Exposure.forget above) wait for TechnicalCore's medicine.
             radiation.turn(body, List.of());
             line.update(body.player());
+            log.update(body.player());
         });
     }
 

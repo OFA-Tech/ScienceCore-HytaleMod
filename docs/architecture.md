@@ -70,8 +70,9 @@ net/ofatech/sciencecore/
 │   │                                  may read and change it; Sources: what materials and items give
 │   │                                  off; PlacedSources: the blocks of mods that radiate;
 │   │                                  FoundSources: stacks on the ground and in containers, with a
-│   │                                  limit per second; Exposure: what reaches a player; the hub
-│   │                                  page, the commands
+│   │                                  limit per second; Exposure: what reaches a player, as
+│   │                                  Reaching; SourceLog: whose source it was, for the server log;
+│   │                                  the hub page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

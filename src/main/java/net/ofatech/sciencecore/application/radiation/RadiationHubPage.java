@@ -25,15 +25,23 @@ public final class RadiationHubPage implements FeatureModule {
     private final HubPagesApi pages;
     private final Doses doses;
     private final RadiationSettings settings;
+    private final RadiationWords words;
     private final Players players;
     private final Texts texts;
     private final Map<PlayerId, RadiationPage> open = new ConcurrentHashMap<>();
     private Subscription page;
 
-    public RadiationHubPage(HubPagesApi pages, Doses doses, RadiationSettings settings, Players players, Texts texts) {
+    public RadiationHubPage(
+            HubPagesApi pages,
+            Doses doses,
+            RadiationSettings settings,
+            RadiationWords words,
+            Players players,
+            Texts texts) {
         this.pages = pages;
         this.doses = doses;
         this.settings = settings;
+        this.words = words;
         this.players = players;
         this.texts = texts;
     }
@@ -62,6 +70,6 @@ public final class RadiationHubPage implements FeatureModule {
     private RadiationPage of(net.ofatech.controlcore.domain.model.PlayerId viewer) {
         return open.computeIfAbsent(
                 PlayerId.of(viewer.value()),
-                id -> new RadiationPage(id, doses, settings, players, texts.forPlayer(Optional.of(id))));
+                id -> new RadiationPage(id, doses, settings, words, players, texts.forPlayer(Optional.of(id))));
     }
 }

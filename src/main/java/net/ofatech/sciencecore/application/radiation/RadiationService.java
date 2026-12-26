@@ -2,8 +2,11 @@ package net.ofatech.sciencecore.application.radiation;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
@@ -47,12 +50,19 @@ public final class RadiationService {
      *
      * @param reaching what strong sources give at the player, before suit and race
      */
-    public void turn(Bodies.Body body, Collection<Emission> reaching) {
+    public void turn(Bodies.Body body, Collection<Reaching> reaching) {
+        PlayerId player = body.player();
         if (!settings.on() || body.dead()) {
             letGo(body);
+            State known = players.get(player);
+            if (known != null) {
+                synchronized (known) {
+                    known.adding = Adding.NOTHING;
+                    known.comingIn = false;
+                }
+            }
             return;
         }
-        PlayerId player = body.player();
         Rules rules = settings.rules();
         boolean canBeHurt = body.canBeHurt();
         State state = state(player);
@@ -65,10 +75,13 @@ public final class RadiationService {
             }
             state.canBeHurt = canBeHurt;
             before = state.dose;
-            now = canBeHurt
-                    ? before.after(
-                            safe ? 0 : quickRate(player, reaching, state), safe ? 0 : slowRate(player, state), rules, 1)
-                    : before.waiting(rules, 1);
+            boolean takesDose = canBeHurt && !safe;
+            double quick = takesDose ? quickRate(player, reaching, state) : 0;
+            double slow = takesDose ? slowRate(player, state) : 0;
+            if (!takesDose) {
+                state.adding = Adding.NOTHING;
+            }
+            now = canBeHurt ? before.after(quick, slow, rules, 1) : before.waiting(rules, 1);
             state.dose = now;
             state.comingIn = before.quick() > state.lastQuick
                     || now.quick() > before.quick()
@@ -114,6 +127,24 @@ public final class RadiationService {
         State state = state(player);
         synchronized (state) {
             return state.comingIn;
+        }
+    }
+
+    /**
+     * What brought dose in the last second.
+     *
+     * @param strong strongest first
+     * @param place whether the place did
+     */
+    public record Adding(List<Reaching> strong, boolean place) {
+
+        static final Adding NOTHING = new Adding(List.of(), false);
+    }
+
+    public Adding adding(PlayerId player) {
+        State state = state(player);
+        synchronized (state) {
+            return state.adding;
         }
     }
 
@@ -180,17 +211,30 @@ public final class RadiationService {
         return new Change(before, now);
     }
 
-    private double quickRate(PlayerId player, Collection<Emission> reaching, State state) {
+    private double quickRate(PlayerId player, Collection<Reaching> reaching, State state) {
+        List<Reaching> strongest = Reaching.strongest(reaching);
+        Set<String> stopped = new HashSet<>();
         double rate = 0;
-        for (var kind : Emission.together(reaching).entrySet()) {
-            rate += kind.getValue() * passes(player, kind.getKey(), state);
+        for (var kind : Emission.together(Reaching.emissions(strongest)).entrySet()) {
+            double passes = passes(player, kind.getKey(), state);
+            if (passes <= 0) {
+                stopped.add(kind.getKey());
+            }
+            rate += kind.getValue() * passes;
         }
+        state.adding = new Adding(
+                strongest.stream()
+                        .filter(source -> !stopped.contains(source.emission().kind()))
+                        .toList(),
+                false);
         return rate;
     }
 
     private double slowRate(PlayerId player, State state) {
         double place = answers.place(player).orElse(0.0);
-        return place == 0 ? 0 : place * passes(player, COSMIC, state);
+        double rate = place == 0 ? 0 : place * passes(player, COSMIC, state);
+        state.adding = new Adding(state.adding.strong(), rate > 0);
+        return rate;
     }
 
     /** The share that a player's suit and race let through. */
@@ -242,6 +286,7 @@ public final class RadiationService {
         private boolean canBeHurt = true;
         private boolean comingIn;
         private double lastQuick;
+        private Adding adding = Adding.NOTHING;
 
         State(Dose dose) {
             this.dose = dose;
