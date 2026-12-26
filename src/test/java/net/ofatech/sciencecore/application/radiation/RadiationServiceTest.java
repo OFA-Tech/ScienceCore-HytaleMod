@@ -266,6 +266,44 @@ class RadiationServiceTest {
         assertThat(healthAfterIllness(10)).isZero();
     }
 
+    @ParameterizedTest
+    @ValueSource(floats = {0.0004f, 0.5f, 1.5f, 99.5f})
+    void aDeadlyIllnessTakesTheLastPartOfAPointAtItsEnd(float health) {
+        world.health = health;
+        radiation.add(player, 10);
+
+        turns(30 + 120 + 600 + 598);
+        assertThat(world.health).isPositive();
+        turns(3);
+
+        assertThat(world.health).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0125, 0.333, 1.0007})
+    void aDeadlyIllnessOfAnyLengthTakesTheLastPartOfAPoint(double length) {
+        world.rules = new Rules(290, 3, 1, length, true);
+        world.health = 0.5f;
+        radiation.add(player, 10);
+
+        turns(1400);
+
+        assertThat(world.health).isZero();
+    }
+
+    @Test
+    void reachingADeadlyDoseAfterTheIllnessIsOverTakesTheLastPartOfAPoint() {
+        world.saved.put(player, new Dose(9.9, Stage.ILLNESS, 0, 60, 0, false, 0));
+        world.health = 0.5f;
+        turns(1);
+        assertThat(world.health).isEqualTo(0.5f);
+
+        radiation.add(player, 0.1);
+        turns(1);
+
+        assertThat(world.health).isZero();
+    }
+
     @Test
     void healingUpInTheIllnessSavesNobodyFromADeadlyDose() {
         world.health = world.most;
