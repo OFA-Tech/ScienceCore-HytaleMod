@@ -21,6 +21,8 @@ import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.game.DoseStore;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class RadiationServiceTest {
 
@@ -80,7 +82,7 @@ class RadiationServiceTest {
 
     @Test
     void theIllnessKillsFromTenGrayAndStopsAtATenthBelow() {
-        assertThat(healthAfterIllness(10)).isLessThanOrEqualTo(0);
+        assertThat(healthAfterIllness(10)).isZero();
         assertThat(healthAfterIllness(9.9)).isCloseTo(0.1, within(1e-6));
         world.rules = new Rules(290, 3, 1, 1, false);
         assertThat(healthAfterIllness(10)).isCloseTo(0.1, within(1e-6));
@@ -127,19 +129,80 @@ class RadiationServiceTest {
         }
 
         assertThat(stopped).isEqualTo(50);
-        assertThat(world.health).isEqualTo(1);
+        assertThat(world.health).isEqualTo(world.most);
     }
 
     @Test
     void whoCannotBeHurtGetsNoDoseAndLosesNoHealth() {
         world.place = Optional.of(MARS);
         world.canBeHurt = false;
+        turns(1);
         radiation.add(player, 10);
 
         turns(2 * HOUR);
+        assertThat(dose()).isEqualTo(Dose.NONE);
 
-        assertThat(dose().real()).isZero();
-        assertThat(world.health).isEqualTo(1);
+        world.canBeHurt = true;
+        world.place = Optional.empty();
+        turns(HOUR);
+        assertThat(dose()).isEqualTo(Dose.NONE);
+        assertThat(world.health).isEqualTo(world.most);
+
+        radiation.add(player, 1);
+        assertThat(dose().quick()).isEqualTo(1);
+    }
+
+    @Test
+    void anAdminCanStillSetTheDoseOfWhoCannotBeHurt() {
+        world.canBeHurt = false;
+        turns(1);
+
+        radiation.change(player, dose -> dose.withQuick(2));
+
+        assertThat(dose().quick()).isEqualTo(2);
+    }
+
+    @Test
+    void quickDoseIsRefusedInTheMinuteAfterADeath() {
+        radiation.revive(player);
+        turns(59);
+        radiation.add(player, 10);
+        assertThat(dose()).isEqualTo(Dose.NONE);
+
+        turns(1);
+        radiation.add(player, 10);
+        assertThat(dose().quick()).isEqualTo(10);
+    }
+
+    @ParameterizedTest
+    @ValueSource(floats = {1, 20, 100, 120, 133, 200, 999})
+    void aDeadlyDoseKillsWhateverTheMostHealthIs(float most) {
+        world.most = most;
+
+        assertThat(healthAfterIllness(10)).isZero();
+    }
+
+    @Test
+    void healingUpInTheIllnessSavesNobodyFromADeadlyDose() {
+        world.health = world.most;
+        radiation.add(player, 10);
+        turns(30 + 120 + 600 + 599);
+        world.health = world.most;
+
+        turns(5);
+
+        assertThat(world.health).isZero();
+    }
+
+    @Test
+    void medicineInTheIllnessSavesFromADeadlyDose() {
+        radiation.add(player, 10);
+        turns(30 + 120 + 600 + 599);
+        radiation.change(player, dose -> dose.treated(1));
+
+        turns(5);
+
+        assertThat(world.health).isPositive();
     }
 
     @Test
@@ -200,11 +263,11 @@ class RadiationServiceTest {
     }
 
     private double healthAfterIllness(double gray) {
-        world.health = 1;
+        world.health = world.most;
         radiation.clear(player);
         radiation.add(player, gray);
         turns(30 + 120 + 600 + 600 + 5);
-        return world.health;
+        return (double) world.health / world.most;
     }
 
     private Dose dose() {
@@ -238,7 +301,8 @@ class RadiationServiceTest {
         private Rating rating = new Rating(Optional.empty(), false);
         private boolean dead;
         private boolean canBeHurt = true;
-        private double health = 1;
+        private float most = 100;
+        private float health = most;
         private boolean healingStopped;
         private boolean slowed;
 
@@ -259,9 +323,8 @@ class RadiationServiceTest {
 
         @Override
         public void takeHealth(double share, double floor) {
-            health -= Math.max(0, Math.min(share, health - floor));
-            // 600 shares of 1/600 do not add up to exactly 1.
-            health = health < 1e-9 ? 0 : health;
+            double amount = Math.min(most * share, health - most * floor);
+            health = amount > 0 ? Math.max(0, health - (float) amount) : health;
         }
 
         @Override

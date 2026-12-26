@@ -39,7 +39,6 @@ public final class FakeBodies implements Bodies {
     public static final class FakeBody implements Body {
 
         private final PlayerId player;
-        public double health = 1;
         public boolean healingStopped;
         public boolean slowed;
 
@@ -63,9 +62,7 @@ public final class FakeBodies implements Bodies {
         }
 
         @Override
-        public void takeHealth(double share, double floor) {
-            health = Math.max(Math.min(health, floor), health - share);
-        }
+        public void takeHealth(double share, double floor) {}
 
         @Override
         public void stopHealing(boolean stop) {

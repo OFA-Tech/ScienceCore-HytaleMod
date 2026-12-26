@@ -57,6 +57,7 @@ public final class RadiationService {
             if (safe) {
                 state.safeSeconds--;
             }
+            state.canBeHurt = canBeHurt;
             double slowRate = safe || !canBeHurt ? 0 : slowRate(player, state);
             before = state.dose;
             now = before.after(0, slowRate, rules, 1);
@@ -102,11 +103,21 @@ public final class RadiationService {
         return answers.place(player);
     }
 
-    /** Adds quick dose, in Gy. Does nothing while radiation is off. */
+    /**
+     * Adds quick dose, in Gy. Does nothing while radiation is off, in the minute after a death, and for whoever could
+     * not be hurt in their last second.
+     */
     public void add(PlayerId player, double gray) {
-        if (settings.on()) {
-            change(player, dose -> dose.plus(gray));
+        if (!settings.on()) {
+            return;
         }
+        State state = state(player);
+        synchronized (state) {
+            if (state.safeSeconds > 0 || !state.canBeHurt) {
+                return;
+            }
+        }
+        change(player, dose -> dose.plus(gray));
     }
 
     public void clear(PlayerId player) {
@@ -197,6 +208,7 @@ public final class RadiationService {
         private Dose saved;
         private int sinceSave;
         private int safeSeconds;
+        private boolean canBeHurt = true;
         private boolean skipHealing;
         private boolean comingIn;
         private double lastQuick;

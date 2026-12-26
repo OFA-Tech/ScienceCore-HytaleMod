@@ -90,7 +90,8 @@ public interface RadiationApi {
 
     /**
      * Gives quick dose all at once, exactly as much as asked: suit and race are not taken off. Does nothing while radiation
-     * is switched off.
+     * is switched off, in the 60 seconds after a respawn, and for whoever cannot be hurt, such as in creative mode. It is
+     * still a success then; read the dose to know.
      *
      * @param modId the mod that gives it, for the log
      * @param player the player

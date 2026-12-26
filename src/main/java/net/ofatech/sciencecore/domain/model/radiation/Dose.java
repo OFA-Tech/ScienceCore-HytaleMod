@@ -102,11 +102,14 @@ public record Dose(
         return reaches(quick, ALL_STAGES);
     }
 
-    /** Share of full health the illness takes in this time. */
+    /** Share of full health the illness takes in this time. The end of a deadly illness takes all of it. */
     public double harm(Rules rules, double seconds) {
-        return stage == Stage.ILLNESS && reaches(quick, HALF_DIE)
-                ? seconds / (Stage.ILLNESS.seconds() * rules.length())
-                : 0;
+        if (stage != Stage.ILLNESS || !reaches(quick, HALF_DIE)) {
+            return 0;
+        }
+        // Many small hits leave a rest, and food can heal: only medicine saves from a deadly dose.
+        boolean end = stageLeft <= seconds + ROUNDING;
+        return end && healthFloor(rules) == 0 ? 1 : seconds / (Stage.ILLNESS.seconds() * rules.length());
     }
 
     /** Share of full health below which the illness takes nothing more. */

@@ -16,7 +16,7 @@ class DoseTest {
     private static final double MARS = 0.67;
     private static final double HOT_WASTE = 6;
 
-    private double health = 1;
+    private float health = 100;
 
     @Test
     void theStagesComeInOrderAndLastAsLongAsDesigned() {
@@ -33,7 +33,7 @@ class DoseTest {
         dose = pass(dose, 600);
         assertEquals(Stage.NONE, dose.stage());
         assertEquals(0, dose.quick());
-        assertEquals(1, health);
+        assertEquals(100, health);
     }
 
     @Test
@@ -70,7 +70,7 @@ class DoseTest {
     void whoStaysBesideHotWasteDies() {
         pass(Dose.NONE, 3 * 3600, HOT_WASTE, 0, Rules.DEFAULT);
 
-        assertEquals(0, health, 1e-9);
+        assertEquals(0, health);
     }
 
     @Test
@@ -80,15 +80,15 @@ class DoseTest {
 
         pass(dose, 10, 60, 0, Rules.DEFAULT);
 
-        assertEquals(0, health, 1e-9);
+        assertEquals(0, health);
     }
 
     @ParameterizedTest
-    @CsvSource({"2.4, true, 1", "2.5, true, 0.1", "9.9, true, 0.1", "10, true, 0", "10, false, 0.1"})
+    @CsvSource({"2.4, true, 100", "2.5, true, 10", "9.9, true, 10", "10, true, 0", "10, false, 10"})
     void theIllnessTakesHealthDownToWhatTheDoseAllows(double quick, boolean deadly, double left) {
         pass(Dose.NONE.withQuick(quick), 1400, 0, 0, new Rules(290, 3, 1, 1, deadly));
 
-        assertEquals(left, health, 1e-9);
+        assertEquals(left, health, 1e-4);
     }
 
     @ParameterizedTest
@@ -153,7 +153,7 @@ class DoseTest {
     void theSlowDoseNeverTakesHealthOrMakesSick() {
         Dose dose = pass(Dose.NONE, 200 * 3600, 0, MARS * 2, Rules.DEFAULT);
 
-        assertEquals(1, health);
+        assertEquals(100, health);
         assertEquals(Stage.NONE, dose.stage());
         assertEquals(0, dose.quick());
     }
@@ -218,8 +218,8 @@ class DoseTest {
         Dose now = dose;
         for (int i = 0; i < seconds; i++) {
             now = now.after(grayPerHour, millisievertPerDay, rules, 1);
-            double floor = now.healthFloor(rules);
-            health = Math.min(health, Math.max(floor, health - now.harm(rules, 1)));
+            double amount = Math.min(100 * now.harm(rules, 1), health - 100 * now.healthFloor(rules));
+            health -= (float) Math.max(0, amount);
         }
         return now;
     }
