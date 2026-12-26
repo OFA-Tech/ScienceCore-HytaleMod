@@ -14,6 +14,9 @@ public interface RadiationAnswers {
 
     Rating rating(PlayerId player, String kind);
 
+    /** Whether no mod refuses that a source of this owner hurts the player. A mod that should have answered and failed does. */
+    boolean guardsAllow(PlayerId victim, Optional<PlayerId> owner);
+
     /**
      * How a race stands up to a kind of radiation.
      *

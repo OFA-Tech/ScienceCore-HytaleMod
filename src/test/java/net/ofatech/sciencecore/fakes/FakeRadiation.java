@@ -1,11 +1,14 @@
 package net.ofatech.sciencecore.fakes;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.SourcesHurt;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.ports.game.DoseStore;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
@@ -18,6 +21,9 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
     public boolean strong = true;
     public boolean gear;
     public boolean containers = true;
+    public SourcesHurt hurt = SourcesHurt.EVERYONE;
+    public boolean guards = true;
+    public final List<Optional<PlayerId>> guardsAsked = new ArrayList<>();
     public Optional<Double> place = Optional.empty();
 
     @Override
@@ -48,6 +54,17 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
     @Override
     public boolean containersRadiate() {
         return containers;
+    }
+
+    @Override
+    public SourcesHurt sourcesHurt() {
+        return hurt;
+    }
+
+    @Override
+    public boolean guardsAllow(PlayerId victim, Optional<PlayerId> owner) {
+        guardsAsked.add(owner);
+        return guards;
     }
 
     @Override

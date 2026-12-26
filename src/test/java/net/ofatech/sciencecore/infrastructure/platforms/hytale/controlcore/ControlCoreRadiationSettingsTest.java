@@ -16,6 +16,7 @@ import net.ofatech.controlcore.application.settings.ModNames;
 import net.ofatech.controlcore.application.settings.SettingsRegistry;
 import net.ofatech.controlcore.domain.model.settings.SettingDefinition;
 import net.ofatech.controlcore.domain.model.settings.SettingId;
+import net.ofatech.controlcore.domain.model.settings.SettingType;
 import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.controlcore.domain.ports.config.SettingStore;
 import net.ofatech.controlcore.domain.ports.event.EventPublisher;
@@ -23,6 +24,7 @@ import net.ofatech.controlcore.domain.ports.game.PlayerData;
 import net.ofatech.controlcore.domain.ports.system.Log;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.SourcesHurt;
 import net.ofatech.sciencecore.fakes.Empty;
 import org.junit.jupiter.api.Test;
 
@@ -51,6 +53,7 @@ class ControlCoreRadiationSettingsTest {
         assertThat(settings.strongSources()).isTrue();
         assertThat(settings.gearRadiates()).isFalse();
         assertThat(settings.containersRadiate()).isTrue();
+        assertThat(settings.sourcesHurt()).isEqualTo(SourcesHurt.EVERYONE);
     }
 
     @Test
@@ -70,6 +73,31 @@ class ControlCoreRadiationSettingsTest {
         assertThat(settings.gearRadiates()).isTrue();
         assertThat(settings.containersRadiate()).isFalse();
         assertThat(settings.rules()).isEqualTo(new Rules(179, 0, 2, 0.5, false));
+    }
+
+    @Test
+    void anAdminChoosesWhomSourcesHurtInWordsOfTheirLanguage() throws IOException {
+        var setting = registry.definitions().stream()
+                .filter(one -> one.id().equals(id("radiation-hurt")))
+                .toList();
+        assertThat(setting).hasSize(1);
+        List<String> options = ((SettingType.ChoiceType) setting.getFirst().type()).options();
+        assertThat(options).containsExactly("Everyone", "Where PvP is on", "Only their owner");
+        for (int i = 0; i < options.size(); i++) {
+            write("radiation-hurt", options.get(i));
+            assertThat(settings.sourcesHurt()).isEqualTo(SourcesHurt.values()[i]);
+
+            Text shown = setting.getFirst().optionText(options.get(i));
+            String key = shown.key().orElseThrow().substring("sciencecore.".length());
+            assertThat(Files.readAllLines(Path.of("src/main/resources/Server/Languages/en-US/sciencecore.lang")))
+                    .contains(key + " = " + options.get(i));
+            for (String language : List.of("pt-BR", "es-ES")) {
+                assertThat(Files.readAllLines(
+                                Path.of("src/main/resources/Server/Languages/" + language + "/sciencecore.lang")))
+                        .as(language)
+                        .anyMatch(line -> line.startsWith(key + " = "));
+            }
+        }
     }
 
     /** 0.67 mSv per day on Mars: NASA/JPL-Caltech, see NOTICE. */
@@ -110,7 +138,7 @@ class ControlCoreRadiationSettingsTest {
         List<String> english =
                 Files.readAllLines(Path.of("src/main/resources/Server/Languages/en-US/sciencecore.lang"));
 
-        assertThat(registry.definitions()).hasSize(9);
+        assertThat(registry.definitions()).hasSize(10);
         for (SettingDefinition<?> setting : registry.definitions()) {
             for (Text text : List.of(
                     setting.nameText(), setting.descriptionText(), setting.categoryText(), setting.modNameText())) {

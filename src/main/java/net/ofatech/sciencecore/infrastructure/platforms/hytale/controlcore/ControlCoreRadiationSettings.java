@@ -6,12 +6,16 @@ import net.ofatech.controlcore.domain.model.settings.SettingDefinition;
 import net.ofatech.controlcore.domain.model.settings.SettingType;
 import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.SourcesHurt;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 
 /** Our settings in ControlCore's registry, so they show in its panel and commands. */
 public final class ControlCoreRadiationSettings implements RadiationSettings {
 
     private static final String MOD = "sciencecore";
+    private static final String EVERYONE = "Everyone";
+    private static final String WHERE_PVP = "Where PvP is on";
+    private static final String ONLY_OWNER = "Only their owner";
 
     private final SettingsApi registry;
     private final Setting<Boolean> on;
@@ -23,6 +27,7 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     private final Setting<Boolean> strong;
     private final Setting<Boolean> gear;
     private final Setting<Boolean> containers;
+    private final Setting<String> hurt;
 
     public ControlCoreRadiationSettings(SettingsApi settings) {
         registry = settings;
@@ -84,6 +89,12 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
                 true,
                 "Radiation from containers",
                 "Radioactive items in chests and other containers give a dose to everybody nearby. Off: they give none while they are inside.");
+        hurt = register(
+                "radiation-hurt",
+                SettingType.choice(EVERYONE, WHERE_PVP, ONLY_OWNER),
+                EVERYONE,
+                "Sources hurt",
+                "Whom radioactive items and blocks give a dose. What players carry always counts for them. Where PvP is on: others only if the world has PvP on and neither their claim nor another mod protects them. Only their owner: nothing on the ground or in containers counts.");
     }
 
     @Override
@@ -111,12 +122,22 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
         return containers.get();
     }
 
+    @Override
+    public SourcesHurt sourcesHurt() {
+        return switch (hurt.get()) {
+            case WHERE_PVP -> SourcesHurt.WHERE_PVP;
+            case ONLY_OWNER -> SourcesHurt.ONLY_OWNER;
+            default -> SourcesHurt.EVERYONE;
+        };
+    }
+
     private <T> Setting<T> register(String key, SettingType<T> type, T normal, String name, String description) {
         String id = "settings." + key.replace('-', '_');
         return registry.register(SettingDefinition.server(MOD, key, type, normal)
                         .named(text(id, name))
                         .describedAs(text(id + ".desc", description))
-                        .inCategory(text("settings.category.radiation", "Radiation")))
+                        .inCategory(text("settings.category.radiation", "Radiation"))
+                        .optionsKey(MOD + "." + id))
                 .value();
     }
 

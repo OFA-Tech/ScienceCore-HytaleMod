@@ -20,6 +20,7 @@ import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.SourcesHurt;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
@@ -725,6 +726,16 @@ class RadiationServiceTest {
 
         @Override
         public boolean containersRadiate() {
+            return true;
+        }
+
+        @Override
+        public SourcesHurt sourcesHurt() {
+            return SourcesHurt.EVERYONE;
+        }
+
+        @Override
+        public boolean guardsAllow(PlayerId victim, Optional<PlayerId> owner) {
             return true;
         }
 

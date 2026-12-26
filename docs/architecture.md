@@ -38,12 +38,14 @@ net/ofatech/sciencecore/
 ├── Main.java                          plugin entry point (manifest "Main"), delegates to ModRuntime
 ├── api/                               MaterialsApi, RadiationApi, ScienceCoreApi, ScienceCoreApiProvider,
 │                                      ScienceCoreEvents;
-│                                      offered by other mods: PlaceRadiation, RadiationSuit, RadiationRating
+│                                      offered by other mods: PlaceRadiation, RadiationSuit, RadiationRating,
+│                                      RadiationGuard
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage,
-│   │                                  WholeHits, BlockSpot, BlockLine, Shield, Healing, HealingWatch
+│   │                                  WholeHits, BlockSpot, BlockLine, Shield, Healing, HealingWatch,
+│   │                                  SourcesHurt
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
 │   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared,
 │   │                                  RadiationDoseStarted, RadiationDoseEnded
@@ -58,7 +60,7 @@ net/ofatech/sciencecore/
 │       ├── command/                   CommandSpec, ArgSpec, ArgType, CommandContext, CommandSender,
 │       │                              CommandHandler, CommandRegistrar, Reply
 │       ├── event/                     EventPublisher
-│       ├── mods/                      ModLookup, RadiationAnswers
+│       ├── mods/                      ModLookup, RadiationAnswers, Claims
 │       └── system/                    Clock, Log, Translations
 ├── application/
 │   ├── component/                     ModCommand, ModEventHandler, FeatureModule, ModTask,
@@ -72,7 +74,8 @@ net/ofatech/sciencecore/
 │   │                                  off; PlacedSources: the blocks of mods that radiate;
 │   │                                  FoundSources: stacks on the ground and in containers, with a
 │   │                                  limit per second; Shields: what blocks let
-│   │                                  through; Exposure: what reaches a player, as
+│   │                                  through; Harm: whose sources may hurt a player;
+│   │                                  Exposure: what reaches a player, as
 │   │                                  Reaching; SourceLog: whose source it was, for the server log;
 │   │                                  the hub page, the commands
 │   ├── text/                          Texts (each player in their own language)

@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.domain.ports.config;
 
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.SourcesHurt;
 
 /** What an admin has chosen, read again in every turn. */
 public interface RadiationSettings {
@@ -17,4 +18,6 @@ public interface RadiationSettings {
 
     /** Whether radioactive items in chests and other containers count. */
     boolean containersRadiate();
+
+    SourcesHurt sourcesHurt();
 }

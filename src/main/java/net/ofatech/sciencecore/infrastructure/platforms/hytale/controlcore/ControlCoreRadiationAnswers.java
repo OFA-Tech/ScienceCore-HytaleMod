@@ -4,6 +4,7 @@ import java.util.Optional;
 import net.ofatech.controlcore.api.Answers;
 import net.ofatech.controlcore.api.LinksApi;
 import net.ofatech.sciencecore.api.PlaceRadiation;
+import net.ofatech.sciencecore.api.RadiationGuard;
 import net.ofatech.sciencecore.api.RadiationRating;
 import net.ofatech.sciencecore.api.RadiationSuit;
 import net.ofatech.sciencecore.domain.guard.Guard;
@@ -50,5 +51,11 @@ public final class ControlCoreRadiationAnswers implements RadiationAnswers {
                         .orElse(null));
         return new Rating(
                 answers.values().stream().findFirst(), !answers.failedLinks().isEmpty());
+    }
+
+    @Override
+    public boolean guardsAllow(PlayerId victim, Optional<PlayerId> owner) {
+        Answers<Boolean> answers = links.askAll(RadiationGuard.class, mod -> mod.allows(victim, owner));
+        return answers.failedLinks().isEmpty() && !answers.values().contains(false);
     }
 }

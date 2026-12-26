@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockLine;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
@@ -31,15 +32,22 @@ public final class Exposure {
     private final PlacedSources placed;
     private final FoundSources found;
     private final Shields shields;
+    private final Harm harm;
     private final RadiationSettings settings;
     private final Map<PlayerId, Seen> seen = new ConcurrentHashMap<>();
 
     public Exposure(
-            Sources sources, PlacedSources placed, FoundSources found, Shields shields, RadiationSettings settings) {
+            Sources sources,
+            PlacedSources placed,
+            FoundSources found,
+            Shields shields,
+            Harm harm,
+            RadiationSettings settings) {
         this.sources = sources;
         this.placed = placed;
         this.found = found;
         this.shields = shields;
+        this.harm = harm;
         this.settings = settings;
     }
 
@@ -59,8 +67,12 @@ public final class Exposure {
                     Optional.of(body.player())));
         }
         Bodies.Eyes eyes = body.eyes();
-        List<PlacedSources.Near> candidates = found.near(body, eyes);
-        candidates.addAll(placed.near(eyes.world(), eyes.x(), eyes.y(), eyes.z(), MOST_LINES));
+        Predicate<Optional<PlayerId>> mayHurt = harm.to(body.player(), eyes);
+        List<PlacedSources.Near> candidates = new ArrayList<>();
+        if (mayHurt.test(Optional.empty())) { // nobody knows who put these there
+            candidates.addAll(found.near(body, eyes));
+        }
+        candidates.addAll(placed.near(eyes.world(), eyes.x(), eyes.y(), eyes.z(), MOST_LINES, mayHurt));
         if (candidates.isEmpty()) {
             seen.remove(body.player());
             return reaching;

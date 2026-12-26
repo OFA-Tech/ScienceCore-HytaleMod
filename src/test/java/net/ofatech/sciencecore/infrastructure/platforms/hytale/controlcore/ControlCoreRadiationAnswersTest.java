@@ -23,6 +23,7 @@ import net.ofatech.controlcore.domain.ports.mods.ModCatalog;
 import net.ofatech.controlcore.domain.ports.system.Log;
 import net.ofatech.controlcore.domain.ports.system.Translations;
 import net.ofatech.sciencecore.api.PlaceRadiation;
+import net.ofatech.sciencecore.api.RadiationGuard;
 import net.ofatech.sciencecore.api.RadiationRating;
 import net.ofatech.sciencecore.api.RadiationSuit;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -108,6 +109,31 @@ class ControlCoreRadiationAnswersTest {
         assertThat(failed(PlaceRadiation.class, mod -> mod.millisievertPerDay(player)))
                 .as("one bad answer does not switch the link off")
                 .isEmpty();
+    }
+
+    @Test
+    void oneGuardThatRefusesIsEnough() {
+        PlayerId owner = PlayerId.of(UUID.randomUUID());
+        assertThat(answers.guardsAllow(player, Optional.of(owner)))
+                .as("without guards")
+                .isTrue();
+
+        offer("groups", RadiationGuard.class, (victim, whose) -> !victim.equals(player) || whose.isEmpty());
+        offer("kind", RadiationGuard.class, (victim, whose) -> true);
+
+        assertThat(answers.guardsAllow(player, Optional.of(owner))).isFalse();
+        assertThat(answers.guardsAllow(owner, Optional.of(player))).isTrue();
+        assertThat(answers.guardsAllow(player, Optional.empty())).isTrue();
+    }
+
+    @Test
+    void aGuardThatFailsRefuses() {
+        offer("kind", RadiationGuard.class, (victim, whose) -> true);
+        offer("broken", RadiationGuard.class, (victim, whose) -> {
+            throw new IllegalStateException("broken");
+        });
+
+        assertThat(answers.guardsAllow(player, Optional.empty())).isFalse();
     }
 
     private <S> List<String> failed(Class<S> service, Function<S, Object> question) {

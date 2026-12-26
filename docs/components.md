@@ -20,7 +20,7 @@ Constructor parameters are resolved by type:
 
 - **Ports** (`Players`, `Messenger`, `Permissions`, `Scheduler`, `PlayerData`,
   `CommandRegistrar`, `ModLookup`, `GameItems`, `ChangeHistory`, `MaterialFile`, `Translations`, `Clock`, `Log`,
-  `Bodies`, `Worlds`, `DoseStore`, `DoseLine`, `RadiationSettings`, `RadiationAnswers`), bound by the platform.
+  `Bodies`, `Worlds`, `DoseStore`, `DoseLine`, `RadiationSettings`, `RadiationAnswers`, `Claims`), bound by the platform.
 - **ControlCore**: `ClashesApi`, `SavesApi` and `HubPagesApi`, bound by the platform too.
 - **Runtime objects**: `EventPublisher`, `ScienceCoreEvents`, `Capabilities`, `ModuleContext`.
 - **Your own classes**, created once and shared, for example a feature's service.

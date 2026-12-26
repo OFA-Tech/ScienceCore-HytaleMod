@@ -20,6 +20,7 @@ import net.ofatech.sciencecore.domain.ports.game.PlayerData;
 import net.ofatech.sciencecore.domain.ports.game.Players;
 import net.ofatech.sciencecore.domain.ports.game.Scheduler;
 import net.ofatech.sciencecore.domain.ports.game.Worlds;
+import net.ofatech.sciencecore.domain.ports.mods.Claims;
 import net.ofatech.sciencecore.domain.ports.mods.ModLookup;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
 import net.ofatech.sciencecore.domain.ports.platform.Platform;
@@ -31,6 +32,7 @@ import net.ofatech.sciencecore.infrastructure.i18n.BundledTranslations;
 import net.ofatech.sciencecore.infrastructure.persistence.GsonMaterialFile;
 import net.ofatech.sciencecore.infrastructure.persistence.JsonPlayerDataStore;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.command.HytaleCommandRegistrar;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreClaims;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreDoseLine;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreDoses;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.controlcore.ControlCoreHistory;
@@ -96,6 +98,7 @@ public final class HytalePlatform implements Platform {
         binder.bind(DoseStore.class, new ControlCoreDoses(controlCore.playerData(), log));
         binder.bind(DoseLine.class, new ControlCoreDoseLine(controlCore.huds(), new HytaleDoseLine(log)));
         binder.bind(RadiationSettings.class, new ControlCoreRadiationSettings(controlCore.settings()));
+        binder.bind(Claims.class, new ControlCoreClaims(controlCore.claims()));
         binder.bind(RadiationAnswers.class, new ControlCoreRadiationAnswers(controlCore.links()));
     }
 

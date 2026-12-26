@@ -38,7 +38,7 @@ class PlacedSourcesTest {
     }
 
     private List<PlacedSources.Placed> nearSpot() {
-        return placed.near("home", 10.5, 64.5, 10.5, 32).stream()
+        return placed.near("home", 10.5, 64.5, 10.5, 32, owner -> true).stream()
                 .map(PlacedSources.Near::source)
                 .toList();
     }
@@ -106,7 +106,7 @@ class PlacedSourcesTest {
             placed.place(MOD, new BlockSpot("home", 10 + distance, 64, 10), WASTE, Optional.empty());
         }
 
-        assertThat(placed.near("home", 10.5, 64.5, 10.5, 3))
+        assertThat(placed.near("home", 10.5, 64.5, 10.5, 3, owner -> true))
                 .extracting(near -> near.source().spot().x(), PlacedSources.Near::rate)
                 .containsExactly(tuple(12, 6 / 4.0), tuple(13, 6 / 9.0), tuple(14, 6 / 16.0));
     }
@@ -119,7 +119,7 @@ class PlacedSourcesTest {
         worlds.closed.add("home");
         placed.dropClosed();
         assertThat(nearSpot()).isEmpty();
-        assertThat(placed.near("away", 0, 0, 0, 32)).hasSize(1);
+        assertThat(placed.near("away", 0, 0, 0, 32, owner -> true)).hasSize(1);
 
         worlds.closed.add("away");
         placed.dropClosed();
@@ -135,7 +135,7 @@ class PlacedSourcesTest {
         placed.startWorld("home");
 
         assertThat(nearSpot()).isEmpty();
-        assertThat(placed.near("away", 0, 0, 0, 32)).hasSize(1);
+        assertThat(placed.near("away", 0, 0, 0, 32, owner -> true)).hasSize(1);
     }
 
     @Test

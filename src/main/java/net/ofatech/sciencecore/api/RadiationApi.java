@@ -95,7 +95,8 @@ public interface RadiationApi {
      * @param modId the mod that owns the block, as {@code Group:Name} of its manifest
      * @param spot the block
      * @param emission the kind and the rate at 1 block, not {@link Emission#NONE}
-     * @param owner who placed the block, for the server log; empty if you do not know
+     * @param owner who placed the block, for the server log and the setting "Sources hurt"; empty if you do not know. Without
+     *     it the source hurts nobody while only owners are hurt
      * @return close it to take the source away; closing it after another source took its place does nothing
      * @throws net.ofatech.sciencecore.domain.guard.DomainException if no such mod is loaded or the rate is 0
      */

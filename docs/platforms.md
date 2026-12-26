@@ -21,6 +21,7 @@ A platform contains translations only, never feature logic.
 | `Players`, `Messenger`, `Permissions` | `player/` | `Universe`, `PlayerRef`, `PermissionsModule` |
 | `Scheduler` | `world/HytaleScheduler` | `TaskRegistry` |
 | `Worlds` | `world/HytaleWorlds` | `Universe` |
+| `Claims` | `controlcore/ControlCoreClaims` | none; ControlCore's `ClaimsApi` |
 | `ModLookup` | `mods/HytaleModLookup` | `PluginManager`, `PluginIdentifier` |
 | `Log` | `log/HytaleLog` | `HytaleLogger` |
 | `PlayerData` | `infrastructure/persistence/JsonPlayerDataStore` | none; `players.json` in the plugin data folder |

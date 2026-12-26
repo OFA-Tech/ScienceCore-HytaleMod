@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.guard.DomainException;
@@ -80,8 +81,8 @@ public final class PlacedSources {
         });
     }
 
-    /** The strongest sources that reach a place, strongest first, whatever is in between. */
-    public List<Near> near(String world, double x, double y, double z, int most) {
+    /** The strongest sources of these owners that reach a place, strongest first, whatever is in between. */
+    public List<Near> near(String world, double x, double y, double z, int most, Predicate<Optional<PlayerId>> owners) {
         // Kept in order while going through them: sorting all is slow where a mod puts a thousand in one hall.
         List<Near> strongest = new ArrayList<>(most + 1);
         Cell middle = Cell.of(new BlockSpot(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)));
@@ -91,7 +92,7 @@ public final class PlacedSources {
                     Cell cell = new Cell(world, middle.x() + dx, middle.y() + dy, middle.z() + dz);
                     for (Entry entry : cells.getOrDefault(cell, Map.of()).values()) {
                         double rate = entry.placed.emission().at(distance(entry.placed.spot(), x, y, z));
-                        if (rate > 0) {
+                        if (rate > 0 && owners.test(entry.placed.owner())) {
                             insert(strongest, new Near(entry.placed, rate), most);
                         }
                     }

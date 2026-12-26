@@ -58,5 +58,14 @@ Admins find them in ControlCore's settings.
 | Radiation from items and blocks | on | Off: no item or block gives a dose, also none of another mod. Has no effect yet |
 | Thorium gear gives off radiation | off | On: whoever wears thorium armor will get sick. Has no effect yet |
 | Radiation from containers | on | Off: items in chests give no dose. Has no effect yet |
+| Sources hurt | Everyone | Who gets a dose from items and blocks, see below. Has no effect yet |
+
+**Sources hurt** has three choices. What players carry always counts for them, also if somebody else gave it to them.
+
+| Choice | Who gets a dose |
+|---|---|
+| Everyone | Everybody near a source. Claims, groups and PvP change nothing |
+| Where PvP is on | Others only if the world has PvP on, the claim they stand in does not protect them, and no other mod does. A claim protects from sources of players who may not build there. If the owner is not known, as on the ground and in containers, it protects those who may build there |
+| Only their owner | Only who carries or placed the source. What lies on the ground or in containers gives no dose |
 
 Admins can also see and change doses, see [Commands and permissions](Commands-and-Permissions).

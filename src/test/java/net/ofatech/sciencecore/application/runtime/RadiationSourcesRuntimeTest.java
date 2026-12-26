@@ -212,12 +212,12 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         platform.mods.loaded.add("Mine:MyMod");
         radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
         platform.connectedPublisher.publish(new WorldAdded("home"));
-        assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();
+        assertThat(placed.near("home", 0, 64, 0, 32, owner -> true)).isEmpty();
 
         radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE, Optional.empty());
         platform.mods.loaded.remove("Mine:MyMod");
         platform.scheduler.runAll();
-        assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();
+        assertThat(placed.near("home", 0, 64, 0, 32, owner -> true)).isEmpty();
     }
 
     @Test
