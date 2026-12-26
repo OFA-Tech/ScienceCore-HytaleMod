@@ -27,6 +27,16 @@ public final class FakeGameItems implements GameItems {
     }
 
     @Override
+    public Map<String, String> otherOres() {
+        return HytaleMaterialIds.otherOres();
+    }
+
+    @Override
+    public Map<String, String> gear() {
+        return HytaleMaterialIds.gear();
+    }
+
+    @Override
     public void markWith(Function<String, Optional<MaterialForm>> formOf) {
         this.formOf = formOf;
     }

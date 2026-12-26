@@ -20,6 +20,7 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     private final Setting<Double> fall;
     private final Setting<Double> speed;
     private final Setting<Double> length;
+    private final Setting<Boolean> gear;
 
     public ControlCoreRadiationSettings(SettingsApi settings) {
         registry = settings;
@@ -61,6 +62,12 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
                 rules.length(),
                 "Length of the radiation sickness",
                 "How long the sickness lasts. 1 is normal, 2 is twice as long.");
+        gear = register(
+                "radiation-gear",
+                SettingType.bool(),
+                false,
+                "Thorium gear gives off radiation",
+                "Hytale's thorium armor, tools and weapons give off radiation like its ore. Warning: whoever wears the armor then gets sick, and can't recover while wearing it. Off: only the ores and the bar do.");
     }
 
     @Override
@@ -71,6 +78,11 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
     @Override
     public Rules rules() {
         return new Rules(pace.get(), fall.get(), speed.get(), length.get(), kills.get());
+    }
+
+    @Override
+    public boolean gearRadiates() {
+        return gear.get();
     }
 
     private <T> Setting<T> register(String key, SettingType<T> type, T normal, String name, String description) {

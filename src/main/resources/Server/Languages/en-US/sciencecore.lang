@@ -280,3 +280,7 @@ radiation.line.sick = Radiation: {stage}, {time}
 radiation.line.coming_in = Radiation is coming in: {quick} Gy, {now} of {most} mSv
 hud.radiation = Radiation line
 hud.radiation.desc = Shows while you take in radiation or are sick from it.
+settings.radiation_gear = Thorium gear gives off radiation
+settings.radiation_gear.desc = Hytale's thorium armor, tools and weapons give off radiation like its ore. Warning: whoever wears the armor then gets sick, and can't recover while wearing it. Off: only the ores and the bar do.
+radiation.table_materials = Radiation of materials
+radiation.table_items = Radiation of items

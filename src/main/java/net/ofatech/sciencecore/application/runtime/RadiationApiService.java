@@ -5,28 +5,33 @@ import java.util.Objects;
 import java.util.Optional;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.application.radiation.Doses;
+import net.ofatech.sciencecore.application.radiation.Sources;
+import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.result.Result;
 
 @AutoService(RadiationApi.class)
 public final class RadiationApiService implements RadiationApi {
 
     private final Doses doses;
+    private final Sources sources;
     private final Optional<PlayerId> who;
 
-    public RadiationApiService(Doses doses) {
-        this(doses, Optional.empty());
+    public RadiationApiService(Doses doses, Sources sources) {
+        this(doses, sources, Optional.empty());
     }
 
-    private RadiationApiService(Doses doses, Optional<PlayerId> who) {
+    private RadiationApiService(Doses doses, Sources sources, Optional<PlayerId> who) {
         this.doses = doses;
+        this.sources = sources;
         this.who = who;
     }
 
     @Override
     public RadiationApi actingFor(PlayerId player) {
-        return new RadiationApiService(doses, Optional.of(Objects.requireNonNull(player, "player")));
+        return new RadiationApiService(doses, sources, Optional.of(Objects.requireNonNull(player, "player")));
     }
 
     @Override
@@ -37,6 +42,26 @@ public final class RadiationApiService implements RadiationApi {
     @Override
     public Optional<Double> placeRate(PlayerId player) {
         return doses.placeRate(player);
+    }
+
+    @Override
+    public Subscription registerMaterial(String modId, int priority, String materialId, Emission emission) {
+        return sources.registerMaterial(modId, priority, materialId, emission);
+    }
+
+    @Override
+    public Subscription registerItem(String modId, int priority, String itemId, Emission emission) {
+        return sources.registerItem(modId, priority, itemId, emission);
+    }
+
+    @Override
+    public Optional<Emission> ofMaterial(String materialId) {
+        return sources.ofMaterial(materialId);
+    }
+
+    @Override
+    public Optional<Emission> ofItem(String itemId) {
+        return sources.ofItem(itemId);
     }
 
     @Override

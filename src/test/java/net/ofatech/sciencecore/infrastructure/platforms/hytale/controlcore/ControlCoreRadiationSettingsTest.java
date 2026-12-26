@@ -47,6 +47,7 @@ class ControlCoreRadiationSettingsTest {
         assertThat(settings.on()).isTrue();
         assertThat(settings.rules()).isEqualTo(Rules.DEFAULT);
         assertThat(settings.rules().deadly()).isTrue();
+        assertThat(settings.gearRadiates()).isFalse();
     }
 
     @Test
@@ -57,8 +58,10 @@ class ControlCoreRadiationSettingsTest {
         write("radiation-fall", "0");
         write("radiation-speed", "2");
         write("radiation-length", "0.5");
+        write("radiation-gear", "on");
 
         assertThat(settings.on()).isFalse();
+        assertThat(settings.gearRadiates()).isTrue();
         assertThat(settings.rules()).isEqualTo(new Rules(179, 0, 2, 0.5, false));
     }
 
@@ -76,7 +79,7 @@ class ControlCoreRadiationSettingsTest {
         List<String> english =
                 Files.readAllLines(Path.of("src/main/resources/Server/Languages/en-US/sciencecore.lang"));
 
-        assertThat(registry.definitions()).hasSize(6);
+        assertThat(registry.definitions()).hasSize(7);
         for (SettingDefinition<?> setting : registry.definitions()) {
             for (Text text : List.of(
                     setting.nameText(), setting.descriptionText(), setting.categoryText(), setting.modNameText())) {

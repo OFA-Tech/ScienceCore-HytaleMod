@@ -42,7 +42,7 @@ net/ofatech/sciencecore/
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
-│   │                                  MaterialValue, ValueKind; radiation/ Dose, Rules, Stage
+│   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
 │   │                                  PlayerLeft, RadiationStageChanged, RadiationCleared
 │   ├── guard/                         Guard, DomainException
@@ -66,7 +66,8 @@ net/ofatech/sciencecore/
 │   │                                  RadiationApiService
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
 │   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
-│   │                                  may read and change it; the hub page, the commands
+│   │                                  may read and change it; Sources: what
+│   │                                  materials and items give off; the hub page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

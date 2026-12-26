@@ -118,6 +118,8 @@ radiation.add("mymod", player, 0.5); // Gy, all at once
 | Read | `dose(player)`, `placeRate(player)`: real mSv per day, empty if it is unknown |
 | Give and heal | `add(modId, player, gray)`, `treat(modId, player, medicines)`; both are in the log |
 | Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
+| Say what gives off radiation | `registerMaterial(modId, priority, materialId, emission)`, and `registerItem(...)` for one item that differs. `Emission.game(kind, rate)` is a value made for the game, `Emission.real(kind, rate, source)` a real one, both in Gy per hour at 1 block |
+| Read what gives off radiation | `ofMaterial(id)`, `ofItem(id)`: for one stack, whatever its size; empty if it is unknown |
 | Act because a player asked | `actingFor(player)`: they read their own dose, and only admins read others or change any |
 
 Your mod can also answer questions, through a ControlCore link: `PlaceRadiation` says how strong the radiation of a place is,

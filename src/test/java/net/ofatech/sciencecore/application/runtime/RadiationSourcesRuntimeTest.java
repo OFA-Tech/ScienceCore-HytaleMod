@@ -1,0 +1,104 @@
+package net.ofatech.sciencecore.application.runtime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import net.ofatech.sciencecore.api.MaterialsApi;
+import net.ofatech.sciencecore.api.RadiationApi;
+import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.domain.event.Subscription;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class RadiationSourcesRuntimeTest extends RuntimeTestBase {
+
+    private static final Emission THORIUM = Emission.game(Emission.GAMMA, 0.1);
+    private static final Emission URANIUM = Emission.game(Emission.GAMMA, 0.3);
+    private static final Emission WASTE = Emission.game(Emission.GAMMA, 6);
+
+    private RadiationApi radiation;
+    private MaterialsApi materials;
+
+    @BeforeEach
+    void start() {
+        runtime.setup();
+        runtime.start();
+        radiation = ScienceCoreApi.get().radiation();
+        materials = ScienceCoreApi.get().materials();
+    }
+
+    @Test
+    void thoriumAndUraniumHaveTheRatesOfTheDesignMarkedAsGameValues() {
+        assertThat(radiation.ofMaterial("sciencecore:thorium")).contains(THORIUM);
+        assertThat(radiation.ofMaterial("sciencecore:uranium")).contains(URANIUM);
+        assertThat(THORIUM.source()).isEmpty();
+    }
+
+    @Test
+    void everyOtherMaterialIsUnknown() {
+        assertThat(materials.all())
+                .filteredOn(material -> radiation.ofMaterial(material.id()).isPresent())
+                .extracting(material -> material.id())
+                .containsExactlyInAnyOrder("sciencecore:thorium", "sciencecore:uranium");
+        assertThat(radiation.ofItem("Ingredient_Bar_Iron")).isEmpty();
+        assertThat(radiation.ofItem("Some_Item_Without_A_Link")).isEmpty();
+    }
+
+    @Test
+    void hytalesThoriumOresAndBarGiveOffRadiationButItsGearDoesNot() {
+        for (String id : new String[] {
+            "Ore_Thorium",
+            "Ore_Thorium_Mud",
+            "Ore_Thorium_Mud_Cracked",
+            "Ore_Thorium_Sandstone",
+            "Ingredient_Bar_Thorium"
+        }) {
+            assertThat(radiation.ofItem(id)).as(id).contains(THORIUM);
+        }
+        assertThat(platform.gameItems.gear()).hasSize(19);
+        for (String id : platform.gameItems.gear().keySet()) {
+            assertThat(radiation.ofItem(id)).as(id).isEmpty();
+        }
+    }
+
+    @Test
+    void anAdminCanMakeTheGearGiveOffRadiationToo() {
+        platform.radiation.gear = true;
+
+        for (String id : platform.gameItems.gear().keySet()) {
+            assertThat(radiation.ofItem(id)).as(id).contains(THORIUM);
+        }
+    }
+
+    @Test
+    void aMaterialLinkDoesNotGetAroundTheGearSetting() {
+        materials.addItem("mymod", 0, "Armor_Thorium_Chest", "sciencecore:thorium", "armor");
+        assertThat(radiation.ofItem("Armor_Thorium_Chest")).isEmpty();
+
+        radiation.registerItem("mymod", 0, "Armor_Thorium_Chest", WASTE);
+        assertThat(radiation.ofItem("Armor_Thorium_Chest")).contains(WASTE);
+    }
+
+    @Test
+    void anItemGetsTheRateOfItsMaterialAndItsOwnRateWins() {
+        materials.addItem("mymod", 0, "MyMod_Uranium_Dust", "sciencecore:uranium", "dust");
+        assertThat(radiation.ofItem("MyMod_Uranium_Dust")).contains(URANIUM);
+
+        Subscription own = radiation.registerItem("mymod", 0, "MyMod_Uranium_Dust", WASTE);
+        assertThat(radiation.ofItem("MyMod_Uranium_Dust")).contains(WASTE);
+
+        own.close();
+        assertThat(radiation.ofItem("MyMod_Uranium_Dust")).contains(URANIUM);
+    }
+
+    @Test
+    void aModCanGiveItsMaterialARateAndReplaceOurs() {
+        radiation.registerMaterial("mymod", 0, "mymod:waste", WASTE);
+        assertThat(radiation.ofMaterial("mymod:waste")).contains(WASTE);
+
+        Subscription higher = radiation.registerMaterial("mymod", 1, "sciencecore:thorium", WASTE);
+        assertThat(radiation.ofItem("Ore_Thorium_Mud")).contains(WASTE);
+        higher.close();
+        assertThat(radiation.ofItem("Ore_Thorium_Mud")).contains(THORIUM);
+    }
+}

@@ -280,3 +280,7 @@ radiation.line.sick = Radiación: {stage}, {time}
 radiation.line.coming_in = Está entrando radiación: {quick} Gy, {now} de {most} mSv
 hud.radiation = Línea de radiación
 hud.radiation.desc = Aparece mientras recibes radiación o estás enfermo por ella.
+settings.radiation_gear = El equipo de torio emite radiación
+settings.radiation_gear.desc = Las armaduras, herramientas y armas de torio de Hytale emiten radiación como la mena. Atención: quien lleva la armadura enferma y no se recupera mientras la lleva. Desactivado: solo las menas y el lingote la emiten.
+radiation.table_materials = Radiación de los materiales
+radiation.table_items = Radiación de los objetos

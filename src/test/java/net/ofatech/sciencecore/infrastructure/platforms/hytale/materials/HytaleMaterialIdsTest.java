@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,18 @@ class HytaleMaterialIdsTest {
 
         assertThat(expected).hasSize(17);
         assertThat(HytaleMaterialIds.liquids().keySet()).containsExactlyInAnyOrderElementsOf(expected);
+    }
+
+    @Test
+    void everyThoriumItemIsAnOreABarOrGear() throws IOException {
+        List<String> expected =
+                ids("item ").stream().filter(id -> id.contains("Thorium")).toList();
+        List<String> ours = new ArrayList<>(HytaleMaterialIds.otherOres().keySet());
+        ours.addAll(HytaleMaterialIds.gear().keySet());
+        ours.add("Ore_Thorium");
+        ours.add("Ingredient_Bar_Thorium");
+
+        assertThat(ours).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     private static List<String> ids(String kind) throws IOException {

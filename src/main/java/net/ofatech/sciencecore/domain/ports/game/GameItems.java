@@ -14,6 +14,12 @@ public interface GameItems {
     /** The material ids of the game's liquids, by liquid id. */
     Map<String, String> liquids();
 
+    /** Ores that recipes do not count as the material, such as ore in mud: the material id by item id. */
+    Map<String, String> otherOres();
+
+    /** Armour, tools and weapons of a radioactive metal: the material id by item id. */
+    Map<String, String> gear();
+
     /**
      * Marks the items of every mod, so recipes at the game's own workbenches can ask for a material. The function is
      * asked once the server has started and again for items that are loaded later.

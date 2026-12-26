@@ -8,4 +8,7 @@ public interface RadiationSettings {
     boolean on();
 
     Rules rules();
+
+    /** Whether armour, tools and weapons of a radioactive metal give off radiation too. */
+    boolean gearRadiates();
 }

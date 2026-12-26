@@ -290,6 +290,11 @@ class RadiationServiceTest {
         }
 
         @Override
+        public boolean gearRadiates() {
+            return false;
+        }
+
+        @Override
         public Rules rules() {
             return rules;
         }

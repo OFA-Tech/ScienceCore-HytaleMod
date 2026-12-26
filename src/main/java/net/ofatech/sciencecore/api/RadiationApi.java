@@ -1,8 +1,10 @@
 package net.ofatech.sciencecore.api;
 
 import java.util.Optional;
+import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.result.Result;
 
 /**
@@ -11,7 +13,7 @@ import net.ofatech.sciencecore.domain.result.Result;
  * <p>There are two doses, and one is never turned into the other: the quick dose of strong sources in Gy, which makes sick,
  * and the slow dose of places in mSv, which fills the game bar.
  *
- * <p>Every call but {@link #placeRate} fails with {@code Radiation.NotOnline} if the player is away.
+ * <p>Every call that returns a {@link Result} fails with {@code Radiation.NotOnline} if the player is away.
  *
  * @since API 1.1.0
  */
@@ -41,6 +43,50 @@ public interface RadiationApi {
      * @return mSv per day; empty if it is unknown, which is not the same as 0
      */
     Optional<Double> placeRate(PlayerId player);
+
+    /**
+     * Says what one stack of a material gives off. Every item linked to the material gets this rate.
+     *
+     * <p>This is the mod's own entry: {@link #actingFor} does not limit it. Never call it because a player asked.
+     *
+     * @param modId the mod that says it
+     * @param priority the higher one wins; use 0 unless it is meant to replace another mod's
+     * @param materialId the material
+     * @param emission the kind and the rate
+     * @return close it to take the rate out again
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the id is not {@code modId:name}
+     */
+    Subscription registerMaterial(String modId, int priority, String materialId, Emission emission);
+
+    /**
+     * Says what one stack of one item gives off. It wins over the rate of the item's material, and counts for armour,
+     * tools and weapons whatever the admin chose for thorium gear.
+     *
+     * <p>This is the mod's own entry: {@link #actingFor} does not limit it. Never call it because a player asked.
+     *
+     * @param modId the mod that says it
+     * @param priority the higher one wins; use 0 unless it is meant to replace another mod's
+     * @param itemId the item's id in Hytale
+     * @param emission the kind and the rate
+     * @return close it to take the rate out again
+     */
+    Subscription registerItem(String modId, int priority, String itemId, Emission emission);
+
+    /**
+     * What one stack of a material gives off.
+     *
+     * @param materialId the material
+     * @return the kind and the rate; empty if it is unknown, which is not the same as 0
+     */
+    Optional<Emission> ofMaterial(String materialId);
+
+    /**
+     * What one stack of an item gives off.
+     *
+     * @param itemId the item's id in Hytale
+     * @return the kind and the rate; empty if it is unknown, which is not the same as 0
+     */
+    Optional<Emission> ofItem(String itemId);
 
     /**
      * Gives quick dose all at once, exactly as much as asked: suit and race are not taken off. Does nothing while radiation

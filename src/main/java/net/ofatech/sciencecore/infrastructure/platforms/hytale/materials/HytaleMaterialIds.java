@@ -12,6 +12,27 @@ public final class HytaleMaterialIds {
     private static final List<String> WITH_ORE = List.of(
             "Adamantite", "Cobalt", "Copper", "Gold", "Iron", "Mithril", "Onyxium", "Prisma", "Silver", "Thorium");
 
+    private static final List<String> THORIUM_GEAR = List.of(
+            "Armor_Thorium_Chest",
+            "Armor_Thorium_Hands",
+            "Armor_Thorium_Head",
+            "Armor_Thorium_Legs",
+            "Tool_Hatchet_Thorium",
+            "Tool_Hoe_Thorium",
+            "Tool_Pickaxe_Thorium",
+            "Tool_Shovel_Thorium",
+            "Weapon_Axe_Thorium",
+            "Weapon_Battleaxe_Thorium",
+            "Weapon_Club_Thorium",
+            "Weapon_Daggers_Thorium",
+            "Weapon_Longsword_Thorium",
+            "Weapon_Mace_Thorium",
+            "Weapon_Shield_Thorium",
+            "Weapon_Shortbow_Thorium",
+            "Weapon_Spear_Thorium",
+            "Weapon_Staff_Thorium",
+            "Weapon_Sword_Thorium");
+
     private HytaleMaterialIds() {}
 
     public static Map<String, MaterialForm> items() {
@@ -41,6 +62,21 @@ public final class HytaleMaterialIds {
                     liquids.put(liquid + "_Source", "sciencecore:" + material);
                 });
         return liquids;
+    }
+
+    public static Map<String, String> otherOres() {
+        return thorium(List.of("Ore_Thorium_Mud", "Ore_Thorium_Mud_Cracked", "Ore_Thorium_Sandstone"));
+    }
+
+    public static Map<String, String> gear() {
+        return thorium(THORIUM_GEAR);
+    }
+
+    /** Upper and lower case are the same, as in the tables of items. */
+    private static Map<String, String> thorium(List<String> ids) {
+        Map<String, String> items = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        ids.forEach(id -> items.put(id, "sciencecore:thorium"));
+        return items;
     }
 
     private static MaterialForm form(String metal, String form) {
