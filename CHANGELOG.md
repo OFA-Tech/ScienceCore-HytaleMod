@@ -4,6 +4,7 @@
 
 ### Added
 
+- Version 0.2.0. It is the first with the radiation API, so mods that use that API require `OFATech:ScienceCore=>=0.2.0`.
 - The base of ScienceCore: mod identity, runtime, public API entry point (`ScienceCoreApi`), build and release workflows.
 - ControlCore 0.27.0 or newer is required.
 - The materials that all mods share, moved here from ControlCore: 118 elements, 7 isotopes and 53 more materials with their

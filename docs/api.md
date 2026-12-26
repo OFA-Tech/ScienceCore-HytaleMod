@@ -30,15 +30,15 @@ Translated game events (`PlayerJoined`, `PlayerLeft`) are delivered on the event
        }
    }
    dependencies {
-       compileOnly("net.ofatech:sciencecore:0.1.0")
-       vineImplementation("net.ofatech:sciencecore:0.1.0") // run it in your dev server (not vineMod: see docs/platforms.md)
+       compileOnly("net.ofatech:sciencecore:0.2.0")
+       vineImplementation("net.ofatech:sciencecore:0.2.0") // run it in your dev server (not vineMod: see docs/platforms.md)
    }
    ```
 
    Until a release is published, run `./gradlew publishToMavenLocal` in this project and use
    `mavenLocal()` in the other mod instead of the GitHub Packages repository. Once releases exist you
-   can also download the jar and use `compileOnly(files("libs/ScienceCore-0.1.0.jar"))`.
-2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.1.0`, or
+   can also download the jar and use `compileOnly(files("libs/ScienceCore-0.2.0.jar"))`.
+2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.2.0`, or
    `manifest_opt_dependencies` if your mod should work without it.
 3. **Code.**
 
