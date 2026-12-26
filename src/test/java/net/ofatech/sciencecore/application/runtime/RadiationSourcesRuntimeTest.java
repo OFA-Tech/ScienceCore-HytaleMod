@@ -7,12 +7,15 @@ import java.util.List;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.application.radiation.PlacedSources;
 import net.ofatech.sciencecore.application.radiation.Sources;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.Subscription;
+import net.ofatech.sciencecore.domain.event.WorldAdded;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.fakes.FakePlatform;
@@ -149,6 +152,32 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         platform.bodies.seconds(3600);
 
         assertThat(radiation.dose(player).value().quick()).isZero();
+    }
+
+    /** Until TechnicalCore has a medicine. */
+    @Test
+    void placedSourcesDoNotReachPlayersYet() {
+        PlayerId player = platform.players.join("Player").id();
+        platform.mods.loaded.add("Mine:MyMod");
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+
+        platform.bodies.seconds(3600);
+
+        assertThat(radiation.dose(player).value().quick()).isZero();
+    }
+
+    @Test
+    void placedSourcesOfClosedWorldsAndModsAreTakenAwayByTheRunningMod() {
+        PlacedSources placed = runtime.get(PlacedSources.class);
+        platform.mods.loaded.add("Mine:MyMod");
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+        platform.connectedPublisher.publish(new WorldAdded("home"));
+        assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();
+
+        radiation.placeSource("Mine:MyMod", new BlockSpot("home", 1, 64, 0), WASTE);
+        platform.mods.loaded.remove("Mine:MyMod");
+        platform.scheduler.runAll();
+        assertThat(placed.near("home", 0, 64, 0, 32)).isEmpty();
     }
 
     @Test

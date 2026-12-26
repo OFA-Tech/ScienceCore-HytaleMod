@@ -43,16 +43,16 @@ net/ofatech/sciencecore/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage,
-│   │                                  WholeHits
+│   │                                  WholeHits, BlockSpot, BlockLine, Shield
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
-│   │                                  PlayerLeft, RadiationStageChanged, RadiationCleared
+│   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities
 │       ├── game/                      Players, Messenger, Permissions, Scheduler, PlayerData,
-│       │                              GameItems, ChangeHistory, Bodies, DoseStore, DoseLine
+│       │                              GameItems, ChangeHistory, Bodies, DoseStore, DoseLine, Worlds
 │       ├── config/                    MaterialFile, RadiationSettings
 │       ├── command/                   CommandSpec, ArgSpec, ArgType, CommandContext, CommandSender,
 │       │                              CommandHandler, CommandRegistrar, Reply
@@ -68,7 +68,9 @@ net/ofatech/sciencecore/
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
 │   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
 │   │                                  may read and change it; Sources: what
-│   │                                  materials and items give off; the hub page, the commands
+│   │                                  materials and items give off; PlacedSources: the blocks of
+│   │                                  mods that radiate; Exposure: what reaches a player; the hub
+│   │                                  page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
 │   └── persistence/                   PlayerDataFlushTask

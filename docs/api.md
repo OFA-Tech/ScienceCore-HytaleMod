@@ -119,6 +119,7 @@ radiation.add("mymod", player, 0.5); // Gy, all at once
 | Give and heal | `add(modId, player, gray)`, `treat(modId, player, medicines)`; both are in the log. `add` does nothing in the 60 seconds after a respawn and for whoever cannot be hurt |
 | Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
 | Say what gives off radiation | `registerMaterial(modId, priority, materialId, emission)`, and `registerItem(...)` for one item that differs. `Emission.game(kind, rate)` is a value made for the game, `Emission.real(kind, rate, source)` a real one, both in Gy per hour at 1 block. `Emission.NONE` says that an item, such as a sealed container, gives off nothing; a rate of 0 is refused |
+| Say that a block or a machine gives off radiation | `placeSource(modId, new BlockSpot(world, x, y, z), emission)` when it is placed and each time its land is loaded; close what you get back when it is broken or unloaded. `modId` is here `Group:Name` of your manifest. The same spot counts once |
 | Read what gives off radiation | `ofMaterial(id)`, `ofItem(id)`: for one stack, whatever its size; empty if it is unknown, `Emission.NONE` if an item gives off nothing |
 | Act because a player asked | `actingFor(player)`: they read their own dose, and only admins read others or change any |
 

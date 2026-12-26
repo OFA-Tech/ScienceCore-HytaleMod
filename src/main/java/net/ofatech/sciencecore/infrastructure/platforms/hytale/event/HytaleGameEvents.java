@@ -6,9 +6,11 @@ import com.hypixel.hytale.event.EventRegistry;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.events.AddWorldEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import net.ofatech.sciencecore.domain.event.PlayerJoined;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
+import net.ofatech.sciencecore.domain.event.WorldAdded;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.mapping.Ids;
 
@@ -24,6 +26,10 @@ public final class HytaleGameEvents {
     }
 
     public void register() {
+        registry.registerGlobal(
+                AddWorldEvent.class,
+                (AddWorldEvent event) ->
+                        publisher.publish(new WorldAdded(event.getWorld().getName())));
         registry.registerGlobal(PlayerReadyEvent.class, (PlayerReadyEvent event) -> onReady(event));
         registry.register(PlayerDisconnectEvent.class, (PlayerDisconnectEvent event) -> onDisconnect(event));
     }

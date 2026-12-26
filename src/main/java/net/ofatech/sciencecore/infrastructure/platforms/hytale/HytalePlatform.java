@@ -19,6 +19,7 @@ import net.ofatech.sciencecore.domain.ports.game.Permissions;
 import net.ofatech.sciencecore.domain.ports.game.PlayerData;
 import net.ofatech.sciencecore.domain.ports.game.Players;
 import net.ofatech.sciencecore.domain.ports.game.Scheduler;
+import net.ofatech.sciencecore.domain.ports.game.Worlds;
 import net.ofatech.sciencecore.domain.ports.mods.ModLookup;
 import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
 import net.ofatech.sciencecore.domain.ports.platform.Platform;
@@ -45,6 +46,7 @@ import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytaleMess
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytalePermissions;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.player.HytalePlayers;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.world.HytaleScheduler;
+import net.ofatech.sciencecore.infrastructure.platforms.hytale.world.HytaleWorlds;
 import net.ofatech.sciencecore.infrastructure.system.SystemClock;
 
 /** Translates the Hytale server API into our ports. Built from the plugin instance. */
@@ -78,6 +80,7 @@ public final class HytalePlatform implements Platform {
                 CommandRegistrar.class,
                 new HytaleCommandRegistrar(plugin.getCommandRegistry(), plugin.getBasePermission(), log));
         binder.bind(Bodies.class, new HytaleBodies(plugin.getEntityStoreRegistry(), log));
+        binder.bind(Worlds.class, new HytaleWorlds());
         binder.bind(ModLookup.class, new HytaleModLookup());
         binder.bind(Translations.class, new BundledTranslations());
         binder.bind(GameItems.class, new HytaleGameItems(plugin.getEventRegistry(), log));

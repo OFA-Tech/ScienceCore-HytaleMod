@@ -79,6 +79,15 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
         return distance > REACH ? 0 : grayPerHour / (distance * distance);
     }
 
+    /** Whether a weaker source would no longer count, because the 8 strongest are already there. */
+    public static boolean full(Collection<Emission> reaching, double next) {
+        return reaching.stream()
+                        .filter(source -> source.grayPerHour() >= next)
+                        .limit(MOST_SOURCES)
+                        .count()
+                == MOST_SOURCES;
+    }
+
     /**
      * What several sources give one player, before suit and race: the 8 strongest, and never more than 60 Gy per hour in
      * all. Above that every kind gets less in the same measure.

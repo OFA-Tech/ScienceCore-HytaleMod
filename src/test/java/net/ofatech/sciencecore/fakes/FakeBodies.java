@@ -1,11 +1,16 @@
 package net.ofatech.sciencecore.fakes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 
 public final class FakeBodies implements Bodies {
@@ -48,6 +53,10 @@ public final class FakeBodies implements Bodies {
 
         private final PlayerId player;
         public List<String> carried = List.of();
+        public Eyes eyes = new Eyes("home", 0.5, 64.5, 0.5);
+        public final Map<BlockSpot, Block> blocks = new HashMap<>();
+        public final Set<BlockSpot> notLoaded = new HashSet<>();
+        public int blockReads;
         public boolean healingStopped;
         public boolean slowed;
 
@@ -73,6 +82,19 @@ public final class FakeBodies implements Bodies {
         @Override
         public List<String> carried() {
             return carried;
+        }
+
+        @Override
+        public Eyes eyes() {
+            return eyes;
+        }
+
+        @Override
+        public Optional<Block> block(BlockSpot spot) {
+            blockReads++;
+            return notLoaded.contains(spot)
+                    ? Optional.empty()
+                    : Optional.of(blocks.getOrDefault(spot, new Block("", false, "")));
         }
 
         @Override

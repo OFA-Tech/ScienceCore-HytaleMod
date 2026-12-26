@@ -13,6 +13,7 @@ import java.util.UUID;
 import net.ofatech.sciencecore.domain.event.DomainEvent;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
@@ -449,6 +450,16 @@ class RadiationServiceTest {
         @Override
         public List<String> carried() {
             return List.of();
+        }
+
+        @Override
+        public Bodies.Eyes eyes() {
+            throw new AssertionError("the service does not look around");
+        }
+
+        @Override
+        public Optional<Bodies.Block> block(BlockSpot spot) {
+            throw new AssertionError("the service does not look around");
         }
 
         @Override

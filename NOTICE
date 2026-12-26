@@ -132,6 +132,8 @@ Read on 2026-12-25. Each value was measured on a sample of the alloy with the ma
 - A. Cezairliyan, J. L. McClure and R. Taylor, "Thermophysical measurements on 90Ti-6Al-4V alloy above 1450 K using a
   transient (subsecond) technique", Journal of Research of the National Bureau of Standards 81A, 251 (1977). Melting
   point, which is the solidus there: titanium 89.2, aluminum 6.1, vanadium 4.2: 1943 K, give or take 8 K.
+- G. White Grodstein, "X-ray attenuation coefficients from 10 keV to 100 MeV", National Bureau of Standards Circular 583
+  (1957). How gamma rays of 1 MeV get weaker: lead 0.0684, iron 0.0595, water 0.0706 cm2/g.
 
 ScienceCore did not change these numbers. NIST does not endorse ScienceCore.
 

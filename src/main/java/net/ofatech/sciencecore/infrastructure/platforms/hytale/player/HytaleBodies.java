@@ -11,8 +11,12 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.component.system.tick.DelayedEntitySystem;
+import com.hypixel.hytale.protocol.DrawType;
+import com.hypixel.hytale.protocol.Opacity;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.event.events.ecs.InventoryChangeEvent;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -27,10 +31,13 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.StatChangeDirection;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.util.TargetUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,6 +47,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.ofatech.controlcore.domain.guard.Failures;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.system.Log;
@@ -235,6 +243,7 @@ public final class HytaleBodies implements Bodies {
         private final Ref<EntityStore> entity;
         private final EntityStatMap stats;
         private final EffectControllerComponent effects;
+        private SectionReader blocks;
 
         HytaleBody(UUID player, int index, ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commands) {
             this.player = player;
@@ -272,6 +281,37 @@ public final class HytaleBodies implements Bodies {
                 carried.put(player, last);
             }
             return last.stacks();
+        }
+
+        @Override
+        public Eyes eyes() {
+            var eyes = TargetUtil.getLook(entity, commands).getPosition();
+            return new Eyes(commands.getExternalData().getWorld().getName(), eyes.x(), eyes.y(), eyes.z());
+        }
+
+        @Override
+        public Optional<Block> block(BlockSpot spot) {
+            if (blocks == null) {
+                blocks = new SectionReader(commands.getExternalData().getWorld().getChunkStore());
+            }
+            // Only looks at land in memory; the calls that load it are the ones ending in Async.
+            if (!blocks.hasStorageInMemory(spot.x(), spot.y(), spot.z())) {
+                return Optional.empty();
+            }
+            int id = blocks.getBlock(spot.x(), spot.y(), spot.z());
+            BlockType type =
+                    id == BlockType.EMPTY_ID ? null : BlockType.getAssetMap().getAsset(id);
+            int fluidId = blocks.getFluidId(spot.x(), spot.y(), spot.z());
+            Fluid fluid = fluidId == Fluid.EMPTY_ID ? null : Fluid.getAssetMap().getAsset(fluidId);
+            return Optional.of(new Block(
+                    type == null || type.getItem() == null ? "" : type.getItem().getId(),
+                    type != null && fills(type),
+                    fluid == null ? "" : fluid.getId()));
+        }
+
+        private static boolean fills(BlockType type) {
+            return type.getOpacity() == Opacity.Solid
+                    && (type.getDrawType() == DrawType.Cube || type.getDrawType() == DrawType.CubeWithModel);
         }
 
         private List<String> stacks() {

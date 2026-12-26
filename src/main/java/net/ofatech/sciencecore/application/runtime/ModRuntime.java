@@ -128,6 +128,11 @@ public final class ModRuntime {
         }
     }
 
+    /** For tests: one of the objects this mod runs on. */
+    <T> T get(Class<T> type) {
+        return injector.get(type);
+    }
+
     private <T> void each(Class<T> type, List<String> failures, Consumer<T> action) {
         for (Class<? extends T> implementation : index.providers(type)) {
             try {

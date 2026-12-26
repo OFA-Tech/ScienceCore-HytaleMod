@@ -5,9 +5,11 @@ import java.util.Objects;
 import java.util.Optional;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.application.radiation.Doses;
+import net.ofatech.sciencecore.application.radiation.PlacedSources;
 import net.ofatech.sciencecore.application.radiation.Sources;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.result.Result;
@@ -17,21 +19,23 @@ public final class RadiationApiService implements RadiationApi {
 
     private final Doses doses;
     private final Sources sources;
+    private final PlacedSources placed;
     private final Optional<PlayerId> who;
 
-    public RadiationApiService(Doses doses, Sources sources) {
-        this(doses, sources, Optional.empty());
+    public RadiationApiService(Doses doses, Sources sources, PlacedSources placed) {
+        this(doses, sources, placed, Optional.empty());
     }
 
-    private RadiationApiService(Doses doses, Sources sources, Optional<PlayerId> who) {
+    private RadiationApiService(Doses doses, Sources sources, PlacedSources placed, Optional<PlayerId> who) {
         this.doses = doses;
         this.sources = sources;
+        this.placed = placed;
         this.who = who;
     }
 
     @Override
     public RadiationApi actingFor(PlayerId player) {
-        return new RadiationApiService(doses, sources, Optional.of(Objects.requireNonNull(player, "player")));
+        return new RadiationApiService(doses, sources, placed, Optional.of(Objects.requireNonNull(player, "player")));
     }
 
     @Override
@@ -52,6 +56,11 @@ public final class RadiationApiService implements RadiationApi {
     @Override
     public Subscription registerItem(String modId, int priority, String itemId, Emission emission) {
         return sources.registerItem(modId, priority, itemId, emission);
+    }
+
+    @Override
+    public Subscription placeSource(String modId, BlockSpot spot, Emission emission) {
+        return placed.place(modId, spot, emission);
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.util.List;
 import net.ofatech.sciencecore.application.component.FeatureModule;
 import net.ofatech.sciencecore.application.component.ModuleContext;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
+import net.ofatech.sciencecore.domain.event.WorldAdded;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 
 /** Connects the doses to the worlds. */
@@ -14,11 +15,13 @@ public final class RadiationModule implements FeatureModule {
     private final Bodies bodies;
     private final RadiationService radiation;
     private final RadiationLine line;
+    private final PlacedSources placed;
 
-    public RadiationModule(Bodies bodies, RadiationService radiation, RadiationLine line) {
+    public RadiationModule(Bodies bodies, RadiationService radiation, RadiationLine line, PlacedSources placed) {
         this.bodies = bodies;
         this.radiation = radiation;
         this.line = line;
+        this.placed = placed;
     }
 
     @Override
@@ -27,9 +30,10 @@ public final class RadiationModule implements FeatureModule {
             radiation.leave(left.player().id());
             bodies.forget(left.player().id());
         });
+        context.events().subscribe(WorldAdded.class, added -> placed.startWorld(added.world()));
         bodies.onRevived(radiation::revive);
         bodies.everySecond(body -> {
-            // Carried items (Sources.of(body.carried())) wait for TechnicalCore's medicine.
+            // Sources (Exposure.reaching(body), and Exposure.forget above) wait for TechnicalCore's medicine.
             radiation.turn(body, List.of());
             line.update(body.player());
         });

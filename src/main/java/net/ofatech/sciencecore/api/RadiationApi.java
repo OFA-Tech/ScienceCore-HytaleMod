@@ -3,6 +3,7 @@ package net.ofatech.sciencecore.api;
 import java.util.Optional;
 import net.ofatech.sciencecore.domain.event.Subscription;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.result.Result;
@@ -71,6 +72,22 @@ public interface RadiationApi {
      * @return close it to take the rate out again
      */
     Subscription registerItem(String modId, int priority, String itemId, Emission emission);
+
+    /**
+     * Says that a block or a machine gives off radiation. Call it when the block is placed and each time its land is loaded.
+     * Close it when the block is broken, its land is unloaded or the machine stops. If the block moves, close it and place
+     * it anew. A second source at the same spot takes the place of the first, whoever placed it.
+     *
+     * <p>Sources are not saved. They go away by themselves within 5 seconds after their world or your mod is closed, not
+     * when only the land around them is unloaded. Safe to call from any thread. Never call it because a player asked.
+     *
+     * @param modId the mod that owns the block, as {@code Group:Name} of its manifest
+     * @param spot the block
+     * @param emission the kind and the rate at 1 block, not {@link Emission#NONE}
+     * @return close it to take the source away; closing it after another source took its place does nothing
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if no such mod is loaded or the rate is 0
+     */
+    Subscription placeSource(String modId, BlockSpot spot, Emission emission);
 
     /**
      * What one stack of a material gives off.

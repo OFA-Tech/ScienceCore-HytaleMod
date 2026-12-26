@@ -1,8 +1,10 @@
 package net.ofatech.sciencecore.domain.ports.game;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.ofatech.sciencecore.domain.model.PlayerId;
+import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 
 /** The bodies of the players online and what they carry. The only way this mod touches health, healing and speed. */
 public interface Bodies {
@@ -16,6 +18,18 @@ public interface Bodies {
     /** Call it when a player leaves. */
     void forget(PlayerId player);
 
+    /** Where a player looks from. */
+    record Eyes(String world, double x, double y, double z) {}
+
+    /**
+     * What is in one block.
+     *
+     * @param itemId empty if there is no block
+     * @param full whether it fills the whole block, unlike a door, a plant or glass
+     * @param liquidId empty if there is no liquid
+     */
+    record Block(String itemId, boolean full, String liquidId) {}
+
     /** One player's body, only to be used during its turn. */
     interface Body {
 
@@ -28,6 +42,11 @@ public interface Bodies {
 
         /** The item id of each stack in the hotbar, storage, backpack, utility and armour slots. */
         List<String> carried();
+
+        Eyes eyes();
+
+        /** Empty if that land is not loaded; it is never loaded for this. */
+        Optional<Block> block(BlockSpot spot);
 
         /**
          * Takes health that armour does not protect.
