@@ -1,0 +1,6 @@
+{
+  "DurabilityLoss": false,
+  "StaminaLoss": false,
+  "BypassResistances": true,
+  "DeathMessageKey": "sciencecore.death.radiation"
+}

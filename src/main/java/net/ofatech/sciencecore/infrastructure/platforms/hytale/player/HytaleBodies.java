@@ -38,7 +38,8 @@ import net.ofatech.sciencecore.domain.ports.system.Log;
 public final class HytaleBodies implements Bodies {
 
     private static final String SICK = "SC_Radiation_Sick";
-    private static final String DEATH = "sciencecore.death.radiation";
+    static final String DAMAGE = "SC_Radiation";
+    static final String DEATH = "sciencecore.death.radiation";
 
     private final ComponentRegistryProxy<EntityStore> registry;
     private final Log log;
@@ -199,8 +200,11 @@ public final class HytaleBodies implements Bodies {
 
         @Override
         public void takeHealth(double share, double floor) {
-            // The kind of damage that armour does not stop, as with choking.
-            DamageCause cause = DamageCause.getAssetMap().getAsset("Environment");
+            DamageCause cause = DamageCause.getAssetMap().getAsset(DAMAGE);
+            if (cause == null) {
+                // Dying of a deadly dose matters more than the armour, which this one wears out.
+                cause = DamageCause.getAssetMap().getAsset("Environment");
+            }
             var health = stats.get(DefaultEntityStatTypes.getHealth());
             if (cause == null || health == null) {
                 return;
