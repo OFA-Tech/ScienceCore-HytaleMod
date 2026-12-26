@@ -160,6 +160,12 @@ a published one, or plain geometry for `apparentRadius` and `covered`.
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.
 
+`orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
+surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays
+over the same spot of the equator. It is an `Optional<Double>`: empty means that there is no such orbit, because it would be at or
+below the surface; it is never 0 or less. A rotation period below 0, for a body that turns backward, gives the same height, and 0
+is refused. Other bodies are left out, so for a slow one such as Venus or the Moon the height can be too far out to stay in orbit.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:

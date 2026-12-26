@@ -122,7 +122,7 @@ class DocsTest extends RuntimeTestBase {
     @Test
     void everyConstantAndFormulaNamesItsSource() throws IOException {
         Pattern member = Pattern.compile("(?:/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*)?"
-                + "public (?:static final double|double|GasShare|final class|enum) (\\w+)");
+                + "public (?:static final double|double|Optional<Double>|GasShare|final class|enum) (\\w+)");
         Pattern source = Pattern.compile("Source: \\w|NIST|CODATA");
         Set<String> named = new TreeSet<>();
         Set<String> unnamed = new TreeSet<>();
@@ -143,7 +143,7 @@ class DocsTest extends RuntimeTestBase {
         assertThat(unnamed).isEmpty();
         assertThat(named)
                 .contains("Constants.LIGHT_SPEED", "Constants.GAS", "Light.apparentRadius", "Gas.partialPressure")
-                .contains("Unit.toSi", "Radiation.left");
+                .contains("Unit.toSi", "Radiation.left", "Orbits.synchronousAltitude");
     }
 
     /** A comment counts for the lines right below it, up to the next empty one. */

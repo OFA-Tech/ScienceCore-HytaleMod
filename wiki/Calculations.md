@@ -28,6 +28,8 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `gravity().fallSpeed` | Speed at the end of that fall |
 | `gravity().escapeSpeed` | Speed needed to leave a planet |
 | `orbits().period` | Time of one orbit |
+| `orbits().circularSpeed` | Speed on a round orbit |
+| `orbits().synchronousAltitude` | Height at which a satellite stays above the same spot; empty if there is none |
 | `light().sunlight` | Sunlight at a distance from a star |
 | `light().apparentRadius` | How big a ball looks in the sky |
 | `light().covered` | Share of one disc that another covers, as in an eclipse |

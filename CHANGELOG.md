@@ -30,6 +30,8 @@
 - Science calculations for other mods (`ScienceCoreApi.calculations()`): constants, units, heat, gases, gravity, orbits
   and light. They work without a server, name the source of each formula (published, or plain geometry
   for how discs in the sky look and cover each other) and refuse impossible input.
+- The speed on a circular orbit (`orbits().circularSpeed`) and the height of a synchronous orbit
+  (`orbits().synchronousAltitude`), which is empty if there is none above the surface.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the

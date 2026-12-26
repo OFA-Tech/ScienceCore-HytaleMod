@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.Assertions.withinPercentage;
 
 import net.ofatech.sciencecore.domain.guard.DomainException;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -13,6 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class OrbitsAndLightTest {
 
     private static final double SUN = 1_988_400e24;
+    private static final double EARTH = 5.9722e24;
 
     private final Orbits orbits = Calculations.get().orbits();
     private final Light light = Calculations.get().light();
@@ -29,6 +31,76 @@ class OrbitsAndLightTest {
     })
     void turnsInThePublishedTime(double distance, double mass, double days, double percent) {
         assertThat(Unit.DAY.fromSi(orbits.period(distance, mass))).isCloseTo(days, withinPercentage(percent));
+    }
+
+    /** NASA Glenn, "Flight To Orbit": 17,478 mph at 100 miles, with 32.2 ft/s2 and a radius of 3963 miles. */
+    @Test
+    void circlesAsFastAsInNasasExample() {
+        double radius = Unit.MILE.toSi(3963);
+        double mass = Unit.FOOT.toSi(32.2) * radius * radius / Constants.GRAVITATION;
+        double speed = orbits.circularSpeed(mass, Unit.MILE.toSi(4063));
+        assertThat(speed * 3600 / Unit.MILE.toSi(1)).isCloseTo(17_478, within(2.0));
+    }
+
+    /** Worked by hand from the NASA Earth fact sheet: sqrt(6.6743e-11 x 5.9722e24 / 6,771,000) = 7673 m/s, 400 km up. */
+    @Test
+    void circlesTheEarthAt400KilometresAsWorkedByHand() {
+        assertThat(orbits.circularSpeed(EARTH, 6371e3 + 400e3)).isCloseTo(7673, within(1.0));
+    }
+
+    @Test
+    void theSpeedFitsThePeriodAndTheEscapeSpeed() {
+        double distance = 42_164e3;
+        double speed = orbits.circularSpeed(EARTH, distance);
+        assertThat(speed * orbits.period(distance, EARTH)).isCloseTo(2 * Math.PI * distance, withinPercentage(1e-9));
+        assertThat(Calculations.get().gravity().escapeSpeed(EARTH, distance) / speed)
+                .isCloseTo(Math.sqrt(2), within(1e-12));
+    }
+
+    /**
+     * NASA Earthdata, "Orbits": 35,786 km. Mass, radius at the equator and 23.9345 hours for one turn: NASA Earth fact
+     * sheet.
+     */
+    @Test
+    void staysAboveTheSameSpotAsHighAsPublished() {
+        double turn = Unit.HOUR.toSi(23.9345);
+        assertThat(orbits.synchronousAltitude(EARTH, turn, 6378.137e3).orElseThrow())
+                .isCloseTo(35_786e3, within(1e3));
+    }
+
+    @Test
+    void aBodyThatTurnsBackwardHasItsSynchronousOrbitAtTheSameHeight() {
+        assertThat(orbits.synchronousAltitude(EARTH, -86_164, 6378.137e3))
+                .isEqualTo(orbits.synchronousAltitude(EARTH, 86_164, 6378.137e3))
+                .hasValueSatisfying(height -> assertThat(height).isPositive());
+    }
+
+    /** At the surface one turn takes as long as the period there, about 84 minutes for the Earth. */
+    @Test
+    void aBodyThatTurnsTooFastHasNoSynchronousOrbit() {
+        double radius = 6378.137e3;
+        double fastest = orbits.period(radius, EARTH);
+        assertThat(orbits.synchronousAltitude(EARTH, fastest * 0.999, radius)).isEmpty();
+        assertThat(orbits.synchronousAltitude(EARTH, -60, radius)).isEmpty();
+        assertThat(orbits.synchronousAltitude(EARTH, fastest * 1.001, radius))
+                .hasValueSatisfying(height -> assertThat(height).isBetween(1e3, 10e3));
+    }
+
+    @Test
+    void refusesOrbitsThatCannotBe() {
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            refuses("mass", () -> orbits.circularSpeed(bad, 7e6));
+            refuses("distance", () -> orbits.circularSpeed(EARTH, bad));
+            refuses("mass", () -> orbits.synchronousAltitude(bad, 86_164, 6.4e6));
+            refuses("radius", () -> orbits.synchronousAltitude(EARTH, 86_164, bad));
+        }
+        for (double bad : new double[] {0, Double.NaN, Double.NEGATIVE_INFINITY}) {
+            refuses("rotation period", () -> orbits.synchronousAltitude(EARTH, bad, 6.4e6));
+        }
+    }
+
+    private static void refuses(String name, ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(name);
     }
 
     /** NASA fact sheets: the Sun's luminosity, and sunlight at the Earth and at Mars. */
