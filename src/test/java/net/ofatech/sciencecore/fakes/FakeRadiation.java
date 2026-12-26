@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
@@ -26,6 +27,7 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
     public boolean guards = true;
     public final List<Optional<PlayerId>> guardsAsked = new ArrayList<>();
     public Optional<Double> place = Optional.empty();
+    public final Map<PlayerId, List<Text>> notes = new ConcurrentHashMap<>();
 
     @Override
     public Optional<Dose> read(PlayerId player) {
@@ -66,6 +68,11 @@ public final class FakeRadiation implements DoseStore, RadiationSettings, Radiat
     public boolean guardsAllow(PlayerId victim, Optional<PlayerId> owner) {
         guardsAsked.add(owner);
         return guards;
+    }
+
+    @Override
+    public List<Text> notes(PlayerId player) {
+        return notes.getOrDefault(player, List.of());
     }
 
     @Override

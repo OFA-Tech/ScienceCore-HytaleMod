@@ -57,6 +57,7 @@ public final class ControlCoreDoses implements DoseStore {
         json.addProperty("bar", dose.bar());
         json.addProperty("healsSlowly", dose.healsSlowly());
         json.addProperty("real", dose.real());
+        json.addProperty("treated", dose.treated());
         data.put(id(player), MOD, KEY, json.toString());
     }
 
@@ -74,7 +75,9 @@ public final class ControlCoreDoses implements DoseStore {
                 json.get("restLeft").getAsDouble(),
                 json.get("bar").getAsDouble(),
                 json.get("healsSlowly").getAsBoolean(),
-                json.get("real").getAsDouble());
+                json.get("real").getAsDouble(),
+                // Saves from before medicine was remembered do not have it.
+                json.has("treated") && json.get("treated").getAsBoolean());
     }
 
     private static net.ofatech.controlcore.domain.model.PlayerId id(PlayerId player) {

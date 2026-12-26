@@ -40,9 +40,22 @@ class ControlCoreDosesTest {
     }
 
     @Test
+    void theMedicineIsSavedAndASaveFromBeforeItCounted() {
+        Dose treated = new Dose(1, Stage.FALSE_RECOVERY, 599.5, 60, 12.25, true, 0.67, true);
+        doses.write(player, treated);
+        assertThat(doses.read(player)).contains(treated);
+
+        saved.put(
+                ENTRY,
+                "{\"version\":1,\"quick\":1,\"stage\":\"ILLNESS\",\"stageLeft\":9,\"restLeft\":0,\"bar\":0,\"healsSlowly\":false,\"real\":0}");
+        assertThat(doses.read(player)).contains(new Dose(1, Stage.ILLNESS, 9, 0, 0, false, 0));
+        assertThat(log.lines).isEmpty();
+    }
+
+    @Test
     void aSaveStaysUnder300Bytes() {
         double third = 1.0 / 3;
-        doses.write(player, new Dose(third, Stage.BEFORE_SICKNESS, third, third, third, false, third));
+        doses.write(player, new Dose(third, Stage.BEFORE_SICKNESS, third, third, third, false, third, true));
 
         assertThat(saved.get(ENTRY).getBytes(StandardCharsets.UTF_8)).hasSizeLessThan(300);
     }

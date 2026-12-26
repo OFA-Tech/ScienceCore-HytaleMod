@@ -14,6 +14,7 @@ import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
 import net.ofatech.sciencecore.domain.ports.game.GameItems;
+import net.ofatech.sciencecore.domain.ports.mods.RadiationAnswers;
 import net.ofatech.sciencecore.domain.result.Result;
 
 /** Says what radiation has done to a player, the same way on the page and in chat. */
@@ -24,11 +25,13 @@ public final class RadiationWords {
     private final Doses doses;
     private final RadiationSettings settings;
     private final GameItems items;
+    private final RadiationAnswers answers;
 
-    public RadiationWords(Doses doses, RadiationSettings settings, GameItems items) {
+    public RadiationWords(Doses doses, RadiationSettings settings, GameItems items, RadiationAnswers answers) {
         this.doses = doses;
         this.settings = settings;
         this.items = items;
+        this.answers = answers;
     }
 
     static Text off() {
@@ -38,6 +41,7 @@ public final class RadiationWords {
 
     List<Line> lines(PlayerId player, Dose dose, Translator tr) {
         List<Line> lines = new ArrayList<>();
+        int notes = 0;
         lines.add(new Line(
                 "quick",
                 Text.key("sciencecore.radiation.quick", "Quick dose"),
@@ -57,6 +61,9 @@ public final class RadiationWords {
                     Text.of(String.join("; ", adding))));
         }
         lines.add(new Line("next", Text.key("sciencecore.radiation.next", "What comes next"), next(dose)));
+        for (Text note : answers.notes(player)) {
+            lines.add(new Line("note-" + ++notes, Text.key("sciencecore.radiation.note", "Note"), note));
+        }
         lines.add(new Line(
                 "bar",
                 Text.key("sciencecore.radiation.bar", "Slow dose in the game"),

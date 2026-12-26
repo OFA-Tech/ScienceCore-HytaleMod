@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.event.RadiationCleared;
+import net.ofatech.sciencecore.domain.event.RadiationTreated;
 import net.ofatech.sciencecore.domain.guard.Guard;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
@@ -110,8 +111,11 @@ public final class Doses {
     public Result<Void> treat(String modId, PlayerId player, int medicines, Optional<PlayerId> who) {
         Guard.notBlank(modId, "modId");
         return allowed(player, who, medicines > 0, Integer.MAX_VALUE).map(found -> {
-            radiation.change(player, dose -> dose.treated(medicines));
+            RadiationService.Change change = radiation.change(player, dose -> dose.treated(medicines));
             log.debug(modId + " treated " + found.name() + " with " + medicines + " medicine(s)");
+            if (change.before().makesSick()) {
+                publisher.publish(new RadiationTreated(player));
+            }
             return null;
         });
     }

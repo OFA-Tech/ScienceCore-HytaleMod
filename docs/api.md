@@ -121,6 +121,7 @@ Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty
 | Show what a place does in the game | `barRate(millisievertPerDay)`: what a real rate brings into the game bar per hour played at the server's current pace, before suit, race and roofs. `barFall()`: what the bar loses per hour played all the time. On Mars 0.67 mSv per day gives 8.10 per hour, and the bar falls by 3, if the admins changed nothing. Show the real and the game rate apart, and ask again each time, as admins can change both. A negative rate or one that is not a number throws a `DomainException`; for an unknown place show "unknown", not 0 |
 | Read how much healing works | `healing(player)`: the share of what food, potions and effects heal that still works, and its `cause()`. ScienceCore already takes the rest away for items and effects, also those your mod uses. Health that your mod changes directly is not weakened reliably, so heal with an effect or an item |
 | Give and heal | `add(modId, player, gray)`, `treat(modId, player, medicines)`; both are in the log. `add` does nothing in the 60 seconds after a respawn and for whoever cannot be hurt. The server's setting **Sources hurt** does not limit it |
+| Know whether a sickness was treated | `dose(player).value().treated()`: whether medicine was taken against the present sickness. It is saved with the dose, and is false again when the sickness ends, is cleared or the player comes back from death. An admin's clear or a lower dose set by an admin is no medicine. `RadiationTreated` on the events bus says that one was taken. To know it before the illness, read it when `RadiationStageChanged` says that `ILLNESS` begins |
 | Give a dose that somebody causes, such as a spell | `add(modId, player, gray, owner)`. **Sources hurt** decides whether it counts, as for a block that the owner placed. If it does not, you get the error `Radiation.Protected` and nothing was given. Call it on the thread of the player's world |
 | Change as an admin does | `setQuick(...)`, `setSlow(...)`, `clear(player)`; all three are in History |
 | Say what gives off radiation | `registerMaterial(modId, priority, materialId, emission)`, and `registerItem(...)` for one item that differs. `Emission.game(kind, rate)` is a value made for the game, `Emission.real(kind, rate, source)` a real one, both in Gy per hour at 1 block. `Emission.NONE` says that an item, such as a sealed container, gives off nothing; a rate of 0 is refused |
@@ -130,7 +131,9 @@ Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty
 | Act because a player asked | `actingFor(player)`: they read their own dose, and only admins read others or change any |
 
 Your mod can also answer questions, through a ControlCore link: `PlaceRadiation` says how strong the radiation of a place is,
-`RadiationSuit` what a worn suit stops, and `RadiationRating` how a body stands up to it. `RadiationGuard` can refuse that a
+`RadiationSuit` what a worn suit stops, and `RadiationRating` how a body stands up to it. `RadiationNote` adds a line to a
+player's dose on the Radiation page and in the dose commands, such as a warning; admins who look at the player see it too. If your
+mod fails, only its line is missing. `RadiationGuard` can refuse that a
 source hurts somebody who does not own it, for example a member of the same group. It is asked only while the server's setting
 **Sources hurt** is "Where PvP is on", also for a dose that a mod gives in an owner's name; one refusal is enough, and a guard that fails counts as one. An impossible answer counts as a
 failure of your mod. `RadiationStageChanged` on the events bus says that a sickness began, went on or ended, and

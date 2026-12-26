@@ -39,7 +39,7 @@ net/ofatech/sciencecore/
 ├── api/                               MaterialsApi, RadiationApi, ScienceCoreApi, ScienceCoreApiProvider,
 │                                      ScienceCoreEvents;
 │                                      offered by other mods: PlaceRadiation, RadiationSuit, RadiationRating,
-│                                      RadiationGuard
+│                                      RadiationGuard, RadiationNote
 ├── domain/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
@@ -48,7 +48,7 @@ net/ofatech/sciencecore/
 │   │                                  SourcesHurt
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
 │   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared,
-│   │                                  RadiationDoseStarted, RadiationDoseEnded
+│   │                                  RadiationDoseStarted, RadiationDoseEnded, RadiationTreated
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation;
 │   │                                  Constants, GasShare, Unit

@@ -172,6 +172,53 @@ class DoseTest {
     }
 
     @Test
+    void medicineIsRememberedUntilTheSicknessIsOverAndNotForTheNext() {
+        Dose dose = pass(Dose.NONE.withQuick(5), 60);
+        assertFalse(dose.treated());
+
+        dose = dose.treated(1);
+        assertTrue(dose.treated());
+        dose = pass(dose, 800);
+        assertEquals(Stage.ILLNESS, dose.stage());
+        assertTrue(dose.treated());
+
+        dose = pass(dose, 600);
+        assertEquals(Stage.NONE, dose.stage());
+        assertFalse(dose.treated());
+        assertFalse(pass(dose.withQuick(5), 60).treated());
+    }
+
+    @Test
+    void medicineTakenBeforeTheSicknessShowsCountsForIt() {
+        Dose dose = pass(Dose.NONE.withQuick(5).treated(1), 1);
+
+        assertEquals(Stage.BEFORE_SICKNESS, dose.stage());
+        assertTrue(dose.treated());
+    }
+
+    @Test
+    void whatDoesNotEndTheSicknessKeepsTheMedicine() {
+        Dose dose = pass(Dose.NONE.withQuick(5), 60).treated(1);
+
+        assertTrue(dose.plus(1).treated());
+        assertTrue(dose.withQuick(3).treated());
+        assertTrue(dose.withBar(40).treated());
+        assertTrue(dose.waiting(Rules.DEFAULT, 1).treated());
+        assertTrue(dose.after(HOT_WASTE, MARS, Rules.DEFAULT, 1).treated());
+    }
+
+    @Test
+    void withoutASicknessNoMedicineIsRemembered() {
+        Dose dose = pass(Dose.NONE.withQuick(5), 60).treated(1);
+
+        assertFalse(dose.treated(2).treated());
+        assertFalse(dose.withQuick(0.2).treated());
+        assertFalse(dose.cleared().treated());
+        assertFalse(Dose.NONE.withQuick(0.2).treated(1).treated());
+        assertFalse(Dose.NONE.treated(1).withQuick(5).treated());
+    }
+
+    @Test
     void medicineLeavesTheSlowDoseAlone() {
         Dose dose = pass(Dose.NONE.withQuick(1), 3600, 0, MARS, Rules.DEFAULT);
 

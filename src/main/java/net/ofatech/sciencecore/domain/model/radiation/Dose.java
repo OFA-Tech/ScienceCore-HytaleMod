@@ -13,9 +13,17 @@ import net.ofatech.sciencecore.domain.guard.Guard;
  * @param bar mSv in the game bar, from 0 to {@link #FULL_BAR}
  * @param healsSlowly from a full bar until it is under half
  * @param real mSv a body would really have received in the time played; it never falls
+ * @param treated whether medicine was taken against the present sickness; always false without one
  */
 public record Dose(
-        double quick, Stage stage, double stageLeft, double restLeft, double bar, boolean healsSlowly, double real) {
+        double quick,
+        Stage stage,
+        double stageLeft,
+        double restLeft,
+        double bar,
+        boolean healsSlowly,
+        double real,
+        boolean treated) {
 
     public static final Dose NONE = new Dose(0, Stage.NONE, 0, 0, 0, false, 0);
 
@@ -46,6 +54,19 @@ public record Dose(
         Guard.zeroOrMore(restLeft, "restLeft");
         Guard.atMost(Guard.zeroOrMore(bar, "bar"), FULL_BAR, "bar");
         Guard.zeroOrMore(real, "real");
+        treated = treated && makesSick(quick, stage);
+    }
+
+    /** A dose without medicine. */
+    public Dose(
+            double quick,
+            Stage stage,
+            double stageLeft,
+            double restLeft,
+            double bar,
+            boolean healsSlowly,
+            double real) {
+        this(quick, stage, stageLeft, restLeft, bar, healsSlowly, real, false);
     }
 
     /**
@@ -75,7 +96,8 @@ public record Dose(
                 restLeft,
                 nextBar,
                 nextBar >= FULL_BAR - ROUNDING || healsSlowly && nextBar >= FULL_BAR / 2,
-                real + millisievertPerDay * seconds / 86400);
+                real + millisievertPerDay * seconds / 86400,
+                treated);
     }
 
     private Dose sicken(double comesIn, Rules rules, double seconds) {
@@ -86,7 +108,7 @@ public record Dose(
                 return with(next, Stage.BEFORE_SICKNESS, rules, rest);
             }
             double falls = comesIn > 0 ? 0 : FALL_PER_SECOND * seconds;
-            return new Dose(Math.max(0, next - falls), stage, 0, rest, bar, healsSlowly, real);
+            return new Dose(Math.max(0, next - falls), stage, 0, rest, bar, healsSlowly, real, treated);
         }
         double left = Math.max(0, stageLeft - seconds);
         boolean illnessComes = reaches(next, ALL_STAGES);
@@ -94,7 +116,7 @@ public record Dose(
         boolean over = left <= ROUNDING || !illnessComes && stage.compareTo(Stage.FIRST_SICKNESS) > 0;
         boolean last = stage == Stage.ILLNESS || !illnessComes && stage != Stage.BEFORE_SICKNESS;
         if (!over || last && rest > ROUNDING) {
-            return new Dose(next, stage, left, rest, bar, healsSlowly, real);
+            return new Dose(next, stage, left, rest, bar, healsSlowly, real, treated);
         }
         return last
                 ? new Dose(0, Stage.NONE, 0, 0, bar, healsSlowly, real)
@@ -102,7 +124,7 @@ public record Dose(
     }
 
     private Dose with(double nextQuick, Stage next, Rules rules, double rest) {
-        return new Dose(nextQuick, next, next.seconds() * rules.length(), rest, bar, healsSlowly, real);
+        return new Dose(nextQuick, next, next.seconds() * rules.length(), rest, bar, healsSlowly, real, treated);
     }
 
     /** Whether the illness follows the first sickness if nobody helps. */
@@ -139,20 +161,27 @@ public record Dose(
     /** Quick dose that comes in all at once. The rest needed to recover starts again. */
     public Dose plus(double gray) {
         Guard.aboveZero(gray, "gray");
-        return new Dose(quick + gray, stage, stageLeft, REST, bar, healsSlowly, real);
+        return new Dose(quick + gray, stage, stageLeft, REST, bar, healsSlowly, real, treated);
     }
 
     /** Under the first symptoms the sickness is over too. */
     public Dose withQuick(double gray) {
         boolean sick = reaches(gray, FIRST_SYMPTOMS);
         return new Dose(
-                gray, sick ? stage : Stage.NONE, sick ? stageLeft : 0, sick ? restLeft : 0, bar, healsSlowly, real);
+                gray,
+                sick ? stage : Stage.NONE,
+                sick ? stageLeft : 0,
+                sick ? restLeft : 0,
+                bar,
+                healsSlowly,
+                real,
+                treated);
     }
 
     /** The game bar at this many mSv. The real record stays. */
     public Dose withBar(double millisievert) {
         boolean slowly = millisievert >= FULL_BAR || healsSlowly && millisievert >= FULL_BAR / 2;
-        return new Dose(quick, stage, stageLeft, restLeft, millisievert, slowly, real);
+        return new Dose(quick, stage, stageLeft, restLeft, millisievert, slowly, real, treated);
     }
 
     /** Each medicine takes the quick dose to the lower limit of the next milder row. */
@@ -161,7 +190,24 @@ public record Dose(
         for (int i = 0; i < medicines && now.quick > 0; i++) {
             now = now.withQuick(now.milder());
         }
-        return now;
+        return new Dose(
+                now.quick,
+                now.stage,
+                now.stageLeft,
+                now.restLeft,
+                now.bar,
+                now.healsSlowly,
+                now.real,
+                medicines > 0 || treated);
+    }
+
+    /** Whether there is a sickness, or a quick dose that starts one in the next second. */
+    public boolean makesSick() {
+        return makesSick(quick, stage);
+    }
+
+    private static boolean makesSick(double quick, Stage stage) {
+        return stage != Stage.NONE || reaches(quick, FIRST_SYMPTOMS);
     }
 
     private double milder() {

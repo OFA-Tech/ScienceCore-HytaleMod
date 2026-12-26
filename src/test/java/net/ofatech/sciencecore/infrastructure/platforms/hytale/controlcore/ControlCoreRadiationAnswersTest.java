@@ -24,6 +24,7 @@ import net.ofatech.controlcore.domain.ports.system.Log;
 import net.ofatech.controlcore.domain.ports.system.Translations;
 import net.ofatech.sciencecore.api.PlaceRadiation;
 import net.ofatech.sciencecore.api.RadiationGuard;
+import net.ofatech.sciencecore.api.RadiationNote;
 import net.ofatech.sciencecore.api.RadiationRating;
 import net.ofatech.sciencecore.api.RadiationSuit;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -109,6 +110,27 @@ class ControlCoreRadiationAnswersTest {
         assertThat(failed(PlaceRadiation.class, mod -> mod.millisievertPerDay(player)))
                 .as("one bad answer does not switch the link off")
                 .isEmpty();
+    }
+
+    @Test
+    void everyModsNoteArrivesAndAFailingOrSilentModIsLeftOut() {
+        assertThat(answers.notes(player)).as("without other mods").isEmpty();
+        Text genes = Text.key("helixcore.warning", "Your genes may change.");
+
+        offer("throws", RadiationNote.class, who -> {
+            throw new IllegalStateException("broken");
+        });
+        offer("old", RadiationNote.class, who -> {
+            throw new NoClassDefFoundError("gone");
+        });
+        offer("null", RadiationNote.class, who -> null);
+        offer("silent", RadiationNote.class, who -> Optional.empty());
+        offer("blank", RadiationNote.class, who -> Optional.of(Text.of(" ")));
+        offer("genes", RadiationNote.class, who -> Optional.of(genes).filter(text -> who.equals(player)));
+        offer("other", RadiationNote.class, who -> Optional.of(Text.of("Rest.")));
+
+        assertThat(answers.notes(player)).containsExactlyInAnyOrder(genes, Text.of("Rest."));
+        assertThat(answers.notes(PlayerId.of(UUID.randomUUID()))).containsExactly(Text.of("Rest."));
     }
 
     @Test

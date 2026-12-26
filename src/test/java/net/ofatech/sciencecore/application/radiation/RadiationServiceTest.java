@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.ofatech.controlcore.domain.model.text.Text;
 import net.ofatech.sciencecore.domain.event.DomainEvent;
 import net.ofatech.sciencecore.domain.event.RadiationDoseEnded;
 import net.ofatech.sciencecore.domain.event.RadiationDoseStarted;
@@ -653,6 +654,11 @@ class RadiationServiceTest {
         private float health = most;
         private final WholeHits hits = new WholeHits();
         private boolean slowed;
+
+        @Override
+        public List<Text> notes(PlayerId player) {
+            return List.of();
+        }
 
         @Override
         public PlayerId player() {

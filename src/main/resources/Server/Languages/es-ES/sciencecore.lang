@@ -254,6 +254,7 @@ radiation.quick = Dosis rápida
 radiation.stage = Enfermedad
 radiation.time_left = Tiempo restante
 radiation.next = Qué viene después
+radiation.note = Aviso
 radiation.bar = Dosis lenta en el juego
 radiation.bar.value = {now} de {most} mSv
 radiation.healing = Curación por comida y pociones

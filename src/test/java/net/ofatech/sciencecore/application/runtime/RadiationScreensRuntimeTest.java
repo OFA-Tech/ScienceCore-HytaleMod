@@ -100,6 +100,20 @@ class RadiationScreensRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
+    void whatOtherModsSayIsOnTheScreenOfThatPlayerAndInTheCommands() {
+        assertThat(ids(guest)).noneMatch(id -> id.startsWith("note"));
+
+        platform.radiation.notes.put(guest.id(), List.of(Text.of("Your genes may change."), Text.of("Rest.")));
+
+        assertThat(fact(guest, "note-1")).isEqualTo("Your genes may change.");
+        assertThat(fact(guest, "note-2")).isEqualTo("Rest.");
+        assertThat(said("sc-dose", guest, Map.of())).contains("\nNote: Your genes may change.\nNote: Rest.");
+        assertThat(ids(admin)).noneMatch(id -> id.startsWith("note"));
+        press(admin, "player", id(guest));
+        assertThat(fact(admin, "note-1")).isEqualTo("Your genes may change.");
+    }
+
+    @Test
     void anAdminReadsSetsAndClearsAnotherPlayer() {
         press(admin, "player", id(guest));
         press(admin, "set-quick:" + id(guest), "2");

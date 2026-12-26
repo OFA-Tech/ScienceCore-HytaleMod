@@ -15,6 +15,7 @@ import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.event.PlayerLeft;
 import net.ofatech.sciencecore.domain.event.RadiationCleared;
 import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
+import net.ofatech.sciencecore.domain.event.RadiationTreated;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
@@ -212,6 +213,55 @@ class RadiationRuntimeTest extends RuntimeTestBase {
         radiation.treat("mymod", guest.id(), 1);
 
         assertThat(dose(guest).quick()).isEqualTo(0.7);
+    }
+
+    @Test
+    void medicineAgainstASicknessIsToldAndCanAlreadyBeReadThen() {
+        List<Boolean> told = new ArrayList<>();
+        ScienceCoreApi.get()
+                .events()
+                .subscribe(
+                        RadiationTreated.class,
+                        event -> told.add(radiation.dose(event.player()).value().treated()));
+        radiation.setQuick(guest.id(), 5);
+
+        radiation.treat("mymod", guest.id(), 1);
+        assertThat(told).containsExactly(true);
+
+        radiation.treat("mymod", guest.id(), 2);
+        assertThat(dose(guest).quick()).isZero();
+        assertThat(told).as("also the medicine that ends it").containsExactly(true, false);
+    }
+
+    @Test
+    void whatIsNoMedicineAgainstASicknessIsNotToldAsOne() {
+        List<PlayerId> told = new ArrayList<>();
+        ScienceCoreApi.get().events().subscribe(RadiationTreated.class, event -> told.add(event.player()));
+
+        radiation.treat("mymod", guest.id(), 1);
+        radiation.setQuick(guest.id(), 0.2);
+        radiation.treat("mymod", guest.id(), 1);
+        radiation.setQuick(guest.id(), 5);
+        radiation.actingFor(guest.id()).treat("mymod", guest.id(), 1);
+        radiation.treat("mymod", guest.id(), 0);
+        radiation.setQuick(guest.id(), 3);
+        assertThat(dose(guest).treated()).isFalse();
+        radiation.clear(guest.id());
+
+        assertThat(told).isEmpty();
+    }
+
+    @Test
+    void theMedicineIsStillKnownAfterARejoinButNotAfterADeath() {
+        radiation.setQuick(guest.id(), 5);
+        radiation.treat("mymod", guest.id(), 1);
+
+        platform.connectedPublisher.publish(new PlayerLeft(guest));
+        assertThat(dose(guest).treated()).isTrue();
+
+        platform.bodies.revive(guest.id());
+        radiation.setQuick(guest.id(), 5);
+        assertThat(dose(guest).treated()).isFalse();
     }
 
     @Test
