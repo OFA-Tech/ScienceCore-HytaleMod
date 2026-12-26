@@ -18,6 +18,7 @@ import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
+import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.fakes.FakePlatform;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -152,6 +153,21 @@ class RadiationSourcesRuntimeTest extends RuntimeTestBase {
         platform.bodies.seconds(3600);
 
         assertThat(radiation.dose(player).value().quick()).isZero();
+    }
+
+    /** Until TechnicalCore has a medicine. */
+    @Test
+    void stacksOnTheGroundDoNotReachPlayersYet() {
+        PlayerId player = platform.players.join("Player").id();
+        platform.bodies.of(player).dropped =
+                List.of(new Bodies.Dropped("Ore_Thorium", new BlockSpot("home", 1, 64, 0)));
+
+        platform.bodies.seconds(3600);
+
+        assertThat(radiation.dose(player).value().quick()).isZero();
+        assertThat(platform.bodies.of(player).droppedReads)
+                .as("and cost nothing")
+                .isZero();
     }
 
     /** Until TechnicalCore has a medicine. */

@@ -523,6 +523,11 @@ class RadiationServiceTest {
         }
 
         @Override
+        public List<Bodies.Dropped> dropped(int most) {
+            return List.of();
+        }
+
+        @Override
         public Bodies.Eyes eyes() {
             throw new AssertionError("the service does not look around");
         }

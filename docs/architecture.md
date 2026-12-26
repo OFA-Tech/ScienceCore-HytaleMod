@@ -69,7 +69,7 @@ net/ofatech/sciencecore/
 │   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
 │   │                                  may read and change it; Sources: what
 │   │                                  materials and items give off; PlacedSources: the blocks of
-│   │                                  mods that radiate; Exposure: what reaches a player; the hub
+│   │                                  mods that radiate; FoundSources: stacks nobody carries, with a limit per second; Exposure: what reaches a player; the hub
 │   │                                  page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus

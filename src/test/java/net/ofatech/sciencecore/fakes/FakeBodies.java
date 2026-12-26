@@ -61,6 +61,10 @@ public final class FakeBodies implements Bodies {
 
         private final PlayerId player;
         public List<String> carried = List.of();
+        /** Nearest first. */
+        public List<Dropped> dropped = List.of();
+
+        public int droppedReads;
         public Eyes eyes = new Eyes("home", 0.5, 64.5, 0.5);
         public final Map<BlockSpot, Block> blocks = new HashMap<>();
         public final Set<BlockSpot> notLoaded = new HashSet<>();
@@ -89,6 +93,13 @@ public final class FakeBodies implements Bodies {
         @Override
         public List<String> carried() {
             return carried;
+        }
+
+        @Override
+        public List<Dropped> dropped(int most) {
+            List<Dropped> nearest = dropped.subList(0, Math.min(most, dropped.size()));
+            droppedReads += nearest.size();
+            return nearest;
         }
 
         @Override

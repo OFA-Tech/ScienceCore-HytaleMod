@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.InventoryChangeEvent;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -32,6 +33,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
+import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -53,10 +55,12 @@ import javax.annotation.Nullable;
 import net.ofatech.controlcore.domain.guard.Failures;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
 import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.system.Log;
+import org.joml.Vector3d;
 
 public final class HytaleBodies implements Bodies {
 
@@ -73,6 +77,7 @@ public final class HytaleBodies implements Bodies {
     private final Map<UUID, Carried> carried = new ConcurrentHashMap<>();
 
     private final AtomicBoolean carriedFailed = new AtomicBoolean();
+    private final AtomicBoolean droppedFailed = new AtomicBoolean();
     private volatile boolean hearsChanges;
     private volatile HytaleHealing healing;
 
@@ -318,6 +323,43 @@ public final class HytaleBodies implements Bodies {
                 carried.put(player, last);
             }
             return last.stacks();
+        }
+
+        @Override
+        public List<Dropped> dropped(int most) {
+            if (droppedFailed.get()) {
+                return List.of();
+            }
+            try {
+                Eyes eyes = eyes();
+                List<Ref<EntityStore>> near = new ArrayList<>();
+                commands.getResource(EntityModule.get().getItemSpatialResourceType())
+                        .getSpatialStructure()
+                        .ordered(new Vector3d(eyes.x(), eyes.y(), eyes.z()), Emission.REACH, near);
+                List<Dropped> stacks = new ArrayList<>();
+                for (Ref<EntityStore> ref : near.subList(0, Math.min(most, near.size()))) {
+                    // The index is as old as the last tick, so a stack may be gone by now.
+                    if (!ref.isValid()) {
+                        continue;
+                    }
+                    ItemComponent item = commands.getComponent(ref, ItemComponent.getComponentType());
+                    TransformComponent place = commands.getComponent(ref, TransformComponent.getComponentType());
+                    if (item != null && place != null && !ItemStack.isEmpty(item.getItemStack())) {
+                        var at = place.getPosition();
+                        stacks.add(new Dropped(
+                                item.getItemStack().getItemId(),
+                                new BlockSpot(eyes.world(), (int) Math.floor(at.x()), (int) Math.floor(at.y()), (int)
+                                        Math.floor(at.z()))));
+                    }
+                }
+                return stacks;
+            } catch (Throwable e) {
+                if (droppedFailed.compareAndSet(false, true)) {
+                    log.error("Stacks on the ground could not be read, so they give no radiation", e);
+                }
+                Failures.throwIfFatal(e);
+                return List.of();
+            }
         }
 
         @Override

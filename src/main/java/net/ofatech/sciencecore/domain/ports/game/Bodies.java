@@ -39,6 +39,9 @@ public interface Bodies {
      */
     record Block(String itemId, boolean full, String liquidId) {}
 
+    /** One stack on the ground and the block it lies in. */
+    record Dropped(String itemId, BlockSpot spot) {}
+
     /** One player's body, only to be used during its turn. */
     interface Body {
 
@@ -51,6 +54,9 @@ public interface Bodies {
 
         /** The item id of each stack in the hotbar, storage, backpack, utility and armour slots. */
         List<String> carried();
+
+        /** The stacks on the ground within reach of radiation, nearest first, and never more than {@code most}. */
+        List<Dropped> dropped(int most);
 
         Eyes eyes();
 

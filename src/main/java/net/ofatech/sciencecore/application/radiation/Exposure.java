@@ -1,10 +1,13 @@
 package net.ofatech.sciencecore.application.radiation;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.ofatech.sciencecore.application.materials.MaterialService;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -19,7 +22,7 @@ import net.ofatech.sciencecore.domain.ports.game.Bodies;
 public final class Exposure {
 
     /**
-     * Sources of one player whose blocks in between are looked at.
+     * Spots with sources whose blocks in between are looked at for one player.
      * shortcut: behind this many stronger sources that are all walled off, an open one is missed; raise it if that happens.
      */
     public static final int MOST_LINES = 32;
@@ -28,12 +31,14 @@ public final class Exposure {
 
     private final Sources sources;
     private final PlacedSources placed;
+    private final FoundSources found;
     private final MaterialService materials;
     private final Map<PlayerId, Seen> seen = new ConcurrentHashMap<>();
 
-    public Exposure(Sources sources, PlacedSources placed, MaterialService materials) {
+    public Exposure(Sources sources, PlacedSources placed, FoundSources found, MaterialService materials) {
         this.sources = sources;
         this.placed = placed;
+        this.found = found;
         this.materials = materials;
     }
 
@@ -41,7 +46,8 @@ public final class Exposure {
     public List<Emission> reaching(Bodies.Body body) {
         List<Emission> reaching = new ArrayList<>(sources.of(body.carried()));
         Bodies.Eyes eyes = body.eyes();
-        List<PlacedSources.Near> candidates = placed.near(eyes.world(), eyes.x(), eyes.y(), eyes.z(), MOST_LINES);
+        List<PlacedSources.Near> candidates = found.near(body, eyes);
+        candidates.addAll(placed.near(eyes.world(), eyes.x(), eyes.y(), eyes.z(), MOST_LINES));
         if (candidates.isEmpty()) {
             seen.remove(body.player());
             return reaching;
@@ -51,8 +57,11 @@ public final class Exposure {
                 (player, last) ->
                         last == null || last.seconds >= LOOK_AGAIN || !last.eyes.equals(eyes) ? new Seen(eyes) : last);
         before.seconds++;
+        candidates.sort(Comparator.comparingDouble(PlacedSources.Near::rate).reversed());
+        Set<BlockSpot> lines = new HashSet<>();
         for (PlacedSources.Near candidate : candidates) {
-            if (Emission.full(reaching, candidate.rate())) {
+            lines.add(candidate.source().spot());
+            if (lines.size() > MOST_LINES || Emission.full(reaching, candidate.rate())) {
                 break;
             }
             double rate = candidate.rate()

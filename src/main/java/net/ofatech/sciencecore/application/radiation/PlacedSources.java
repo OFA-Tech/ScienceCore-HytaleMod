@@ -106,7 +106,7 @@ public final class PlacedSources {
         }
     }
 
-    private static double distance(BlockSpot spot, double x, double y, double z) {
+    static double distance(BlockSpot spot, double x, double y, double z) {
         double dx = spot.x() + 0.5 - x;
         double dy = spot.y() + 0.5 - y;
         double dz = spot.z() + 0.5 - z;
