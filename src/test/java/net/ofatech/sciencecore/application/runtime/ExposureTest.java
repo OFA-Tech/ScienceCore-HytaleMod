@@ -140,9 +140,11 @@ class ExposureTest {
         exposure.reaching(body);
         assertThat(body.blockReads).isPositive().isLessThanOrEqualTo(8 * 27);
 
+        // Iron, because behind stone eight sources are soon enough and the search ends before its limit.
+        materials.addItem("mymod", 0, "Block_Iron", "sciencecore:iron", "block");
         for (int y = 50; y < 80; y++) {
             for (int z = -15; z < 15; z++) {
-                body.blocks.put(new BlockSpot("home", 1, y, z), new Bodies.Block("Rock_Stone", true, ""));
+                body.blocks.put(new BlockSpot("home", 1, y, z), new Bodies.Block("Block_Iron", true, ""));
             }
         }
         exposure.forget(body.player());
