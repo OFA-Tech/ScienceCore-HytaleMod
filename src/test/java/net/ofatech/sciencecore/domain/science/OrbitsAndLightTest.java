@@ -65,6 +65,12 @@ class OrbitsAndLightTest {
         assertThat(light.covered(1, 1, 1)).isCloseTo(2.0 / 3 - Math.sqrt(3) / (2 * Math.PI), within(1e-12));
     }
 
+    /** Equal discs sqrt(2) radii apart: each segment is a quarter disc without its triangle, pi / 4 - 1 / 2. */
+    @Test
+    void equalDiscsThatCrossAtARightAngleShareTheKnownArea() {
+        assertThat(light.covered(1, 1, Math.sqrt(2))).isCloseTo(0.5 - 1 / Math.PI, within(1e-12));
+    }
+
     @Test
     void coversNothingAllOrAMiddlePart() {
         assertThat(light.covered(1, 1, 2)).isZero();
