@@ -84,4 +84,79 @@ class UnitTest {
     void energyGivenOffMayBeBelowZero() {
         assertThat(Unit.KILOJOULE.toSi(-2)).isEqualTo(-2000);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1, KELVIN_DIFFERENCE, 1, CELSIUS_DIFFERENCE",
+        "18, FAHRENHEIT_DIFFERENCE, 10, KELVIN_DIFFERENCE",
+        "10, KELVIN_DIFFERENCE, 18, FAHRENHEIT_DIFFERENCE",
+        "1, KILOJOULE_PER_KILOGRAM_KELVIN, 1000, JOULE_PER_KILOGRAM_KELVIN",
+        "1, JOULE_PER_KILOGRAM_KELVIN, 0.001, KILOJOULE_PER_KILOGRAM_KELVIN",
+        "1, CALORIE_PER_GRAM_CELSIUS, 4184, JOULE_PER_KILOGRAM_KELVIN",
+        "4184, JOULE_PER_KILOGRAM_KELVIN, 1, CALORIE_PER_GRAM_CELSIUS",
+        "1, BTU_PER_POUND_FAHRENHEIT, 4186.8, JOULE_PER_KILOGRAM_KELVIN",
+        "1, BTU_PER_POUND, 2326, JOULE_PER_KILOGRAM",
+        "1, MEGAJOULE_PER_KILOGRAM, 1000, KILOJOULE_PER_KILOGRAM"
+    })
+    void newUnitsConvertAsPublished(double value, Unit from, double expected, Unit to) {
+        assertThat(from.to(to, value)).isCloseTo(expected, within(Math.abs(expected) * 2e-6 + 1e-9));
+        assertThat(to.to(from, expected)).isCloseTo(value, within(Math.abs(value) * 2e-6 + 1e-9));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "KELVIN_DIFFERENCE, K",
+        "CELSIUS_DIFFERENCE, °C",
+        "FAHRENHEIT_DIFFERENCE, °F",
+        "JOULE_PER_KILOGRAM_KELVIN, J/(kg·K)",
+        "KILOJOULE_PER_KILOGRAM_KELVIN, kJ/(kg·K)",
+        "CALORIE_PER_GRAM_CELSIUS, cal/(g·°C)",
+        "BTU_PER_POUND_FAHRENHEIT, Btu/(lb·°F)",
+        "JOULE_PER_KILOGRAM, J/kg",
+        "KILOJOULE_PER_KILOGRAM, kJ/kg",
+        "MEGAJOULE_PER_KILOGRAM, MJ/kg",
+        "BTU_PER_POUND, Btu/lb"
+    })
+    void newUnitsHaveTheirSymbols(Unit unit, String symbol) {
+        assertThat(unit.symbol()).isEqualTo(symbol);
+    }
+
+    @Test
+    void aTemperatureDifferenceMayBeBelowZero() {
+        assertThat(Unit.KELVIN_DIFFERENCE.toSi(-10)).isEqualTo(-10);
+        assertThat(Unit.FAHRENHEIT_DIFFERENCE.toSi(-18)).isCloseTo(-10, within(1e-9));
+        assertThat(Unit.KELVIN_DIFFERENCE.fromSi(-10)).isEqualTo(-10);
+    }
+
+    @Test
+    void temperatureAndItsDifferenceNeverConvert() {
+        assertThatThrownBy(() -> Unit.KELVIN.to(Unit.KELVIN_DIFFERENCE, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("TEMPERATURE")
+                .hasMessageContaining("TEMPERATURE_DIFFERENCE");
+        assertThatThrownBy(() -> Unit.KELVIN_DIFFERENCE.to(Unit.KELVIN, 1)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> Unit.CELSIUS.to(Unit.FAHRENHEIT_DIFFERENCE, 100))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void specificHeatAndHeatPerMassRefuseBelowZero() {
+        assertThatThrownBy(() -> Unit.JOULE_PER_KILOGRAM_KELVIN.toSi(-1)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> Unit.KILOJOULE_PER_KILOGRAM.toSi(-1)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void heatPerMassStaysApartFromAbsorbedDose() {
+        assertThatThrownBy(() -> Unit.JOULE_PER_KILOGRAM.to(Unit.GRAY, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("HEAT_PER_MASS")
+                .hasMessageContaining("ABSORBED_DOSE");
+        assertThatThrownBy(() -> Unit.GRAY.to(Unit.JOULE_PER_KILOGRAM, 1)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void specificHeatStaysApartFromTemperature() {
+        assertThatThrownBy(() -> Unit.JOULE_PER_KILOGRAM_KELVIN.to(Unit.KELVIN, 1))
+                .isInstanceOf(DomainException.class);
+    }
 }

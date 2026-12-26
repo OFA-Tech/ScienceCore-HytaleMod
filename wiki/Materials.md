@@ -90,9 +90,14 @@ U.S. Geological Survey. They do nothing to players.
 | Density | `sciencecore:density` | g/cm³ |
 | Melting point | `sciencecore:melting-point` | K |
 | Boiling point | `sciencecore:boiling-point` | K |
+| Specific heat | `sciencecore:specific-heat` | J/(kg·K) |
+| Heat to reach the melting point | `sciencecore:heat-to-melting-point` | kJ/kg |
+| Heat to melt | `sciencecore:heat-of-melting` | kJ/kg |
 | Higher heating value by mass | `sciencecore:higher-heating-value-mass` | MJ/kg |
 | Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
 | Half-life | `sciencecore:half-life` | yr |
+
+Heat to reach the melting point is counted from 25 °C.
 
 Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
 Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and

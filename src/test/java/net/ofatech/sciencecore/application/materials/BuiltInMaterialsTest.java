@@ -7,10 +7,12 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.ofatech.sciencecore.domain.model.material.Material;
 import net.ofatech.sciencecore.domain.model.material.MaterialForm;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue.Basis;
+import net.ofatech.sciencecore.domain.model.material.ValueKind;
 import net.ofatech.sciencecore.infrastructure.platforms.hytale.materials.HytaleMaterialIds;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -317,6 +319,41 @@ class BuiltInMaterialsTest {
         for (String fuel : List.of("crude-oil", "diesel", "biodiesel")) {
             assertThat(values(fuel)).as(fuel).containsOnlyKeys("sciencecore:higher-heating-value-volume");
         }
+    }
+
+    /** No material has them yet: unknown, never 0. */
+    @ParameterizedTest
+    @CsvSource({
+        "water, sciencecore:specific-heat",
+        "water, sciencecore:heat-to-melting-point",
+        "water, sciencecore:heat-of-melting",
+        "iron, sciencecore:specific-heat",
+        "iron, sciencecore:heat-to-melting-point",
+        "iron, sciencecore:heat-of-melting"
+    })
+    void theNewHeatKindsAreUnknownAndNeverZero(String material, String kind) {
+        assertThat(values(material)).doesNotContainKey(kind);
+    }
+
+    @Test
+    void theHeatKindsExistWithTheirUnits() {
+        Map<String, ValueKind> byId =
+                BuiltInMaterials.kinds().stream().collect(Collectors.toMap(ValueKind::id, kind -> kind));
+        assertThat(byId)
+                .containsOnlyKeys(
+                        "sciencecore:atomic-weight",
+                        "sciencecore:density",
+                        "sciencecore:melting-point",
+                        "sciencecore:boiling-point",
+                        "sciencecore:specific-heat",
+                        "sciencecore:heat-to-melting-point",
+                        "sciencecore:heat-of-melting",
+                        "sciencecore:higher-heating-value-mass",
+                        "sciencecore:higher-heating-value-volume",
+                        "sciencecore:half-life");
+        assertThat(byId.get("sciencecore:specific-heat").unit()).isEqualTo("J/(kg·K)");
+        assertThat(byId.get("sciencecore:heat-to-melting-point").unit()).isEqualTo("kJ/kg");
+        assertThat(byId.get("sciencecore:heat-of-melting").unit()).isEqualTo("kJ/kg");
     }
 
     private static Map<String, MaterialValue> values(String name) {

@@ -42,6 +42,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 Everything goes in and comes out in SI units. `Unit` converts others:
 
 - Temperature: `KELVIN`, `CELSIUS`, `FAHRENHEIT`
+- Temperature difference: `KELVIN_DIFFERENCE`, `CELSIUS_DIFFERENCE`, `FAHRENHEIT_DIFFERENCE`. No zero is moved
 - Pressure: `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY`
 - Energy: `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`
 - Power: `WATT`, `KILOWATT`, `HORSEPOWER`
@@ -49,6 +50,8 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`
 - Radiation: `GRAY`, `SIEVERT`, `BECQUEREL`. They do not convert into each other
+- Specific heat: `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT`
+- Heat to warm, melt or boil each kilogram: `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND`. J/kg, like the gray, but never the same as one
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
 not know a value, skip the calculation. Never pass 0 for it. The

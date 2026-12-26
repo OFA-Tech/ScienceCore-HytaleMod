@@ -98,6 +98,21 @@ No item is linked to a mineral; link your own with `addItem(...)`.
 | Know which item to make | `preferredItem(material, form)`: the admin's choice, or else the first one linked |
 | Change this server's values | `setValue(...)`, `resetValue(...)`, `setPreferredItem(...)`, `resetPreferredItem(...)` |
 
+| Kind | Id | Unit |
+|---|---|---|
+| Atomic weight | `sciencecore:atomic-weight` | u |
+| Density | `sciencecore:density` | g/cm³ |
+| Melting point | `sciencecore:melting-point` | K |
+| Boiling point | `sciencecore:boiling-point` | K |
+| Specific heat | `sciencecore:specific-heat` | J/(kg·K) |
+| Heat to reach the melting point, from 25 °C | `sciencecore:heat-to-melting-point` | kJ/kg |
+| Heat to melt | `sciencecore:heat-of-melting` | kJ/kg |
+| Higher heating value by mass | `sciencecore:higher-heating-value-mass` | MJ/kg |
+| Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
+| Half-life | `sciencecore:half-life` | yr |
+
+A material without a value for a kind reads as empty (`Optional.empty()`), never 0. Bronze, for example, has no values yet.
+
 When you act because a player asked, use `actingFor(player)` first: then only players with the permission
 `ofatech.sciencecore.admin` may change this server's values, and History names the player. It does not limit what you
 add or link yourself. A recipe asks for a linked item with the tag `Material=sciencecore:iron/dust`.
@@ -159,6 +174,20 @@ a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.
+
+| Quantity | Units |
+|---|---|
+| Temperature | `KELVIN`, `CELSIUS`, `FAHRENHEIT` |
+| Temperature difference | `KELVIN_DIFFERENCE`, `CELSIUS_DIFFERENCE`, `FAHRENHEIT_DIFFERENCE` — no zero is moved, and it never converts to a temperature |
+| Pressure | `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY` |
+| Energy | `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU` |
+| Power | `WATT`, `KILOWATT`, `HORSEPOWER` |
+| Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR` |
+| Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND` |
+| Time | `SECOND`, `MINUTE`, `HOUR`, `DAY` |
+| Radiation | `GRAY`, `SIEVERT`, `BECQUEREL` — gray and sievert never convert into each other |
+| Specific heat | `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT` |
+| Heat per kilogram | `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND` — J/kg, like the gray, but never the same as one |
 
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays

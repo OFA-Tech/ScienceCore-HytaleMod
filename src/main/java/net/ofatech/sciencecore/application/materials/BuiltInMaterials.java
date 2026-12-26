@@ -51,6 +51,18 @@ final class BuiltInMaterials {
                         Text.key("sciencecore.materials.kind.boiling_point", "Boiling point"),
                         "K"),
                 new ValueKind(
+                        "sciencecore:specific-heat",
+                        Text.key("sciencecore.materials.kind.specific_heat", "Specific heat"),
+                        "J/(kg·K)"),
+                new ValueKind(
+                        "sciencecore:heat-to-melting-point",
+                        Text.key("sciencecore.materials.kind.heat_to_melting_point", "Heat to reach the melting point"),
+                        "kJ/kg"),
+                new ValueKind(
+                        "sciencecore:heat-of-melting",
+                        Text.key("sciencecore.materials.kind.heat_of_melting", "Heat to melt"),
+                        "kJ/kg"),
+                new ValueKind(
                         "sciencecore:higher-heating-value-mass",
                         Text.key(
                                 "sciencecore.materials.kind.higher_heating_value_mass", "Higher heating value by mass"),
