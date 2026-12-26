@@ -67,9 +67,10 @@ net/ofatech/sciencecore/
 │   │                                  RadiationApiService
 │   ├── materials/                     MaterialService, the built-in list, the hub page, the commands
 │   ├── radiation/                     RadiationService: each player's dose and what it does; Doses: who
-│   │                                  may read and change it; Sources: what
-│   │                                  materials and items give off; PlacedSources: the blocks of
-│   │                                  mods that radiate; FoundSources: stacks on the ground and in containers, with a limit per second; Exposure: what reaches a player; the hub
+│   │                                  may read and change it; Sources: what materials and items give
+│   │                                  off; PlacedSources: the blocks of mods that radiate;
+│   │                                  FoundSources: stacks on the ground and in containers, with a
+│   │                                  limit per second; Exposure: what reaches a player; the hub
 │   │                                  page, the commands
 │   ├── text/                          Texts (each player in their own language)
 │   ├── event/                         DomainEventBus
@@ -115,6 +116,8 @@ green and run CI on every pull request.
 **Allowed exception.** Code that must run every tick on the world thread (ECS systems, packet
 handlers) may live in `platforms/hytale/` and call our services. List each one here:
 
+- `player/HytaleBodies`: gives each player a turn every second, and hears when a player's inventory changes or a player is
+  back from death
 - `player/HytaleHealing`: compares health before and after the systems in which items and effects heal.
   `player/HealingWatches` keeps one watch per player and stays off if a part of it could not be added
 

@@ -19,10 +19,10 @@ public record Dose(
 
     public static final Dose NONE = new Dose(0, Stage.NONE, 0, 0, 0, false, 0);
 
-    /** mSv. */
+    /** mSv. Game rule. */
     public static final double FULL_BAR = 100;
 
-    /** Gy per hour; less than this counts as none, or a weak source far away would stop every recovery. */
+    /** Gy per hour. Game rule: less counts as none, or a weak source far away would stop every recovery. */
     public static final double LEAST_RATE = 0.01;
 
     // Gy. Source: CDC, "Acute Radiation Syndrome: Information for Clinicians".
@@ -31,6 +31,7 @@ public record Dose(
     private static final double HALF_DIE = 2.5;
     private static final double NOBODY_SURVIVES = 10;
 
+    // Game rules: Gy, seconds and share of full health.
     private static final double FALL_PER_SECOND = 0.02 / 60;
     private static final double REST = 60;
     private static final double LEAST_HEALTH = 0.1;

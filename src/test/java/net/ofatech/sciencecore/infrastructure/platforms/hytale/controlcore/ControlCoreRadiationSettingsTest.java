@@ -21,6 +21,7 @@ import net.ofatech.controlcore.domain.ports.config.SettingStore;
 import net.ofatech.controlcore.domain.ports.event.EventPublisher;
 import net.ofatech.controlcore.domain.ports.game.PlayerData;
 import net.ofatech.controlcore.domain.ports.system.Log;
+import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.fakes.Empty;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,30 @@ class ControlCoreRadiationSettingsTest {
         assertThat(settings.gearRadiates()).isTrue();
         assertThat(settings.containersRadiate()).isFalse();
         assertThat(settings.rules()).isEqualTo(new Rules(179, 0, 2, 0.5, false));
+    }
+
+    /** 0.67 mSv per day on Mars: NASA/JPL-Caltech, see NOTICE. */
+    @Test
+    void theBarFillsOnMarsFromThePaceTheSettingNames() throws IOException {
+        double fall = Rules.DEFAULT.fall();
+        assertThat(Dose.NONE
+                        .after(0, 0.67, new Rules(107, fall, 1, 1, true), 3600)
+                        .bar())
+                .isZero();
+        assertThat(Dose.NONE
+                        .after(0, 0.67, new Rules(108, fall, 1, 1, true), 3600)
+                        .bar())
+                .isPositive();
+        for (String language : List.of("en-US", "pt-BR", "es-ES")) {
+            assertThat(Files.readString(
+                                    Path.of("src/main/resources/Server/Languages/" + language + "/sciencecore.lang"))
+                            .lines()
+                            .filter(line -> line.startsWith("settings.radiation_pace.desc")))
+                    .as(language)
+                    .singleElement()
+                    .asString()
+                    .contains(" 108 ");
+        }
     }
 
     @Test

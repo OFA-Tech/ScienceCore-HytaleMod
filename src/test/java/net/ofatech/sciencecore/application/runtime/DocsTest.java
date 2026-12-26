@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,10 @@ import java.util.stream.Stream;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.RadiationApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
+import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.material.MaterialValue;
+import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.result.Result;
 import net.ofatech.sciencecore.domain.science.Calculations;
 import net.ofatech.sciencecore.domain.science.GasShare;
 import net.ofatech.sciencecore.domain.science.Heat;
@@ -29,9 +33,12 @@ import org.junit.jupiter.api.Test;
 /** The examples in docs/api.md are the code between the markers here, so they compile and do what they say. */
 class DocsTest extends RuntimeTestBase {
 
-    /** How the javadoc names a source: a title from NASA, the USGS or OSHA in quotes, or one of these by name. */
-    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS|OSHA)[^\".]*\"([^\"]+)\""
-            + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes");
+    /** How the code names a source: a title from NASA, the USGS, OSHA or the CDC in quotes, or one of these by name. */
+    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS|OSHA|CDC)[^\".]*\"([^\"]+)\""
+            + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
+
+    private static final Path CODE = Path.of("src/main/java/net/ofatech/sciencecore");
+    private static final Path HYTALE = CODE.resolve("infrastructure/platforms/hytale");
 
     @Test
     void theMaterialsExampleWorks() throws IOException {
@@ -86,9 +93,13 @@ class DocsTest extends RuntimeTestBase {
     @Test
     void everySourceOfAFormulaHasItsAddressAndTheDayItWasRead() throws IOException {
         Set<String> sources = new TreeSet<>();
-        try (Stream<Path> files = Files.list(Path.of("src/main/java/net/ofatech/sciencecore/domain/science"))) {
+        try (Stream<Path> files = Stream.of(
+                        Files.list(CODE.resolve("domain/science")),
+                        Files.list(CODE.resolve("domain/model/radiation")),
+                        Stream.of(HYTALE.resolve("controlcore/ControlCoreRadiationSettings.java")))
+                .flatMap(all -> all)) {
             for (Path file : files.toList()) {
-                String text = Files.readString(file).replaceAll("\\s*\\n\\s*\\*?\\s*", " ");
+                String text = Files.readString(file).replaceAll("\\s*\\n\\s*(?:\\*|//)?\\s*", " ");
                 SOURCE.matcher(text)
                         .results()
                         .map(found -> found.group(1) != null ? found.group(1) : found.group())
@@ -100,7 +111,10 @@ class DocsTest extends RuntimeTestBase {
                 .filter(line -> line.matches("\\| .+ \\| https://\\S+ \\| \\d{4}-\\d{2}-\\d{2} \\|"))
                 .toList();
 
-        assertThat(sources).hasSizeGreaterThan(12);
+        assertThat(sources)
+                .hasSizeGreaterThan(12)
+                .contains("Circular 583", "Acute Radiation Syndrome: Information for Clinicians")
+                .contains("NASA Curiosity: First Mars Age Measurement and Human Exploration Help");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 
@@ -130,6 +144,96 @@ class DocsTest extends RuntimeTestBase {
         assertThat(named)
                 .contains("Constants.LIGHT_SPEED", "Constants.GAS", "Light.apparentRadius", "Gas.partialPressure")
                 .contains("Unit.toSi", "Radiation.left");
+    }
+
+    /** A comment counts for the lines right below it, up to the next empty one. */
+    @Test
+    void everyNumberOfTheRadiationRulesNamesItsSourceOrSaysItIsAGameRule() throws IOException {
+        Pattern number = Pattern.compile("static final (?:double|int) (?!ROUNDING)(\\w+)");
+        List<String> silent = new ArrayList<>();
+        int numbers = 0;
+        try (Stream<Path> files = Files.list(CODE.resolve("domain/model/radiation"))) {
+            for (Path file : files.toList()) {
+                for (String lines : Files.readString(file).split("\\R\\s*\\R")) {
+                    List<String> found = number.matcher(lines)
+                            .results()
+                            .map(match -> file.getFileName() + " " + match.group(1))
+                            .toList();
+                    numbers += found.size();
+                    if (!lines.contains("Source: ") && !lines.contains("Game rule")) {
+                        silent.addAll(found);
+                    }
+                }
+            }
+        }
+
+        assertThat(numbers).isGreaterThan(10);
+        assertThat(silent).isEmpty();
+    }
+
+    @Test
+    void theRadiationExampleWorks() throws IOException {
+        runtime.setup();
+        runtime.start();
+        PlayerId player = platform.players.join("Guest").id();
+        // example radiation
+        RadiationApi radiation = ScienceCoreApi.get().radiation();
+        radiation.registerItem("mymod", 0, "MyMod_Rod", Emission.game(Emission.GAMMA, 0.3)); // Gy per hour at 1 block
+        Result<Void> given = radiation.add("mymod", player, 0.5); // Gy, all at once
+        Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty is unknown, not 0
+        // end
+
+        assertThat(radiation.ofItem("MyMod_Rod")).isPresent();
+        assertThat(given.isSuccess()).isTrue();
+        assertThat(radiation.dose(player).value().quick()).isEqualTo(0.5);
+        assertThat(place).isEmpty();
+        assertInDocs("radiation");
+    }
+
+    @Test
+    void theGuidesNameEveryPortComponentEventAndSystem() throws IOException {
+        String components = Files.readString(Path.of("docs/components.md"));
+        String platforms = Files.readString(Path.of("docs/platforms.md"));
+        String architecture = Files.readString(Path.of("docs/architecture.md"));
+        String exception = architecture.substring(
+                architecture.indexOf("**Allowed exception.**"), architecture.indexOf("## Lifecycle"));
+
+        Set<String> ports = Pattern.compile("binder\\.bind\\(\\s*(\\w+)\\.class")
+                .matcher(Files.readString(HYTALE.resolve("HytalePlatform.java")))
+                .results()
+                .map(match -> match.group(1))
+                .collect(Collectors.toCollection(TreeSet::new));
+        assertThat(ports)
+                .hasSizeGreaterThan(20)
+                .allSatisfy(port -> assertThat(platforms).contains("`" + port + "`"));
+        assertThat(ports).allSatisfy(port -> assertThat(components).contains("`" + port + "`"));
+
+        Set<String> parts = classesWith("(?m)^@AutoService\\((?:FeatureModule|ModTask)\\.class\\)");
+        assertThat(parts)
+                .hasSizeGreaterThan(3)
+                .allSatisfy(part -> assertThat(components).contains(part));
+        Set<String> events = classesWith("implements DomainEvent\\b");
+        assertThat(events)
+                .hasSizeGreaterThan(4)
+                .allSatisfy(event -> assertThat(components).contains("`" + event + "`"));
+        Set<String> systems = classesWith("extends \\w+System\\b");
+        assertThat(systems)
+                .isNotEmpty()
+                .allSatisfy(system -> assertThat(exception).contains(system + "`"));
+    }
+
+    private static Set<String> classesWith(String pattern) throws IOException {
+        Pattern wanted = Pattern.compile(pattern);
+        Set<String> found = new TreeSet<>();
+        try (Stream<Path> files = Files.walk(CODE)) {
+            for (Path file :
+                    files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                if (wanted.matcher(Files.readString(file)).find()) {
+                    found.add(file.getFileName().toString().replace(".java", ""));
+                }
+            }
+        }
+        return found;
     }
 
     private static boolean names(Pattern source, String javadoc) {

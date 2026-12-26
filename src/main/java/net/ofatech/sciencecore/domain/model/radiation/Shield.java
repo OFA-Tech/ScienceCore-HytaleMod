@@ -6,9 +6,10 @@ import net.ofatech.sciencecore.domain.science.Calculations;
 /** How much radiation one block lets through. */
 public final class Shield {
 
-    /** Made for the game: for stone, soil and wood the real value is unknown. */
+    /** Game rule: for stone, soil and wood the real value is unknown. */
     public static final double FULL_BLOCK = 0.5;
 
+    // Game rule: a block is one metre.
     private static final double BLOCK_CM = 100;
 
     // cm2/g for gamma rays of 1 MeV, from National Bureau of Standards Circular 583 (1957), and g/cm3.

@@ -128,12 +128,12 @@ Read on 2026-12-25. Each value was measured on a sample of the alloy with the ma
   https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper562vol22p451_A2b.pdf. Density of hot-rolled steel:
   carbon 0.28: 7.850 g/cm3; carbon 0.60: 7.838 g/cm3.
 - P. Hidnert, "Thermal expansion of bearing bronzes", Bureau of Standards Journal of Research 12, 391 (1934), Research
-  Paper 665, page 395. Density of cast bronze before it was heated: copper 69.82, tin 9.72, lead 20.50: 9.028 g/cm3.
+  Paper 665, page 395, https://doi.org/10.6028/jres.012.038. Density of cast bronze before it was heated: copper 69.82, tin 9.72, lead 20.50: 9.028 g/cm3.
 - A. Cezairliyan, J. L. McClure and R. Taylor, "Thermophysical measurements on 90Ti-6Al-4V alloy above 1450 K using a
-  transient (subsecond) technique", Journal of Research of the National Bureau of Standards 81A, 251 (1977). Melting
-  point, which is the solidus there: titanium 89.2, aluminum 6.1, vanadium 4.2: 1943 K, give or take 8 K.
+  transient (subsecond) technique", Journal of Research of the National Bureau of Standards 81A, 251 (1977),
+  https://doi.org/10.6028/jres.081A.014. Melting point, which is the solidus there: titanium 89.2, aluminum 6.1, vanadium 4.2: 1943 K, give or take 8 K.
 - G. White Grodstein, "X-ray attenuation coefficients from 10 keV to 100 MeV", National Bureau of Standards Circular 583
-  (1957). How gamma rays of 1 MeV get weaker: lead 0.0684, iron 0.0595, water 0.0706 cm2/g.
+  (1957), https://doi.org/10.6028/NBS.CIRC.583. How gamma rays of 1 MeV get weaker: lead 0.0684, iron 0.0595, water 0.0706 cm2/g.
 
 ScienceCore did not change these numbers. NIST does not endorse ScienceCore.
 
@@ -149,6 +149,19 @@ Credit: Centers for Disease Control and Prevention (CDC). Read on 2026-12-25 in 
 
 ScienceCore did not change these doses. How long each stage lasts in the game, and what it does to a player, are game rules
 and not from the CDC. The CDC does not endorse ScienceCore.
+
+NASA/JPL-Caltech: radiation on Mars
+-----------------------------------
+
+Credit: NASA/JPL-Caltech. The number is from a report by Don Hassler of Southwest Research Institute and co-authors. Read
+on 2026-12-26.
+
+- "NASA Curiosity: First Mars Age Measurement and Human Exploration Help",
+  https://www.jpl.nasa.gov/news/nasa-curiosity-first-mars-age-measurement-and-human-exploration-help/: 0.67 mSv per day on
+  the ground in Gale Crater, on average from August 2012 to June 2013.
+
+ScienceCore did not change this number. It uses it to say from which pace the bar of slow radiation fills on Mars. NASA and
+JPL do not endorse ScienceCore.
 
 Formulas and constants of the calculations
 ------------------------------------------

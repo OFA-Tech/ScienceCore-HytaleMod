@@ -8,6 +8,7 @@
 **Players**
 - [Screens](Screens)
 - [Materials](Materials)
+- [Radiation](Radiation)
 
 **Mod authors**
 - [For mod authors](For-Mod-Authors)

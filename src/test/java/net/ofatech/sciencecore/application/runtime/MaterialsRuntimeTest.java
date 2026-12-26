@@ -193,6 +193,20 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
+    void aFileWithAMistakeInAnItemIsNotWrittenOver() throws IOException {
+        materials.setValue(MITHRIL, DENSITY, 0.9);
+        String broken = Files.readString(platform.materialFile)
+                .replace("\"items\":{}", "\"items\":{\"sciencecore:iron\":{\"bar\":\"\"}}");
+        assertThat(broken).contains("sciencecore:iron");
+        Files.writeString(platform.materialFile, broken);
+
+        restart();
+
+        assertThat(ErrorCode.of(materials.setValue(MITHRIL, DENSITY, 1))).isEqualTo("Materials.Unreadable");
+        assertThat(Files.readString(platform.materialFile)).isEqualTo(broken);
+    }
+
+    @Test
     void aFileThatIsNotJsonIsKeptBesideTheNewOne() throws IOException {
         materials.setValue(MITHRIL, DENSITY, 0.9);
         String cut = Files.readString(platform.materialFile).replace("0.9", "");
@@ -250,6 +264,12 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
         assertThat(changes.getFirst().before()).isEqualTo("0.9 g/cm³");
         assertThat(changes.getFirst().after()).isEqualTo("1.1 g/cm³");
         assertThat(changes.getLast().before()).isEqualTo("(default)");
+
+        materials.actingFor(admin.id()).resetValue(MITHRIL, DENSITY);
+        assertThat(changes()).hasSize(3);
+        assertThat(changes().getFirst().who()).contains(admin.id());
+        assertThat(changes().getFirst().before()).isEqualTo("1.1 g/cm³");
+        assertThat(changes().getFirst().after()).isEqualTo("(default)");
     }
 
     @Test

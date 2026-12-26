@@ -20,6 +20,20 @@ Optional<MaterialValue> density = materials.value("sciencecore:iron", "scienceco
 
 The ids are on [Materials](Materials).
 
+## Radiation
+
+```java
+RadiationApi radiation = ScienceCoreApi.get().radiation();
+radiation.registerItem("mymod", 0, "MyMod_Rod", Emission.game(Emission.GAMMA, 0.3)); // Gy per hour at 1 block
+Result<Void> given = radiation.add("mymod", player, 0.5); // Gy, all at once
+Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty is unknown, not 0
+```
+
+- `add` reaches the player now. What items, containers and placed sources give off does not yet.
+- Your mod can also say how strong the radiation of a place is, what a suit stops and how a body stands up to it. See the
+  full page.
+- What a dose does to a player is on [Radiation](Radiation).
+
 ## Calculations
 
 Heat, gases, gravity, orbits, light and radiation, with a source for every formula. See [Calculations](Calculations).

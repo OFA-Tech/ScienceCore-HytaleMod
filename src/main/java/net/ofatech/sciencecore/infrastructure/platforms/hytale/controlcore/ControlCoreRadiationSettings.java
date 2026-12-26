@@ -39,6 +39,8 @@ public final class ControlCoreRadiationSettings implements RadiationSettings {
                 rules.deadly(),
                 "Radiation can kill",
                 "From 10 Gy the illness kills a player who is not treated. Off: it stops at 10% health.");
+        // 108 is worked out from 0.67 mSv per day on Mars.
+        // Source: NASA, "NASA Curiosity: First Mars Age Measurement and Human Exploration Help".
         pace = register(
                 "radiation-pace",
                 SettingType.decimal(1, 1000),

@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -19,6 +21,8 @@ import java.util.stream.Stream;
 import net.ofatech.sciencecore.api.MaterialsApi;
 import net.ofatech.sciencecore.api.ScienceCoreApi;
 import net.ofatech.sciencecore.domain.model.material.Material;
+import net.ofatech.sciencecore.domain.model.radiation.Rules;
+import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.science.Calculations;
 import net.ofatech.sciencecore.domain.science.Unit;
 import org.junit.jupiter.api.Test;
@@ -125,13 +129,60 @@ class WikiTest extends RuntimeTestBase {
         for (String row : rows("Troubleshooting", "| The screen says |")) {
             assertThat(shown).as("Troubleshooting").contains(row.split("\\|")[1].strip());
         }
-        for (String name : List.of("Screens", "Commands-and-Permissions")) {
+        for (String name : List.of("Screens", "Commands-and-Permissions", "Radiation")) {
             for (String quoted : found("\\*\\*([^*]+)\\*\\*", page(name))) {
                 if (!Set.of("Ctrl+F", "Mod Hub").contains(quoted)) {
                     assertThat(shown).as(name).contains(quoted);
                 }
             }
         }
+    }
+
+    @Test
+    void theRadiationPageHasTheSettingsStagesAndDosesOfTheCode() throws IOException {
+        Properties texts = lang();
+        Rules rules = Rules.DEFAULT;
+        Map<String, Double> numbers = Map.of(
+                "settings.radiation_pace", rules.pace(),
+                "settings.radiation_fall", rules.fall(),
+                "settings.radiation_speed", rules.speed(),
+                "settings.radiation_length", rules.length());
+        List<String> settings = rows("Radiation", "| Setting |");
+        assertThat(settings)
+                .extracting(row -> row.split("\\|")[1].strip())
+                .containsExactlyInAnyOrderElementsOf(texts.stringPropertyNames().stream()
+                        .filter(key -> key.matches("settings\\.radiation\\w*"))
+                        .map(texts::getProperty)
+                        .toList());
+        numbers.forEach((key, number) -> assertThat(settings)
+                .anyMatch(row -> row.startsWith("| " + texts.getProperty(key) + " | "
+                        + BigDecimal.valueOf(number).stripTrailingZeros().toPlainString() + " |")));
+
+        assertThat(rows("Radiation", "| Stage |"))
+                .extracting(row -> row.substring(0, row.indexOf('|', row.indexOf('|', 2) + 1)))
+                .containsExactlyElementsOf(Arrays.stream(Stage.values())
+                        .filter(stage -> stage != Stage.NONE)
+                        .map(stage -> "| "
+                                + texts.getProperty("radiation.stage."
+                                        + stage.name()
+                                                .toLowerCase(Locale.ROOT)
+                                                .replace("before_sickness", "before")
+                                                .replace("first_sickness", "first"))
+                                + " | "
+                                + (stage.seconds() < 60
+                                        ? stage.seconds() + " seconds "
+                                        : stage.seconds() / 60 + " minutes "))
+                        .toList());
+
+        String dose =
+                Files.readString(Path.of("src/main/java/net/ofatech/sciencecore/domain/model/radiation/Dose.java"));
+        assertThat(rows("Radiation", "| Quick dose from |"))
+                .extracting(row -> row.split("\\|")[1].strip())
+                .containsExactlyInAnyOrderElementsOf(
+                        found("double (?:FIRST_SYMPTOMS|ALL_STAGES|HALF_DIE|NOBODY_SURVIVES) = ([\\d.]+);", dose)
+                                .stream()
+                                .map(gray -> gray + " Gy")
+                                .toList());
     }
 
     @Test

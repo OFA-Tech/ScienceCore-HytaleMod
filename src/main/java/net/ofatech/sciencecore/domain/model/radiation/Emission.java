@@ -28,12 +28,13 @@ public record Emission(String kind, double grayPerHour, Optional<String> source)
     /** For an item that is known to give off nothing, such as a sealed container. Not for a rate you do not know. */
     public static final Emission NONE = new Emission(NOTHING, 0, Optional.empty());
 
-    /** Blocks. Nothing gives a dose from further away. */
+    /** Blocks. Game rule: nothing gives a dose from further away. */
     public static final double REACH = 16;
 
-    /** Sources that count for one player at the same time: the strongest ones. */
+    /** Game rule: how many sources count for one player at the same time, the strongest ones. */
     public static final int MOST_SOURCES = 8;
 
+    // Gy per hour. Game rule.
     private static final double MOST = 60;
 
     /** Checks the values. */

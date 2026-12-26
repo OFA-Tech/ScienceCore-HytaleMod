@@ -19,8 +19,8 @@ All of them live in `application/<feature>/` except `ModPlatform`, which lives i
 Constructor parameters are resolved by type:
 
 - **Ports** (`Players`, `Messenger`, `Permissions`, `Scheduler`, `PlayerData`,
-  `CommandRegistrar`, `ModLookup`, `GameItems`, `ChangeHistory`, `MaterialFile`, `Translations`, `Clock`, `Log`),
-  bound by the platform.
+  `CommandRegistrar`, `ModLookup`, `GameItems`, `ChangeHistory`, `MaterialFile`, `Translations`, `Clock`, `Log`,
+  `Bodies`, `Worlds`, `DoseStore`, `DoseLine`, `RadiationSettings`, `RadiationAnswers`), bound by the platform.
 - **ControlCore**: `ClashesApi`, `SavesApi` and `HubPagesApi`, bound by the platform too.
 - **Runtime objects**: `EventPublisher`, `ScienceCoreEvents`, `Capabilities`, `ModuleContext`.
 - **Your own classes**, created once and shared, for example a feature's service.
@@ -67,7 +67,7 @@ public final class MaterialResetCommand implements ModCommand {
 
 ## Event handlers
 
-ScienceCore has none of its own yet; its hub page subscribes through `ModuleContext.events()`. A handler looks like
+ScienceCore has none of its own yet; its modules subscribe through `ModuleContext.events()`. A handler looks like
 this (`SayBye` is only an example):
 
 ```java
@@ -80,7 +80,8 @@ public final class SayBye implements ModEventHandler<PlayerLeft> {
 }
 ```
 
-Events available today: `PlayerJoined`, `PlayerLeft`, `MaterialChanged`. To get a new Hytale event, translate it in
+Events available today: `PlayerJoined`, `PlayerLeft`, `WorldAdded`, `MaterialChanged`, `RadiationStageChanged`,
+`RadiationCleared`. To get a new Hytale event, translate it in
 `platforms/hytale/event/HytaleGameEvents` (see [platforms.md](platforms.md)).
 
 ## Feature modules
@@ -97,8 +98,9 @@ public final class MaterialsHubPage implements FeatureModule {
 }
 ```
 
-This is ScienceCore's only module: it puts the materials page in ControlCore's hub. Every hook is optional, `isEnabled`
-and `start` too.
+ScienceCore has three modules. `MaterialsHubPage` and `RadiationHubPage` put their pages in ControlCore's hub, and
+`RadiationModule` gives every player their turn of radiation each second. Every hook is optional, `isEnabled` and `start`
+too.
 
 Use a module when a feature needs lifecycle hooks or depends on another mod's capability (only
 available from `start()` on).
@@ -115,7 +117,8 @@ public final class PlayerDataFlushTask implements ModTask {
 }
 ```
 
-This is ScienceCore's only task.
+ScienceCore has two tasks: this one, and `PlacedSourcesTask`, which every 5 seconds forgets the radiation sources of worlds
+and mods that are gone.
 
 Tasks run off the world thread. Do not touch world or entity state directly from a task.
 

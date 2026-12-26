@@ -110,7 +110,9 @@ and the slow dose of places in mSv, which fills the game bar. `Dose.real()` is w
 
 ```java
 RadiationApi radiation = ScienceCoreApi.get().radiation();
-radiation.add("mymod", player, 0.5); // Gy, all at once
+radiation.registerItem("mymod", 0, "MyMod_Rod", Emission.game(Emission.GAMMA, 0.3)); // Gy per hour at 1 block
+Result<Void> given = radiation.add("mymod", player, 0.5); // Gy, all at once
+Optional<Double> place = radiation.placeRate(player); // real mSv per day; empty is unknown, not 0
 ```
 
 | To | Use |
@@ -128,6 +130,9 @@ Your mod can also answer questions, through a ControlCore link: `PlaceRadiation`
 `RadiationSuit` what a worn suit stops, and `RadiationRating` how a body stands up to it. An impossible answer counts as a
 failure of your mod. `RadiationStageChanged` on the events bus says that a sickness began, went on or ended, and
 `RadiationCleared` that an admin or a mod took a dose away: empty your own meter then, if you have one.
+
+What items, containers and placed sources give off can be read, but does not reach players yet. It will together with a
+medicine in TechnicalCore.
 
 ## Calculations
 
@@ -166,6 +171,8 @@ A value can also be a range: `low()` and `high()` differ then.
 
 ### Sources of the formulas
 
+The last three are for the radiation doses of players. The other numbers there are game rules, and the code says so.
+
 | Source | Address | Read on |
 |---|---|---|
 | NIST Special Publication 811, appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | 2026-12-25 |
@@ -183,3 +190,6 @@ A value can also be a range: `low()` and `high()` differ then.
 | NASA, The Inverse Square Law of Light | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |
 | USGS, Specific Heat Capacity and Water | https://www.usgs.gov/special-topics/water-science-school/science/specific-heat-capacity-and-water | 2026-12-25 |
 | OSHA, Ionizing Radiation Equations | https://www.osha.gov/ionizing-radiation/introduction/ionizing-radiation-equations | 2026-12-25 |
+| CDC, Acute Radiation Syndrome: Information for Clinicians | https://www.cdc.gov/radiation-emergencies/hcp/clinical-guidance/ars.html | 2026-12-25 |
+| National Bureau of Standards, Circular 583 | https://doi.org/10.6028/NBS.CIRC.583 | 2026-12-25 |
+| NASA/JPL-Caltech, NASA Curiosity: First Mars Age Measurement and Human Exploration Help | https://www.jpl.nasa.gov/news/nasa-curiosity-first-mars-age-measurement-and-human-exploration-help/ | 2026-12-26 |

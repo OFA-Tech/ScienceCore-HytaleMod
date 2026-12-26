@@ -12,8 +12,9 @@ mod is iron in all of them, and tested science calculations. It is built on
 | You are | Read |
 |---|---|
 | Running a server | [Installing](Installing), [Commands and permissions](Commands-and-Permissions) |
-| Playing | [Screens](Screens), [Materials](Materials) |
+| Playing | [Screens](Screens), [Materials](Materials), [Radiation](Radiation) |
 | Writing a mod | [For mod authors](For-Mod-Authors), [Calculations](Calculations) |
 | Stuck | [Troubleshooting](Troubleshooting) |
 
-On its own it adds no blocks or items. It adds a page where everyone can look up materials.
+On its own it adds no blocks or items. It adds a page where everyone can look up materials, and one
+with their radiation dose.

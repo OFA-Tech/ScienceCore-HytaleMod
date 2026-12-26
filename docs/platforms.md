@@ -17,14 +17,19 @@ A platform contains translations only, never feature logic.
 | Port | Translator | Hytale API used |
 |---|---|---|
 | `CommandRegistrar` | `command/HytaleCommandRegistrar`, `SpecCommand` | `AbstractCommand`, `ArgTypes`, `requirePermission`, `requireNoPermission` |
-| events | `event/HytaleGameEvents` | `PlayerReadyEvent` → `PlayerJoined`, `PlayerDisconnectEvent` → `PlayerLeft` |
+| events | `event/HytaleGameEvents` | `PlayerReadyEvent` → `PlayerJoined`, `PlayerDisconnectEvent` → `PlayerLeft`, `AddWorldEvent` → `WorldAdded` |
 | `Players`, `Messenger`, `Permissions` | `player/` | `Universe`, `PlayerRef`, `PermissionsModule` |
 | `Scheduler` | `world/HytaleScheduler` | `TaskRegistry` |
+| `Worlds` | `world/HytaleWorlds` | `Universe` |
 | `ModLookup` | `mods/HytaleModLookup` | `PluginManager`, `PluginIdentifier` |
 | `Log` | `log/HytaleLog` | `HytaleLogger` |
 | `PlayerData` | `infrastructure/persistence/JsonPlayerDataStore` | none; `players.json` in the plugin data folder |
 | `GameItems` | `materials/HytaleGameItems`, `HytaleMaterialIds` | the item assets and their tags |
-| `Bodies` | `player/HytaleBodies`, `HytaleHealing` | `EntityStatMap`, `DamageSystems`, `EffectControllerComponent`, `DeathComponent`, `InventoryComponent`, `InventoryChangeEvent` |
+| `Bodies` | `player/HytaleBodies`, `HytaleHealing`, `HytaleContainers` | `EntityStatMap`, `DamageSystems`, `EffectControllerComponent`, `DeathComponent`, `InventoryComponent`, `InventoryChangeEvent`, `ItemComponent`, `ItemContainerBlock` |
+| `DoseStore` | `controlcore/ControlCoreDoses` | none; ControlCore's player data |
+| `DoseLine` | `controlcore/ControlCoreDoseLine`, `player/HytaleDoseLine` | `CustomUIHud`, `HudManager` |
+| `RadiationSettings` | `controlcore/ControlCoreRadiationSettings` | none; ControlCore's `SettingsApi` |
+| `RadiationAnswers` | `controlcore/ControlCoreRadiationAnswers` | none; ControlCore's links to other mods |
 | `ChangeHistory` | `controlcore/ControlCoreHistory` | none; ControlCore's `HistoryApi` |
 | `MaterialFile` | `infrastructure/persistence/GsonMaterialFile` | none; `materials.json`, kept by ControlCore's `SavesApi` |
 | `Translations` | `infrastructure/i18n/BundledTranslations` | none; the language files in the jar |

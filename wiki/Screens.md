@@ -32,7 +32,7 @@ above.
 
 ## Radiation
 
-Everyone sees their own two doses. One is never turned into the other:
+Everyone sees their own two doses. What they do is on [Radiation](Radiation). One is never turned into the other:
 
 - **Quick dose** comes from strong sources, in Gy, and makes sick. **Sickness**, **Time left** and **What comes next** say
   how far it is.

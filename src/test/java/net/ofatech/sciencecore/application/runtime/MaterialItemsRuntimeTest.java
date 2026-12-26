@@ -173,6 +173,11 @@ class MaterialItemsRuntimeTest extends RuntimeTestBase {
         });
         assertThat(changes().getFirst().what()).isEqualTo("Iron (bar): item machines make");
         assertThat(changes().getFirst().before()).isEqualTo("(default)");
+
+        materials.actingFor(admin.id()).resetPreferredItem(IRON, "bar");
+        assertThat(changes()).hasSize(2);
+        assertThat(changes().getFirst().before()).isEqualTo("My_Iron_Bar");
+        assertThat(changes().getFirst().after()).isEqualTo("(default)");
     }
 
     @Test

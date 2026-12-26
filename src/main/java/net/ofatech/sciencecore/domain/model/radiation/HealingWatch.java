@@ -8,6 +8,7 @@ import java.util.function.Supplier;
  */
 public final class HealingWatch {
 
+    // Points of health. Game rule.
     private static final double LEAST_LEFT = 1;
 
     private boolean running;
