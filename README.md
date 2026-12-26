@@ -16,7 +16,7 @@ or block gives a dose yet.
 ## Building
 
 The build takes ControlCore from a sibling checkout at `../ControlCore-HytaleMod` (tag `v0.27.0` or later). If
-`../ControlCore-HytaleMod-api-0.27` exists, it takes that one instead.
+`../ControlCore-HytaleMod-api-sc` or `../ControlCore-HytaleMod-api-0.27` exists, it takes that one instead, in this order.
 
 ```bash
 ./gradlew build -Pstrict         # what CI runs: compile, test, architecture rules, warnings as errors
