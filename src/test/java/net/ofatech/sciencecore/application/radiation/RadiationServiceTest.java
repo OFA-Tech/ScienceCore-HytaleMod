@@ -16,6 +16,7 @@ import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
@@ -173,18 +174,18 @@ class RadiationServiceTest {
     }
 
     @Test
-    void theStagesSlowAndStopHealingInOrder() {
+    void theStagesSlowAndTakeHealingAwayInOrder() {
         radiation.add(player, 1);
 
         turns(31);
         assertThat(world.slowed).isTrue();
-        assertThat(world.healingStopped).isFalse();
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
         turns(120);
         assertThat(world.slowed).isFalse();
         turns(600);
-        assertThat(world.healingStopped).isTrue();
+        assertThat(radiation.healing(player)).isEqualTo(new Healing(0, Healing.Cause.ILLNESS));
         turns(600);
-        assertThat(world.healingStopped).isFalse();
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
         assertThat(heard)
                 .extracting(RadiationStageChanged::now)
                 .containsExactly(
@@ -204,16 +205,35 @@ class RadiationServiceTest {
     }
 
     @Test
-    void aFullBarStopsHealingEveryOtherSecond() {
-        world.saved.put(player, new Dose(0, Stage.NONE, 0, 0, Dose.FULL_BAR, true, 0));
-        int stopped = 0;
-        for (int i = 0; i < 100; i++) {
-            turns(1);
-            stopped += world.healingStopped ? 1 : 0;
-        }
+    void aFullBarHalvesHealingUntilItIsUnderHalf() {
+        radiation.change(player, dose -> dose.withBar(Dose.FULL_BAR));
+        assertThat(radiation.healing(player)).isEqualTo(new Healing(0.5, Healing.Cause.SLOW_DOSE));
 
-        assertThat(stopped).isEqualTo(50);
-        assertThat(world.health).isEqualTo(world.most);
+        radiation.change(player, dose -> dose.withBar(50));
+        assertThat(radiation.healing(player).weakened()).isTrue();
+        radiation.change(player, dose -> dose.withBar(49));
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
+    }
+
+    @Test
+    void theIllnessCountsMoreThanAFullBar() {
+        world.saved.put(player, new Dose(5, Stage.ILLNESS, 100, 60, Dose.FULL_BAR, true, 0));
+
+        assertThat(radiation.healing(player)).isEqualTo(new Healing(0, Healing.Cause.ILLNESS));
+    }
+
+    @Test
+    void healingIsWholeWhileThePlayerCannotBeHurtAndAfterADeath() {
+        world.saved.put(player, new Dose(5, Stage.ILLNESS, 100, 60, 80, false, 0));
+        world.canBeHurt = false;
+        turns(1);
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
+
+        world.canBeHurt = true;
+        turns(1);
+        assertThat(radiation.healing(player).share()).isZero();
+        radiation.revive(player);
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
     }
 
     @Test
@@ -386,7 +406,6 @@ class RadiationServiceTest {
         turns(1);
         world.dead = true;
         turns(5);
-        assertThat(world.healingStopped).isFalse();
 
         world.dead = false;
         radiation.revive(player);
@@ -423,6 +442,7 @@ class RadiationServiceTest {
     @Test
     void switchedOffDoesNothingAndLetsGo() {
         radiation.add(player, 1);
+        radiation.change(player, dose -> dose.withBar(Dose.FULL_BAR));
         turns(40);
         assertThat(world.slowed).isTrue();
         Dose before = dose();
@@ -432,7 +452,7 @@ class RadiationServiceTest {
         turns(HOUR);
 
         assertThat(world.slowed).isFalse();
-        assertThat(world.healingStopped).isFalse();
+        assertThat(radiation.healing(player)).isEqualTo(Healing.FULL);
         assertThat(dose()).isEqualTo(before);
     }
 
@@ -480,7 +500,6 @@ class RadiationServiceTest {
         private float most = 100;
         private float health = most;
         private final WholeHits hits = new WholeHits();
-        private boolean healingStopped;
         private boolean slowed;
 
         @Override
@@ -516,11 +535,6 @@ class RadiationServiceTest {
         @Override
         public void takeHealth(double share, double floor) {
             health = Math.max(0, health - hits.next(health, most, share, floor));
-        }
-
-        @Override
-        public void stopHealing(boolean stop) {
-            healingStopped = stop;
         }
 
         @Override

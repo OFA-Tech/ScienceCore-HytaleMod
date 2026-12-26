@@ -12,6 +12,7 @@ import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.result.Result;
 
 @AutoService(RadiationApi.class)
@@ -41,6 +42,11 @@ public final class RadiationApiService implements RadiationApi {
     @Override
     public Result<Dose> dose(PlayerId player) {
         return doses.dose(player, who);
+    }
+
+    @Override
+    public Result<Healing> healing(PlayerId player) {
+        return doses.healing(player, who);
     }
 
     @Override

@@ -26,8 +26,9 @@
   for how discs in the sky look and cover each other) and refuse impossible input.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
-- Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places that slows
-  natural healing. They are saved, and have settings, a page in ControlCore's hub, a line on the screen, the `/sc-dose` commands and an API
+- Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the
+  illness food and potions heal nothing, and with a full slow dose half. The sickness waits while a player cannot be hurt.
+  Doses are saved, and have settings, a page in ControlCore's hub, a line on the screen, the `/sc-dose` commands and an API
   (`ScienceCoreApi.radiation()`). No item or block gives a dose yet, and a place only if another mod knows its radiation.
 - Mods can say that a block or a machine gives off radiation (`placeSource`). It gets weaker with distance and behind blocks.
   It does not reach players yet.

@@ -33,7 +33,6 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
-import com.hypixel.hytale.server.core.modules.entitystats.StatChangeDirection;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
@@ -48,11 +47,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.ofatech.controlcore.domain.guard.Failures;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.WholeHits;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 import net.ofatech.sciencecore.domain.ports.system.Log;
@@ -66,9 +67,6 @@ public final class HytaleBodies implements Bodies {
     private final ComponentRegistryProxy<EntityStore> registry;
     private final Log log;
 
-    /** Whose healing we stopped, so we never end a stop that another mod asked for. */
-    private final Set<UUID> notHealing = ConcurrentHashMap.newKeySet();
-
     private final Map<UUID, WholeHits> hits = new ConcurrentHashMap<>();
 
     /** Read again after a change, and in another world, where the player is another entity. */
@@ -76,6 +74,7 @@ public final class HytaleBodies implements Bodies {
 
     private final AtomicBoolean carriedFailed = new AtomicBoolean();
     private volatile boolean hearsChanges;
+    private volatile HytaleHealing healing;
 
     /** Whose turn failed last time, so that a lasting fault is logged once and not every second. */
     private final Set<UUID> failing = ConcurrentHashMap.newKeySet();
@@ -97,7 +96,16 @@ public final class HytaleBodies implements Bodies {
     }
 
     @Override
+    public void weakenHealing(Function<PlayerId, Healing> healing) {
+        this.healing = new HytaleHealing(healing, log);
+        this.healing.register(registry);
+    }
+
+    @Override
     public void forget(PlayerId player) {
+        if (healing != null) {
+            healing.forget(player.value());
+        }
         carried.remove(player.value());
         hits.remove(player.value());
     }
@@ -379,17 +387,6 @@ public final class HytaleBodies implements Bodies {
             if (amount > 0) {
                 var source = new Damage.EnvironmentSource(DEATH);
                 DamageSystems.executeDamage(entity, commands, new Damage(source, cause, amount));
-            }
-        }
-
-        @Override
-        public void stopHealing(boolean stop) {
-            int health = DefaultEntityStatTypes.getHealth();
-            if (stop) {
-                notHealing.add(player);
-                stats.setStatChangeSuppressed(health, StatChangeDirection.RAISE, true);
-            } else if (notHealing.remove(player)) {
-                stats.setStatChangeSuppressed(health, StatChangeDirection.RAISE, false);
             }
         }
 

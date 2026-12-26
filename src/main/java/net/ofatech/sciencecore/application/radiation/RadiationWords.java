@@ -9,6 +9,7 @@ import net.ofatech.controlcore.domain.model.text.Translator;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.command.Reply;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
@@ -51,11 +52,15 @@ final class RadiationWords {
                 Text.key("sciencecore.radiation.bar", "Slow dose in the game"),
                 Text.key("sciencecore.radiation.bar.value", "{now} of {most} mSv")
                         .with("now", Doses.number(dose.bar()), "most", Doses.number(Dose.FULL_BAR))));
-        if (dose.healsSlowly()) {
+        Healing healing = doses.healing(player);
+        if (healing.weakened()) {
             lines.add(new Line(
                     "healing",
-                    Text.key("sciencecore.radiation.healing", "Natural healing"),
-                    Text.key("sciencecore.radiation.healing.slow", "Slow until the slow dose is below half")));
+                    Text.key("sciencecore.radiation.healing", "Healing from food and potions"),
+                    healing.cause() == Healing.Cause.ILLNESS
+                            ? Text.key("sciencecore.radiation.healing.none", "None until the illness is over")
+                            : Text.key(
+                                    "sciencecore.radiation.healing.half", "Half until the slow dose is below half")));
         }
         lines.add(new Line(
                 "real",

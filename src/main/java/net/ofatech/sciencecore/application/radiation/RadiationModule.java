@@ -32,6 +32,7 @@ public final class RadiationModule implements FeatureModule {
         });
         context.events().subscribe(WorldAdded.class, added -> placed.startWorld(added.world()));
         bodies.onRevived(radiation::revive);
+        bodies.weakenHealing(radiation::healing);
         bodies.everySecond(body -> {
             // Sources (Exposure.reaching(body), and Exposure.forget above) wait for TechnicalCore's medicine.
             radiation.turn(body, List.of());

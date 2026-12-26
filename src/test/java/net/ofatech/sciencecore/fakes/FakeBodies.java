@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.ports.game.Bodies;
 
 public final class FakeBodies implements Bodies {
@@ -19,6 +21,7 @@ public final class FakeBodies implements Bodies {
     public final List<PlayerId> forgotten = new ArrayList<>();
     private Consumer<Body> turn = body -> {};
     private Consumer<PlayerId> revived = player -> {};
+    public Function<PlayerId, Healing> healing = player -> Healing.FULL;
 
     public FakeBody of(PlayerId player) {
         return bodies.computeIfAbsent(player, FakeBody::new);
@@ -45,6 +48,11 @@ public final class FakeBodies implements Bodies {
     }
 
     @Override
+    public void weakenHealing(Function<PlayerId, Healing> healing) {
+        this.healing = healing;
+    }
+
+    @Override
     public void forget(PlayerId player) {
         forgotten.add(player);
     }
@@ -57,7 +65,6 @@ public final class FakeBodies implements Bodies {
         public final Map<BlockSpot, Block> blocks = new HashMap<>();
         public final Set<BlockSpot> notLoaded = new HashSet<>();
         public int blockReads;
-        public boolean healingStopped;
         public boolean slowed;
 
         FakeBody(PlayerId player) {
@@ -99,11 +106,6 @@ public final class FakeBodies implements Bodies {
 
         @Override
         public void takeHealth(double share, double floor) {}
-
-        @Override
-        public void stopHealing(boolean stop) {
-            healingStopped = stop;
-        }
 
         @Override
         public void slow(boolean slow) {

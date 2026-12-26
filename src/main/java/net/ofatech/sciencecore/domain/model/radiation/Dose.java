@@ -120,6 +120,14 @@ public record Dose(
         return end && healthFloor(rules) == 0 ? 1 : seconds / (Stage.ILLNESS.seconds() * rules.length());
     }
 
+    /** How much of what heals still works with this dose. */
+    public Healing healing() {
+        if (stage == Stage.ILLNESS) {
+            return new Healing(0, Healing.Cause.ILLNESS);
+        }
+        return healsSlowly ? new Healing(0.5, Healing.Cause.SLOW_DOSE) : Healing.FULL;
+    }
+
     /** Share of full health below which the illness takes nothing more. */
     public double healthFloor(Rules rules) {
         if (!reaches(quick, HALF_DIE)) {

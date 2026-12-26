@@ -85,13 +85,18 @@ class RadiationScreensRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
-    void itSaysWhenHealingIsSlowAndWhenRadiationIsOff() {
+    void itSaysHowMuchHealingWorksAndWhenRadiationIsOff() {
         assertThat(ids(guest)).doesNotContain("healing", "off");
 
         radiation.setSlow(guest.id(), 100);
-        platform.radiation.on = false;
+        assertThat(fact(guest, "healing")).startsWith("Half");
 
-        assertThat(ids(guest)).contains("healing", "off");
+        platform.radiation.on = false;
+        assertThat(ids(guest)).contains("off").doesNotContain("healing");
+
+        platform.radiation.on = true;
+        platform.radiation.saved.put(admin.id(), new Dose(3, Stage.ILLNESS, 100, 60, 0, false, 0));
+        assertThat(fact(admin, "healing")).startsWith("None");
     }
 
     @Test

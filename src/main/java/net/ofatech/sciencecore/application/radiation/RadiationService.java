@@ -10,6 +10,7 @@ import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Rules;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.ports.config.RadiationSettings;
@@ -57,7 +58,6 @@ public final class RadiationService {
         State state = state(player);
         Dose before;
         Dose now;
-        boolean stopHealing;
         synchronized (state) {
             boolean safe = state.safeSeconds > 0;
             if (safe) {
@@ -75,8 +75,6 @@ public final class RadiationService {
                     || now.bar() > before.bar()
                     || now.bar() >= Dose.FULL_BAR;
             state.lastQuick = now.quick();
-            state.skipHealing = now.healsSlowly() && !state.skipHealing;
-            stopHealing = now.stage() == Stage.ILLNESS || state.skipHealing;
             if (++state.sinceSave >= SAVE_EVERY) {
                 save(player, state);
             }
@@ -87,7 +85,6 @@ public final class RadiationService {
             return;
         }
         body.slow(now.stage() == Stage.FIRST_SICKNESS);
-        body.stopHealing(stopHealing);
         double harm = now.harm(rules, 1);
         if (harm > 0) {
             body.takeHealth(harm, now.healthFloor(rules));
@@ -98,6 +95,17 @@ public final class RadiationService {
         State state = state(player);
         synchronized (state) {
             return state.dose;
+        }
+    }
+
+    /** How much of what heals works now: all of it while radiation is off or the player cannot be hurt. */
+    public Healing healing(PlayerId player) {
+        if (!settings.on()) {
+            return Healing.FULL;
+        }
+        State state = state(player);
+        synchronized (state) {
+            return state.canBeHurt ? state.dose.healing() : Healing.FULL;
         }
     }
 
@@ -222,7 +230,6 @@ public final class RadiationService {
 
     private static void letGo(Bodies.Body body) {
         body.slow(false);
-        body.stopHealing(false);
     }
 
     private static final class State {
@@ -233,7 +240,6 @@ public final class RadiationService {
         private int sinceSave;
         private int safeSeconds;
         private boolean canBeHurt = true;
-        private boolean skipHealing;
         private boolean comingIn;
         private double lastQuick;
 

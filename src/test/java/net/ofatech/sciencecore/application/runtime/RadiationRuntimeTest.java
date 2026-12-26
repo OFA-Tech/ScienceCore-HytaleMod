@@ -16,6 +16,7 @@ import net.ofatech.sciencecore.domain.event.RadiationStageChanged;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
 import net.ofatech.sciencecore.domain.result.Result;
 import net.ofatech.sciencecore.fakes.ErrorCode;
@@ -50,6 +51,20 @@ class RadiationRuntimeTest extends RuntimeTestBase {
 
         assertThat(body.slowed).isTrue();
         assertThat(stages).containsExactly(Stage.BEFORE_SICKNESS, Stage.FIRST_SICKNESS);
+    }
+
+    @Test
+    void theGameAndOtherModsHearHowMuchHealingIsLeftAndWhy() {
+        radiation.setSlow(guest.id(), 100);
+
+        Healing half = new Healing(0.5, Healing.Cause.SLOW_DOSE);
+        assertThat(platform.bodies.healing.apply(guest.id())).isEqualTo(half);
+        assertThat(radiation.healing(guest.id()).value()).isEqualTo(half);
+        assertThat(radiation.actingFor(guest.id()).healing(guest.id()).value()).isEqualTo(half);
+        assertThat(ErrorCode.of(radiation.actingFor(guest.id()).healing(admin.id())))
+                .isEqualTo("Radiation.Forbidden");
+        assertThat(ErrorCode.of(radiation.healing(PlayerId.of(UUID.randomUUID()))))
+                .isEqualTo("Radiation.NotOnline");
     }
 
     @Test

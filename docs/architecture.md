@@ -43,7 +43,7 @@ net/ofatech/sciencecore/
 │   ├── result/                        Result, Error, ErrorType
 │   ├── model/                         Ids, PlayerId, PlayerInfo; material/ Material, MaterialForm,
 │   │                                  MaterialValue, ValueKind; radiation/ Dose, Emission, Rules, Stage,
-│   │                                  WholeHits, BlockSpot, BlockLine, Shield
+│   │                                  WholeHits, BlockSpot, BlockLine, Shield, Healing, HealingWatch
 │   ├── event/                         DomainEvent, Subscription, MaterialChanged, PlayerJoined,
 │   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared
 │   ├── guard/                         Guard, DomainException
@@ -115,7 +115,7 @@ green and run CI on every pull request.
 **Allowed exception.** Code that must run every tick on the world thread (ECS systems, packet
 handlers) may live in `platforms/hytale/` and call our services. List each one here:
 
-- *(none yet)*
+- `player/HytaleHealing`: compares health before and after the systems in which items and effects heal
 
 ## Lifecycle
 

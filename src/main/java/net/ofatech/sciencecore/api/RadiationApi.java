@@ -6,6 +6,7 @@ import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Emission;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.result.Result;
 
 /**
@@ -36,6 +37,15 @@ public interface RadiationApi {
      * @return the dose, or an error such as {@code Radiation.Forbidden}
      */
     Result<Dose> dose(PlayerId player);
+
+    /**
+     * How much of what food, potions and other items and effects heal still works, and why it is less. Already taken off
+     * for these. A mod that changes health by itself, outside items and effects, should multiply by the share.
+     *
+     * @param player the player
+     * @return the share and its cause, or an error such as {@code Radiation.Forbidden}
+     */
+    Result<Healing> healing(PlayerId player);
 
     /**
      * The real dose rate where a player is, before suit and race.

@@ -36,7 +36,8 @@ Everyone sees their own two doses. One is never turned into the other:
 
 - **Quick dose** comes from strong sources, in Gy, and makes sick. **Sickness**, **Time left** and **What comes next** say
   how far it is.
-- **Slow dose in the game** comes from places such as other planets, in mSv. A full bar slows **Natural healing**.
+- **Slow dose in the game** comes from places such as other planets, in mSv. A full bar halves
+  **Healing from food and potions** until it is below half. In the illness they heal nothing.
 - **Real slow dose for the time played** is what a body would really have received, without the faster pace of the game.
 - **This place, real** and **This place, in the game** say how strong the radiation is where you are, or "unknown".
 

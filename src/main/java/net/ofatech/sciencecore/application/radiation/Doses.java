@@ -10,6 +10,7 @@ import net.ofatech.sciencecore.domain.guard.Guard;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.PlayerInfo;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 import net.ofatech.sciencecore.domain.ports.event.EventPublisher;
 import net.ofatech.sciencecore.domain.ports.game.ChangeHistory;
 import net.ofatech.sciencecore.domain.ports.game.Permissions;
@@ -55,6 +56,14 @@ public final class Doses {
             return Result.failure(forbidden());
         }
         return online(player).map(found -> radiation.dose(player));
+    }
+
+    public Result<Healing> healing(PlayerId player, Optional<PlayerId> who) {
+        return dose(player, who).map(dose -> healing(player));
+    }
+
+    Healing healing(PlayerId player) {
+        return radiation.healing(player);
     }
 
     public Optional<Double> placeRate(PlayerId player) {

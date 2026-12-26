@@ -3,8 +3,10 @@ package net.ofatech.sciencecore.domain.ports.game;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.BlockSpot;
+import net.ofatech.sciencecore.domain.model.radiation.Healing;
 
 /** The bodies of the players online and what they carry. The only way this mod touches health, healing and speed. */
 public interface Bodies {
@@ -14,6 +16,13 @@ public interface Bodies {
 
     /** Runs when a player is back after a death. */
     void onRevived(Consumer<PlayerId> listener);
+
+    /**
+     * Weakens what food, potions and other items and effects heal. A respawn and an admin's command heal as always.
+     *
+     * @param healing asked on the thread of the player's world, each time something healed them
+     */
+    void weakenHealing(Function<PlayerId, Healing> healing);
 
     /** Call it when a player leaves. */
     void forget(PlayerId player);
@@ -55,9 +64,6 @@ public interface Bodies {
          * @param floor share of full health below which nothing more is taken; 0 can kill
          */
         void takeHealth(double share, double floor);
-
-        /** Holds until it is ended; asked for in every turn, because another mod may end it too. */
-        void stopHealing(boolean stop);
 
         /** Holds for a few seconds, so it ends by itself if the turns ever stop. */
         void slow(boolean slow);
