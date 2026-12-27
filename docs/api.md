@@ -173,7 +173,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 ```
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
-`acidity()` and `fluids()` hold the formulas. Each
+`acidity()`, `fluids()`, `motion()`, `force()` and `energy()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -309,6 +309,61 @@ speed. You pass gravity: Earth's standard 9.80665 gives the real terminal speed,
 the game's scale, about 1.81 times the real speed. A player's own fall in the game has not been proven to follow this
 formula. ScienceCore wrote the implementation.
 
+#### Motion, force and energy
+
+Mass is in kg, speeds in m/s, acceleration and gravity in m/s2, distance in m, and time in s. Angles are in radians.
+These calculations use `double`; extreme inputs can overflow intermediate arithmetic or lose precision.
+
+| Motion call | Result |
+|---|---|
+| `motion().distance(startSpeed, time, acceleration)` | Signed distance from the start in m with steady acceleration. The start speed may be negative. |
+| `motion().stoppingDistance(speed, slowing)` | Distance in m; 0 at rest, otherwise empty with no slowing. |
+| `motion().throwPosition(speed, angle, time)` | Sideways position in m from launch, without air. |
+| `motion().throwHeight(speed, angle, time, gravity)` | Height in m relative to launch; may be negative. |
+| `motion().flightTime(speed, angle, gravity)` | Time in s to return to launch height, or empty with no gravity. |
+| `motion().greatestHeight(speed, angle, gravity)` | Greatest height in m above launch, or empty with no gravity. |
+| `motion().range(speed, angle, gravity)` | Horizontal range in m on flat ground, or empty with no gravity. |
+| `motion().addSpeeds(firstSpeed, secondSpeed)` | Signed sum on one line, for speeds far below light speed. |
+
+Throw angles include both 0 and pi/2. Throw position and height at a time also work with no gravity. The four calls
+with an empty case return `Optional<Double>`.
+
+A level throw (angle 0) gives a flight time and range of 0, because both are for landing at launch height. To throw from a
+height, use `throwPosition` and `throwHeight`.
+
+| Force call | Result |
+|---|---|
+| `force().fromAcceleration(mass, acceleration)` | Force in N. |
+| `force().momentum(mass, speed)` | Momentum in kg m/s, with the sign of speed. |
+| `force().impulse(force, time)` | Impulse in N s from average force in N. |
+| `force().stoppingForceByDistance(mass, speed, distance)` | Average stopping force in N over a positive distance. |
+| `force().stoppingForceByTime(mass, speed, time)` | Average stopping force in N over a positive time. |
+| `force().stickingCollision(firstMass, firstSpeed, secondMass, secondSpeed)` | Common signed speed after the two bodies stick. |
+| `force().elasticCollision(firstMass, firstSpeed, secondMass, secondSpeed)` | `Force.CollisionSpeeds`: signed `first()` and `second()` speeds after a head-on collision without loss. |
+| `force().maximumStaticFriction(coefficient, normalForce)` | Most static friction can hold in N on a dry surface. |
+| `force().kineticFriction(coefficient, normalForce)` | Sliding friction in N on a dry surface. |
+| `force().slopeNormal(mass, gravity, angle)` | Normal force in N from weight on a slope. |
+| `force().slopePull(mass, gravity, angle)` | Downhill pull in N from weight. |
+| `force().ropeTension(weight, angle)` | Rope tension in N when a level rope balances the sideways pull. Weight is in N. |
+| `force().rocketThrust(flow, exhaustSpeed, exitArea, exitPressure, outsidePressure)` | Thrust in N. Use kg/s for mass flow, m2 for area and Pa for pressure. Higher outside pressure reduces thrust and can make it negative. |
+| `force().lift(liftNumber, density, speed, area)` | Lift in N. Supply the lift coefficient, density in kg/m3 and the area in m2 used to define the coefficient. |
+| `force().lever(effort, effortArm, loadArm)` | Load in N balanced by an ideal lever. Use N for effort and positive perpendicular arms in m. |
+| `force().pulley(load, supportingRopes)` | Effort in N to hold a load in N on an ideal pulley. Count only the rope strands supporting the load. |
+
+Stopping forces are averages, and the two agree for steady slowing. Collision speeds can be negative along the shared
+line, and both collision models assume no outside force. Slope angles include 0 and exclude pi/2. Rope angles exclude
+0 and include pi/2.
+
+| Energy call | Result |
+|---|---|
+| `energy().kinetic(mass, speed)` | Kinetic energy in J for speeds far below light speed. |
+| `energy().height(mass, gravity, height)` | Energy in J above a chosen height in steady gravity. |
+| `energy().work(force, distance)` | Work in J along a steady force in N. |
+| `energy().power(work, time)` | Average power in W from work in J over a positive time. |
+
+Masses must be positive. The classical kinetic energy and speed addition calls refuse speeds at or above light speed,
+including the magnitude of a sum. ScienceCore wrote the implementation. These calls do not change how the game plays.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -405,6 +460,14 @@ are game rules, and the code says so.
 | Flight To Orbit, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/ | 2026-12-25 |
 | Drag Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/ | 2026-12-27 |
 | Terminal Velocity Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/termvel/ | 2026-12-27 |
+| The Way Things Fall, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sfall.htm | 2026-12-27 |
+| Frames of Reference: The Basics, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sframes1.htm | 2026-12-27 |
+| Energy, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Senergy.htm | 2026-12-27 |
+| Ballistic Flight Equations, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ballistic-flight-equations/ | 2026-12-27 |
+| Lift Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/ | 2026-12-27 |
+| Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
+| DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
+| A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
 | From Stargazers to Starships, section 21, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
 | Introduction to On-Orbit Thermal Environments, 2014, NASA Engineering and Safety Center | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
 | The Inverse Square Law of Light, NASA WISE mission education, University of California, Berkeley | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |

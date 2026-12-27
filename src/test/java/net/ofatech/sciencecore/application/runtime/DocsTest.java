@@ -34,9 +34,10 @@ import org.junit.jupiter.api.Test;
 /** The examples in docs/api.md are the code between the markers here, so they compile and do what they say. */
 class DocsTest extends RuntimeTestBase {
 
-    /** How the code names a source: a title from NASA, the USGS, OSHA or the CDC in quotes, or one of these by name. */
-    private static final Pattern SOURCE = Pattern.compile("(?:NASA|USGS|OSHA|CDC)[^\".]*\"([^\"]+)\""
-            + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
+    /** How the code names a source: a publisher or author with a title in quotes, or one of these by name. */
+    private static final Pattern SOURCE =
+            Pattern.compile("(?:NASA|USGS|OSHA|CDC|DOE|Millikan and Gale)[^\".]*\"([^\"]+)\""
+                    + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
 
     private static final Path CODE = Path.of("src/main/java/net/ofatech/sciencecore");
     private static final Path HYTALE = CODE.resolve("infrastructure/platforms/hytale");
@@ -131,7 +132,8 @@ class DocsTest extends RuntimeTestBase {
         assertThat(sources)
                 .hasSizeGreaterThan(12)
                 .contains("Circular 583", "Acute Radiation Syndrome: Information for Clinicians")
-                .contains("NASA Curiosity: First Mars Age Measurement and Human Exploration Help");
+                .contains("NASA Curiosity: First Mars Age Measurement and Human Exploration Help")
+                .contains("Classical Physics", "A First Course in Physics");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 
@@ -140,7 +142,7 @@ class DocsTest extends RuntimeTestBase {
     void everyConstantAndFormulaNamesItsSource() throws IOException {
         Pattern member = Pattern.compile(
                 "(?:/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*)?"
-                        + "public (?:static final double|static double|double|Optional<Double>|GasShare|final class|enum) (\\w+)");
+                        + "public (?:static final double|static double|double|Optional<Double>|GasShare|CollisionSpeeds|final class|enum) (\\w+)");
         Pattern source = Pattern.compile("Source: \\w|NIST|CODATA");
         Set<String> named = new TreeSet<>();
         Set<String> unnamed = new TreeSet<>();
@@ -161,7 +163,8 @@ class DocsTest extends RuntimeTestBase {
         assertThat(unnamed).isEmpty();
         assertThat(named)
                 .contains("Constants.LIGHT_SPEED", "Constants.GAS", "Light.apparentRadius", "Gas.partialPressure")
-                .contains("Unit.toSi", "Radiation.left", "Orbits.synchronousAltitude", "HytaleScale.toGame");
+                .contains("Unit.toSi", "Radiation.left", "Orbits.synchronousAltitude", "HytaleScale.toGame")
+                .contains("Force.elasticCollision");
     }
 
     /** A comment counts for the lines right below it, up to the next empty one. */

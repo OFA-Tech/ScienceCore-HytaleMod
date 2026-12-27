@@ -50,7 +50,8 @@ net/ofatech/sciencecore/
 │   │                                  PlayerLeft, WorldAdded, RadiationStageChanged, RadiationCleared,
 │   │                                  RadiationDoseStarted, RadiationDoseEnded, RadiationTreated
 │   ├── guard/                         Guard, DomainException
-│   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation, Sound, Acidity, Fluids;
+│   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation, Sound, Acidity, Fluids,
+│   │                                  Motion, Force, Energy;
 │   │                                  Constants, GasShare, HytaleScale, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities

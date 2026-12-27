@@ -44,6 +44,37 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `acidity().ph` | pH of a hydrogen-ion concentration |
 | `fluids().drag` | Drag force in newtons; 0 if any input is 0 |
 | `fluids().terminalSpeed` | Speed in m/s at which drag balances weight; 0 with no gravity, otherwise empty if there is no drag |
+| `motion().distance` | Signed distance from the start at steady acceleration |
+| `motion().stoppingDistance` | Distance at steady slowing; 0 at rest, otherwise empty with no slowing |
+| `motion().throwPosition` | Horizontal position at a given time, without air |
+| `motion().throwHeight` | Height relative to the launch point at a given time, without air |
+| `motion().flightTime` | Time to return to the launch height, empty with no gravity |
+| `motion().greatestHeight` | Greatest height above launch, empty with no gravity |
+| `motion().range` | Distance on flat ground, empty with no gravity |
+| `motion().addSpeeds` | Adds signed speeds on one line, far below light speed |
+| `force().fromAcceleration` | Mass times acceleration |
+| `force().momentum` | Mass times signed speed |
+| `force().impulse` | Average force times time |
+| `force().stoppingForceByDistance` | Average stopping force over a positive distance |
+| `force().stoppingForceByTime` | Average stopping force over a positive time |
+| `force().stickingCollision` | Common speed after two bodies stick together |
+| `force().elasticCollision` | Both speeds after a head-on collision without loss |
+| `force().maximumStaticFriction` | Most static friction can hold |
+| `force().kineticFriction` | Friction while sliding |
+| `force().slopeNormal` | Normal force from weight alone on a slope |
+| `force().slopePull` | Downhill pull from weight alone |
+| `force().ropeTension` | Tension in an angled rope holding weight, with the sideways pull balanced |
+| `force().rocketThrust` | Rocket thrust including the pressure difference |
+| `force().lift` | Lift from the supplied coefficient |
+| `force().lever` | Load an ideal lever can balance |
+| `force().pulley` | Effort needed to hold a load on an ideal pulley |
+| `energy().kinetic` | Kinetic energy far below light speed |
+| `energy().height` | Energy above a reference level in steady gravity |
+| `energy().work` | Work along the force |
+| `energy().power` | Average power from work and time |
+
+A level throw (angle 0) gives a flight time and range of 0, because both are for landing at launch height. To throw from a
+height, use `throwPosition` and `throwHeight`.
 
 The `fluids()` model is for a body falling straight down in still air of one density. Drag grows with the square of
 speed. The drag number depends on shape. You need to know it and use the area it was measured with.

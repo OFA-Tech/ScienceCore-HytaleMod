@@ -19,6 +19,9 @@ public final class Calculations {
     private final Sound sound = new Sound();
     private final Acidity acidity = new Acidity();
     private final Fluids fluids = new Fluids();
+    private final Motion motion = new Motion();
+    private final Force force = new Force();
+    private final Energy energy = new Energy();
 
     private Calculations() {}
 
@@ -60,5 +63,17 @@ public final class Calculations {
 
     public Fluids fluids() {
         return fluids;
+    }
+
+    public Motion motion() {
+        return motion;
+    }
+
+    public Force force() {
+        return force;
+    }
+
+    public Energy energy() {
+        return energy;
     }
 }
