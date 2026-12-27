@@ -310,6 +310,30 @@ speed. You pass gravity: Earth's standard 9.80665 gives the real terminal speed,
 the game's scale, about 1.81 times the real speed. A player's own fall in the game has not been proven to follow this
 formula. ScienceCore wrote the implementation.
 
+The liquid and flow formulas use density in kg/m3, gravity in m/s2, depth in m, volume in m3, area in m2 and speed
+in m/s. Inputs must be finite and 0 or more, except `newArea`, which must be above 0. Overflow is refused.
+
+| Fluids call | Result |
+|---|---|
+| `fluids().pressureAtDepth(density, gravity, depth)` | Pressure in Pa from the liquid alone. It leaves out the air above the liquid. |
+| `fluids().buoyancy(density, volume, gravity)` | Upward force in N. Use the liquid density and the part of the volume below the surface. |
+| `fluids().volumeFlow(area, speed)` | Volume in m3/s crossing the area. Use the average speed across that area. |
+| `fluids().massFlow(density, area, speed)` | Mass in kg/s crossing the area. Use the average speed across that area. |
+| `fluids().speedAfterNarrowing(speed, area, newArea)` | Average speed in m/s after narrowing or widening. For steady liquid flow with no leak, `volumeFlow` is the same at both points: `area * speed = newArea * newSpeed`. Divide by `newArea`. |
+| `fluids().pressureAfterSpeedChange(pressure, density, speed, newSpeed)` | Absolute pressure in Pa after a change in speed. The input pressure is also absolute. Use along one streamline in level, steady flow with no friction or added heat, far below the speed of sound. Zero is allowed; an answer below 0 is refused. |
+
+For a change in speed, add `density * (speed² - newSpeed²) / 2` to the starting absolute pressure.
+A real liquid boils before the pressure reaches 0 Pa. A small positive answer does not show that it stays liquid.
+A full source block of water in Hytale is 1 m3 (1,000 L). Buoyancy with Earth's gravity gives the real force.
+
+Source: Millikan and Gale, "A First Course in Physics", page 13, equation 2 (pressure at depth), and page 22 (buoyancy).
+The book uses grams of weight for pressure at depth. Multiply by gravity to get pressure in SI.
+
+Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 3, PDF pages 31 and 32, equations 3-1 to 3-3
+(flow and speed after narrowing).
+
+Source: NASA Glenn Research Center, "Bernoulli's Equation" (pressure after a change in speed).
+
 #### Motion, force and energy
 
 Mass is in kg, speeds in m/s, acceleration and gravity in m/s2, distance in m, and time in s. Angles are in radians.
@@ -335,6 +359,7 @@ height, use `throwPosition` and `throwHeight`.
 | Force call | Result |
 |---|---|
 | `force().fromAcceleration(mass, acceleration)` | Force in N. |
+| `force().pressure(force, area)` | Pressure in Pa. Divide a finite force in N (0 or more) by a finite area in m2 (above 0). Overflow is refused. |
 | `force().momentum(mass, speed)` | Momentum in kg m/s, with the sign of speed. |
 | `force().impulse(force, time)` | Impulse in N s from average force in N. |
 | `force().stoppingForceByDistance(mass, speed, distance)` | Average stopping force in N over a positive distance. |
@@ -355,6 +380,8 @@ height, use `throwPosition` and `throwHeight`.
 Stopping forces are averages, and the two agree for steady slowing. Collision speeds can be negative along the shared
 line, and both collision models assume no outside force. Slope angles include 0 and exclude pi/2. Rope angles exclude
 0 and include pi/2.
+
+Source for `pressure`: Millikan and Gale, "A First Course in Physics", page 13, equation 2.
 
 | Energy call | Result |
 |---|---|
@@ -574,6 +601,7 @@ are game rules, and the code says so.
 | Motion of Free Falling Object, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/ | 2026-12-25 |
 | Flight To Orbit, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/ | 2026-12-25 |
 | Drag Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/ | 2026-12-27 |
+| Bernoulli's Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bernoullis-equation/ | 2026-12-27 |
 | Terminal Velocity Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/termvel/ | 2026-12-27 |
 | The Way Things Fall, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sfall.htm | 2026-12-27 |
 | Frames of Reference: The Basics, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sframes1.htm | 2026-12-27 |
@@ -583,6 +611,7 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Electrical Science, Volume 1 (DOE-HDBK-1011/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL1.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 3 (DOE-HDBK-1012/3-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL3.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
 | NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |
 | NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |

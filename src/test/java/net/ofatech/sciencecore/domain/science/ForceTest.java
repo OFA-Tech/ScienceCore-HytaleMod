@@ -229,6 +229,35 @@ class ForceTest {
         refuses("spring force must", () -> force.spring(1e200, 1e200));
     }
 
+    @Test
+    void pressureSpreadsForceOverTheArea() {
+        assertThatCode(() -> assertThat(force.pressure(135, 0.75)).isEqualTo(180))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void zeroForceGivesPlainZeroPressure() {
+        for (double zero : new double[] {0.0, -0.0}) {
+            assertThatCode(() -> assertThat(Double.doubleToRawLongBits(force.pressure(zero, 0.75)))
+                            .isZero())
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void pressureNamesEachInvalidInput(double bad) {
+        refuses("force", () -> force.pressure(bad, 0.75));
+        refuses("area", () -> force.pressure(135, bad));
+    }
+
+    @Test
+    void pressureNeedsPositiveAreaAndAnAnswerThatFits() {
+        refuses("area", () -> force.pressure(0, 0));
+        refuses("area", () -> force.pressure(135, -0.0));
+        refuses("pressure", () -> force.pressure(Double.MAX_VALUE, 0.5));
+    }
+
     private static void refuses(String name, ThrowingCallable call) {
         assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(name + " ");
     }

@@ -93,6 +93,129 @@ public final class Fluids {
         return Optional.of(Guard.finite(speed, "terminal speed"));
     }
 
+    /**
+     * Pressure from the liquid alone, leaving out the air above it. Source: Millikan and Gale,
+     * "A First Course in Physics", page 13, equation 2. The book uses grams of weight, so multiply by gravity
+     * to get pressure in SI.
+     *
+     * @param density kg/m3, 0 or more
+     * @param gravity m/s2, 0 or more
+     * @param depth m below the surface, 0 or more
+     * @return Pa
+     */
+    public double pressureAtDepth(double density, double gravity, double depth) {
+        Guard.zeroOrMore(density, "density");
+        Guard.zeroOrMore(gravity, "gravity");
+        Guard.zeroOrMore(depth, "depth");
+        double result = Calculations.ratio(density, gravity, depth, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "pressure at depth");
+    }
+
+    /**
+     * Upward force equal to the weight of the displaced liquid. Source: Millikan and Gale,
+     * "A First Course in Physics", page 22.
+     *
+     * @param density liquid density in kg/m3, 0 or more
+     * @param volume submerged volume in m3, 0 or more
+     * @param gravity m/s2, 0 or more
+     * @return N
+     */
+    public double buoyancy(double density, double volume, double gravity) {
+        Guard.zeroOrMore(density, "density");
+        Guard.zeroOrMore(volume, "volume");
+        Guard.zeroOrMore(gravity, "gravity");
+        double result = Calculations.ratio(density, volume, gravity, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "buoyancy");
+    }
+
+    /**
+     * Volume crossing an area per second. Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 3,
+     * PDF pages 31 and 32, equations 3-1 to 3-3.
+     *
+     * @param area m2, 0 or more
+     * @param speed average across the area in m/s, 0 or more
+     * @return m3/s
+     */
+    public double volumeFlow(double area, double speed) {
+        Guard.zeroOrMore(area, "area");
+        Guard.zeroOrMore(speed, "speed");
+        double result = area * speed;
+        return result == 0 ? 0 : Guard.finite(result, "volume flow");
+    }
+
+    /**
+     * Mass crossing an area per second. Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 3,
+     * PDF pages 31 and 32, equations 3-1 to 3-3.
+     *
+     * @param density kg/m3, 0 or more
+     * @param area m2, 0 or more
+     * @param speed average across the area in m/s, 0 or more
+     * @return kg/s
+     */
+    public double massFlow(double density, double area, double speed) {
+        Guard.zeroOrMore(density, "density");
+        Guard.zeroOrMore(area, "area");
+        Guard.zeroOrMore(speed, "speed");
+        double result = Calculations.ratio(density, area, speed, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "mass flow");
+    }
+
+    /**
+     * Average speed after narrowing or widening. In steady liquid flow with no leak, {@link #volumeFlow}
+     * is the same at both points: area times speed equals new area times new speed. Divide by the new area.
+     * Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 3, PDF pages 31 and 32,
+     * equations 3-1 to 3-3, for volume flow.
+     *
+     * @param speed average speed in m/s, 0 or more
+     * @param area starting area in m2, 0 or more
+     * @param newArea new area in m2, above 0
+     * @return m/s
+     */
+    public double speedAfterNarrowing(double speed, double area, double newArea) {
+        Guard.zeroOrMore(speed, "speed");
+        Guard.zeroOrMore(area, "area");
+        Guard.aboveZero(newArea, "new area");
+        double result = Calculations.ratio(speed, area, 1, newArea, 1);
+        return result == 0 ? 0 : Guard.finite(result, "speed after narrowing");
+    }
+
+    /**
+     * Absolute pressure after a change in speed along one streamline. Source: NASA Glenn,
+     * "Bernoulli's Equation". Use for level, steady flow with no friction or added heat, far below the speed of
+     * sound. A real liquid boils before pressure reaches 0. A small positive result does not show it stays liquid.
+     *
+     * @param pressure starting absolute pressure in Pa, 0 or more
+     * @param density kg/m3, 0 or more
+     * @param speed starting speed in m/s, 0 or more
+     * @param newSpeed new speed in m/s, 0 or more
+     * @return absolute pressure in Pa
+     * @throws DomainException if an input is invalid or the result is negative or not finite
+     */
+    public double pressureAfterSpeedChange(double pressure, double density, double speed, double newSpeed) {
+        Guard.zeroOrMore(pressure, "pressure");
+        Guard.zeroOrMore(density, "density");
+        Guard.zeroOrMore(speed, "speed");
+        Guard.zeroOrMore(newSpeed, "new speed");
+
+        if (ordinary(pressure) && ordinary(density) && ordinary(speed) && ordinary(newSpeed)) {
+            double result = pressure + 0.5 * density * (speed - newSpeed) * (speed + newSpeed);
+            if (result > pressure * 1e-3) {
+                return result;
+            }
+        }
+        // Slow but exact: for extreme inputs, and near or below 0, where rounding could change the sign.
+        BigDecimal exact = new BigDecimal(speed)
+                .subtract(new BigDecimal(newSpeed))
+                .multiply(new BigDecimal(speed).add(new BigDecimal(newSpeed)))
+                .multiply(new BigDecimal(density))
+                .multiply(BigDecimal.valueOf(0.5))
+                .add(new BigDecimal(pressure));
+        if (exact.signum() < 0) {
+            throw new DomainException("pressure after speed change must be 0 or more, not " + exact.doubleValue());
+        }
+        return Guard.finite(exact.doubleValue(), "pressure after speed change");
+    }
+
     private static boolean ordinary(double value) {
         return value == 0 || (value >= SMALLEST_ORDINARY && value <= LARGEST_ORDINARY);
     }

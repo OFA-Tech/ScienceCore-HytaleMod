@@ -146,7 +146,9 @@ class DocsTest extends RuntimeTestBase {
                         "NBS Research Paper 946",
                         "Speed of Sound Interactive",
                         "Doppler Effect",
-                        "Electrical Science");
+                        "Electrical Science",
+                        "Bernoulli's Equation",
+                        "Thermodynamics, Heat Transfer, and Fluid Flow");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 

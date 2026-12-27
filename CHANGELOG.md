@@ -126,6 +126,8 @@
   wire heat, wire resistance, resistance after warming, resistances in a row and side by side, charge, and the force
   between two charges. `gravity().attraction` gives the pull between two masses. All in SI units, plain Java, from two DOE
   handbooks, and nothing in the game changes.
+- Fluid calculations for liquid pressure at depth, buoyancy, volume and mass flow, speed after a change in area,
+  and pressure after a change in speed. `force().pressure` gives pressure from force and area. All use SI units.
 
 ### Fixed
 

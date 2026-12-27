@@ -46,6 +46,12 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `acidity().ph` | pH of a hydrogen-ion concentration |
 | `fluids().drag` | Drag force in newtons; 0 if any input is 0 |
 | `fluids().terminalSpeed` | Speed in m/s at which drag balances weight; 0 with no gravity, otherwise empty if there is no drag |
+| `fluids().pressureAtDepth` | Pressure in Pa from the liquid above a point, excluding the air above the surface |
+| `fluids().buoyancy` | Upward force in N equal to the weight of the displaced liquid |
+| `fluids().volumeFlow` | Volume in m3/s crossing an area |
+| `fluids().massFlow` | Mass in kg/s crossing an area |
+| `fluids().speedAfterNarrowing` | Average speed in m/s after narrowing or widening a liquid flow without leaks |
+| `fluids().pressureAfterSpeedChange` | Absolute pressure in Pa after a change in speed in ideal, level flow |
 | `motion().distance` | Signed distance from the start at steady acceleration |
 | `motion().stoppingDistance` | Distance at steady slowing; 0 at rest, otherwise empty with no slowing |
 | `motion().throwPosition` | Horizontal position at a given time, without air |
@@ -55,6 +61,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `motion().range` | Distance on flat ground, empty with no gravity |
 | `motion().addSpeeds` | Adds signed speeds on one line, far below light speed |
 | `force().fromAcceleration` | Mass times acceleration |
+| `force().pressure` | Force in N divided by area in m2, giving Pa |
 | `force().momentum` | Mass times signed speed |
 | `force().impulse` | Average force times time |
 | `force().stoppingForceByDistance` | Average stopping force over a positive distance |

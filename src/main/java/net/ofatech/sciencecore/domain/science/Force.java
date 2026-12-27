@@ -13,6 +13,21 @@ public final class Force {
     Force() {}
 
     /**
+     * Pressure: normal force divided by area. Source: Millikan and Gale, "A First Course in Physics",
+     * page 13, equation 2.
+     *
+     * @param force N, 0 or more
+     * @param area m2, above 0
+     * @return Pa
+     */
+    public double pressure(double force, double area) {
+        Guard.zeroOrMore(force, "force");
+        Guard.aboveZero(area, "area");
+        double result = force / area;
+        return result == 0 ? 0 : Guard.finite(result, "pressure");
+    }
+
+    /**
      * Net force: mass times acceleration. Source: DOE, "Classical Physics", PDF page 104.
      *
      * @param mass kg, above 0
