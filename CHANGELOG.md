@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.2.0 - 2026-12-27
 
 **Beta, and the first release.** For Hytale `>=0.8.0 <0.9.0`. The server also needs
