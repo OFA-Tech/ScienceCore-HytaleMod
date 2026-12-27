@@ -310,7 +310,168 @@ public enum Unit {
     /** A megabyte: 1,000,000 bytes. NIST, physics.nist.gov/cuu/Units/binary.html. */
     MEGABYTE(Quantity.DATA_SIZE, "MB", 8e6),
     /** A mebibyte: 1,048,576 bytes. NIST, physics.nist.gov/cuu/Units/binary.html. */
-    MEBIBYTE(Quantity.DATA_SIZE, "MiB", 8 * 1048576);
+    MEBIBYTE(Quantity.DATA_SIZE, "MiB", 8 * 1048576),
+
+    /** NIST Special Publication 811, chapter 4 table 4, energy density. */
+    JOULE_PER_CUBIC_METRE(Quantity.ENERGY_DENSITY, "J/m³", 1),
+    /** NIST Special Publication 811, chapter 4 tables 4 and 5 for joule per cubic metre and mega; NIST Special Publication 811, appendix B.9 for the litre (0.001 cubic metre). */
+    MEGAJOULE_PER_LITRE(Quantity.ENERGY_DENSITY, "MJ/L", 1e9),
+    /** NIST Special Publication 811, appendix B.9, Available Energy, for the International Table Btu per cubic foot. */
+    BTU_PER_CUBIC_FOOT(Quantity.ENERGY_DENSITY, "Btu/ft³", BTU.size / CUBIC_FOOT.size),
+
+    /** NIST Special Publication 811, chapter 4 table 4, surface tension. */
+    NEWTON_PER_METRE(Quantity.SURFACE_TENSION, "N/m", 1),
+    /** NIST Special Publication 811, chapter 4 tables 4 and 5 for newton per metre and milli. */
+    MILLINEWTON_PER_METRE(Quantity.SURFACE_TENSION, "mN/m", 1e-3),
+
+    /** NIST Special Publication 811, appendix B.9, Force Divided by Length, for newton per metre; NIST Special Publication 811, chapter 4 table 5 for kilo. */
+    KILONEWTON_PER_METRE(Quantity.FORCE_PER_LENGTH, "kN/m", 1e3),
+    /** NIST Special Publication 811, appendix B.9, Force Divided by Length, for pound-force per foot. */
+    POUND_FORCE_PER_FOOT(Quantity.FORCE_PER_LENGTH, "lbf/ft", POUND_FORCE.size / FOOT.size),
+
+    /** NIST Special Publication 811, appendix B.9, Density of Heat, for joule per square metre. */
+    JOULE_PER_SQUARE_METRE(Quantity.ENERGY_PER_AREA, "J/m²", 1),
+    /** NIST Special Publication 811, appendix B.9, Density of Heat, for the langley (one thermochemical calorie per square centimetre). Ly is our symbol. */
+    LANGLEY(Quantity.ENERGY_PER_AREA, "Ly", 4.184e4),
+
+    /** NIST Special Publication 811, appendix B.9, Kinematic Viscosity, for square metre per second. */
+    SQUARE_METRE_PER_SECOND(Quantity.KINEMATIC_VISCOSITY, "m²/s", 1),
+    /** NIST Special Publication 811, appendix B.9, Kinematic Viscosity, for the stokes. */
+    STOKES(Quantity.KINEMATIC_VISCOSITY, "St", 1e-4),
+    /** NIST Special Publication 811, appendix B.9, Kinematic Viscosity, for the centistokes. */
+    CENTISTOKES(Quantity.KINEMATIC_VISCOSITY, "cSt", 1e-6),
+
+    /** NIST Special Publication 811, appendix B.9, Thermal Diffusivity, for square metre per second; NIST Special Publication 811, chapter 4 table 5 for milli applied to both lengths. */
+    SQUARE_MILLIMETRE_PER_SECOND(Quantity.THERMAL_DIFFUSIVITY, "mm²/s", 1e-6),
+    /** NIST Special Publication 811, appendix B.9, Thermal Diffusivity, for square foot per hour. */
+    SQUARE_FOOT_PER_HOUR(Quantity.THERMAL_DIFFUSIVITY, "ft²/h", SQUARE_FOOT.size / HOUR.size),
+
+    /** NIST Special Publication 811, chapter 4 table 4, angular acceleration. */
+    RADIAN_PER_SECOND_SQUARED(Quantity.ANGULAR_ACCELERATION, "rad/s²", 1),
+    /** NIST Special Publication 811, appendix B.9, Angle, for degree to radian; the seconds are unchanged. */
+    DEGREE_PER_SECOND_SQUARED(Quantity.ANGULAR_ACCELERATION, "°/s²", DEGREE.size),
+
+    /** NIST Special Publication 811, appendix B.9, Mass and Moment of Inertia, for kilogram metre squared. */
+    KILOGRAM_SQUARE_METRE(Quantity.MOMENT_OF_INERTIA, "kg·m²", 1),
+    /** NIST Special Publication 811, appendix B.9, Mass and Moment of Inertia, for pound foot squared. */
+    POUND_SQUARE_FOOT(Quantity.MOMENT_OF_INERTIA, "lb·ft²", POUND.size * SQUARE_FOOT.size),
+
+    /** NIST Special Publication 811, appendix B.9, Area and Second Moment of Area, for metre to the fourth power. */
+    METRE_TO_THE_FOURTH(Quantity.SECOND_MOMENT_OF_AREA, "m⁴", 1),
+    /** NIST Special Publication 811, appendix B.9, Area and Second Moment of Area, for inch to the fourth power. */
+    INCH_TO_THE_FOURTH(Quantity.SECOND_MOMENT_OF_AREA, "in⁴", Math.pow(INCH.size, 4)),
+
+    /** NIST Special Publication 330, section 2 table 2 for kelvin, used here as a reciprocal temperature interval. */
+    PER_KELVIN(Quantity.THERMAL_EXPANSION, "K⁻¹", 1),
+    /** NIST Special Publication 330, section 2 table 2 for metre and kelvin; NIST Special Publication 811, chapter 4 table 5 for micro. */
+    MICROMETRE_PER_METRE_KELVIN(Quantity.THERMAL_EXPANSION, "µm/(m·K)", 1e-6),
+    /** NIST Special Publication 811, appendix B.9, Temperature Interval, for 5/9 K per degree Fahrenheit, inverted here. */
+    PER_DEGREE_FAHRENHEIT(Quantity.THERMAL_EXPANSION, "°F⁻¹", 1 / FAHRENHEIT_DIFFERENCE.size),
+
+    /** NIST Special Publication 811, appendix B.9, Coefficient of Heat Transfer, for watt per square metre kelvin. */
+    WATT_PER_SQUARE_METRE_KELVIN(Quantity.HEAT_TRANSFER, "W/(m²·K)", 1),
+    /** NIST Special Publication 811, appendix B.9, Coefficient of Heat Transfer, for the International Table Btu per hour square foot degree Fahrenheit. */
+    BTU_PER_HOUR_SQUARE_FOOT_FAHRENHEIT(Quantity.HEAT_TRANSFER, "Btu/(h·ft²·°F)", 5.678263),
+
+    /** NIST Special Publication 811, appendix B.9, Thermal Resistance, for kelvin per watt. */
+    KELVIN_PER_WATT(Quantity.THERMAL_RESISTANCE, "K/W", 1),
+    /** NIST Special Publication 811, appendix B.9, Thermal Resistance, for degree Fahrenheit hour per International Table Btu. */
+    FAHRENHEIT_HOUR_PER_BTU(Quantity.THERMAL_RESISTANCE, "°F·h/Btu", FAHRENHEIT_DIFFERENCE.size * HOUR.size / BTU.size),
+
+    /** NIST Special Publication 811, chapter 4 table 4, electric field strength. */
+    VOLT_PER_METRE(Quantity.ELECTRIC_FIELD, "V/m", 1),
+    /** NIST Special Publication 811, chapter 4 tables 4 and 5 for volt per metre and kilo. */
+    KILOVOLT_PER_METRE(Quantity.ELECTRIC_FIELD, "kV/m", 1e3),
+
+    /** NIST Special Publication 811, chapter 4 table 2, magnetic field strength. */
+    AMPERE_PER_METRE(Quantity.MAGNETIC_FIELD_STRENGTH, "A/m", 1),
+    /** NIST Special Publication 811, appendix B.9, Electricity and Magnetism, for the oersted. */
+    OERSTED(Quantity.MAGNETIC_FIELD_STRENGTH, "Oe", 7.957747e1),
+
+    /** NIST Special Publication 811, appendix B.9, Electricity and Magnetism, for ohm metre. */
+    OHM_METRE(Quantity.RESISTIVITY, "Ω·m", 1),
+    /** NIST Special Publication 811, appendix B.9, Electricity and Magnetism, for ohm centimetre. */
+    OHM_CENTIMETRE(Quantity.RESISTIVITY, "Ω·cm", 1e-2),
+
+    /** NIST Special Publication 330, section 2 tables 2 and 4 for metre and siemens. */
+    SIEMENS_PER_METRE(Quantity.CONDUCTIVITY, "S/m", 1),
+    /** NIST Special Publication 330, section 2 tables 2 and 4 for metre and siemens; NIST Special Publication 811, chapter 4 table 5 for centi in the denominator. */
+    SIEMENS_PER_CENTIMETRE(Quantity.CONDUCTIVITY, "S/cm", 1e2),
+
+    /** NIST Special Publication 811, chapter 4 table 2, current density. */
+    AMPERE_PER_SQUARE_METRE(Quantity.CURRENT_DENSITY, "A/m²", 1),
+    /** NIST Special Publication 811, chapter 4 tables 2 and 5 for ampere per square metre and milli applied to both lengths in the denominator. */
+    AMPERE_PER_SQUARE_MILLIMETRE(Quantity.CURRENT_DENSITY, "A/mm²", 1e6),
+
+    /** NIST Special Publication 811, chapter 4 table 4, electric charge density. */
+    COULOMB_PER_CUBIC_METRE(Quantity.CHARGE_DENSITY, "C/m³", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 4 lists both surface charge density and electric flux density with this same unit. */
+    COULOMB_PER_SQUARE_METRE(Quantity.CHARGE_PER_AREA, "C/m²", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 4, permittivity. */
+    FARAD_PER_METRE(Quantity.PERMITTIVITY, "F/m", 1),
+
+    /** NIST Special Publication 330, section 2 table 6, magnetic permeability. */
+    HENRY_PER_METRE(Quantity.PERMEABILITY, "H/m", 1),
+
+    /** NIST Special Publication 811, chapter 4 section 4.2 gives kilogram per mole as the example for molar mass. */
+    KILOGRAM_PER_MOLE(Quantity.MOLAR_MASS, "kg/mol", 1),
+    /** NIST Special Publication 811, chapter 4 section 4.2 for kilogram per mole and table 5 for kilo. */
+    GRAM_PER_MOLE(Quantity.MOLAR_MASS, "g/mol", 1e-3),
+
+    /** NIST Special Publication 811, chapter 4 table 4, molar energy. A reaction can give or take heat. */
+    JOULE_PER_MOLE(Quantity.MOLAR_ENERGY, "J/mol", 1),
+    /** NIST Special Publication 811, chapter 4 tables 4 and 5 for joule per mole and kilo. */
+    KILOJOULE_PER_MOLE(Quantity.MOLAR_ENERGY, "kJ/mol", 1e3),
+    /** NIST Special Publication 811, appendix B.9, Energy, for the thermochemical kilocalorie; NIST Special Publication 811, chapter 4 table 4 for joule per mole. */
+    KILOCALORIE_PER_MOLE(Quantity.MOLAR_ENERGY, "kcal/mol", 4184),
+
+    /** NIST Special Publication 811, chapter 4 table 4, molar heat capacity. */
+    JOULE_PER_MOLE_KELVIN(Quantity.MOLAR_HEAT_CAPACITY, "J/(mol·K)", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 4, X-ray and gamma-ray exposure. */
+    COULOMB_PER_KILOGRAM(Quantity.EXPOSURE, "C/kg", 1),
+    /** NIST Special Publication 811, appendix B.9, Radiology, for the roentgen. */
+    ROENTGEN(Quantity.EXPOSURE, "R", 2.58e-4),
+
+    /** NIST Special Publication 811, chapter 4 table 4, radiant intensity. */
+    WATT_PER_STERADIAN(Quantity.RADIANT_INTENSITY, "W/sr", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 4, radiance. */
+    WATT_PER_SQUARE_METRE_STERADIAN(Quantity.RADIANCE, "W/(m²·sr)", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 4, catalytic activity concentration. */
+    KATAL_PER_CUBIC_METRE(Quantity.CATALYTIC_CONCENTRATION, "kat/m³", 1),
+
+    /** NIST Special Publication 811, chapter 4 table 2, wavenumber. */
+    PER_METRE(Quantity.WAVENUMBER, "m⁻¹", 1),
+    /** NIST Special Publication 811, appendix B.9, Length, prints this as the kayser (K). We use cm⁻¹ because K means kelvin. */
+    PER_CENTIMETRE(Quantity.WAVENUMBER, "cm⁻¹", 1e2),
+
+    /** NIST Special Publication 811, chapter 4 table 2, specific volume. */
+    CUBIC_METRE_PER_KILOGRAM(Quantity.SPECIFIC_VOLUME, "m³/kg", 1),
+    /** NIST Special Publication 811, chapter 4 table 2 for cubic metre per kilogram; NIST Special Publication 811, appendix B.9, Volume, for the litre. */
+    LITRE_PER_KILOGRAM(Quantity.SPECIFIC_VOLUME, "L/kg", 1e-3),
+
+    /** NIST Special Publication 330, section 2 table 5, surface density. */
+    KILOGRAM_PER_SQUARE_METRE(Quantity.MASS_PER_AREA, "kg/m²", 1),
+    /** NIST Special Publication 330, section 2 table 5 for surface density; NIST Special Publication 811, chapter 4 table 5 for kilo. */
+    GRAM_PER_SQUARE_METRE(Quantity.MASS_PER_AREA, "g/m²", 1e-3),
+    /** NIST Special Publication 811, appendix B.9, Mass Divided by Area, for pound per square foot. */
+    POUND_PER_SQUARE_FOOT(Quantity.MASS_PER_AREA, "lb/ft²", POUND.size / SQUARE_FOOT.size),
+
+    /** NIST Special Publication 811, appendix B.9, Mass Divided by Length, for kilogram per metre. */
+    KILOGRAM_PER_METRE(Quantity.MASS_PER_LENGTH, "kg/m", 1),
+    /** NIST Special Publication 811, appendix B.9, Mass Divided by Length, for tex. */
+    TEX(Quantity.MASS_PER_LENGTH, "tex", 1e-6),
+    /** NIST Special Publication 811, appendix B.9, Mass Divided by Length, for pound per foot. */
+    POUND_PER_FOOT(Quantity.MASS_PER_LENGTH, "lb/ft", POUND.size / FOOT.size),
+
+    /** NIST Special Publication 811, appendix B.9, Fuel Consumption, prints kilometre per litre and metre per cubic metre; Volume gives the litre, and NIST Special Publication 811, chapter 4 table 5 gives kilo. */
+    KILOMETRE_PER_LITRE(Quantity.DISTANCE_PER_VOLUME, "km/L", 1e6),
+    /** NIST Special Publication 811, appendix B.9, Fuel Consumption, for miles per US gallon (mpg). We add US to distinguish the gallon. */
+    MILE_PER_US_GALLON(Quantity.DISTANCE_PER_VOLUME, "mpg US", MILE.size / US_GALLON.size);
 
     /** What a unit measures. */
     public enum Quantity {
@@ -378,7 +539,40 @@ public enum Unit {
         VISCOSITY,
         AMOUNT_CONCENTRATION,
         FRACTION,
-        DATA_SIZE
+        DATA_SIZE,
+        ENERGY_DENSITY,
+        SURFACE_TENSION,
+        FORCE_PER_LENGTH,
+        ENERGY_PER_AREA,
+        KINEMATIC_VISCOSITY,
+        THERMAL_DIFFUSIVITY,
+        ANGULAR_ACCELERATION,
+        MOMENT_OF_INERTIA,
+        SECOND_MOMENT_OF_AREA,
+        THERMAL_EXPANSION,
+        HEAT_TRANSFER,
+        THERMAL_RESISTANCE,
+        ELECTRIC_FIELD,
+        MAGNETIC_FIELD_STRENGTH,
+        RESISTIVITY,
+        CONDUCTIVITY,
+        CURRENT_DENSITY,
+        CHARGE_DENSITY,
+        CHARGE_PER_AREA,
+        PERMITTIVITY,
+        PERMEABILITY,
+        MOLAR_MASS,
+        MOLAR_ENERGY,
+        MOLAR_HEAT_CAPACITY,
+        EXPOSURE,
+        RADIANT_INTENSITY,
+        RADIANCE,
+        CATALYTIC_CONCENTRATION,
+        WAVENUMBER,
+        SPECIFIC_VOLUME,
+        MASS_PER_AREA,
+        MASS_PER_LENGTH,
+        DISTANCE_PER_VOLUME
     }
 
     /** Kinds that may be below 0. Every other kind stops at 0. */
@@ -399,7 +593,15 @@ public enum Unit {
             Quantity.VOLTAGE,
             Quantity.MAGNETIC_FLUX,
             Quantity.MAGNETIC_FIELD,
-            Quantity.MOMENTUM);
+            Quantity.MOMENTUM,
+            Quantity.ANGULAR_ACCELERATION,
+            Quantity.THERMAL_EXPANSION,
+            Quantity.ELECTRIC_FIELD,
+            Quantity.MAGNETIC_FIELD_STRENGTH,
+            Quantity.CURRENT_DENSITY,
+            Quantity.CHARGE_DENSITY,
+            Quantity.CHARGE_PER_AREA,
+            Quantity.MOLAR_ENERGY);
 
     private final Quantity quantity;
     private final String symbol;
@@ -439,10 +641,11 @@ public enum Unit {
     /**
      * @param value a value in the SI unit
      * @return the same in this unit
-     * @throws DomainException if it is not finite, or below zero where that cannot be
+     * @throws DomainException if the input or result is not finite, or the SI input is below zero where that cannot be
      */
     public double fromSi(double value) {
-        return checked(value) / size - absoluteZero;
+        return Guard.finite(
+                checked(value) / size - absoluteZero, quantity.name().toLowerCase(Locale.ROOT));
     }
 
     /**

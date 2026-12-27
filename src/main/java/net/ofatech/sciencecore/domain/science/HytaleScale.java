@@ -56,8 +56,8 @@ public final class HytaleScale {
      * @param unit the unit to give the real value in
      * @param value a value in Hytale's scale
      * @return the real value in that unit
-     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the value is not finite, or below zero where
-     *     that cannot be
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the input or result is not finite, or the input
+     *     is below zero where that cannot be
      */
     public static double toReal(Unit unit, double value) {
         Guard.notNull(unit, "unit");
@@ -86,7 +86,8 @@ public final class HytaleScale {
                     VOLUME_FLOW,
                     MASS_FLOW,
                     TORQUE,
-                    ANGULAR_SPEED -> Basis.MODS;
+                    ANGULAR_SPEED,
+                    ENERGY_DENSITY -> Basis.MODS;
             case SPECIFIC_HEAT,
                     AREA,
                     FORCE,
@@ -113,7 +114,39 @@ public final class HytaleScale {
                     VISCOSITY,
                     AMOUNT_CONCENTRATION,
                     FRACTION,
-                    DATA_SIZE -> Basis.PROPOSED;
+                    DATA_SIZE,
+                    SURFACE_TENSION,
+                    FORCE_PER_LENGTH,
+                    ENERGY_PER_AREA,
+                    KINEMATIC_VISCOSITY,
+                    THERMAL_DIFFUSIVITY,
+                    ANGULAR_ACCELERATION,
+                    MOMENT_OF_INERTIA,
+                    SECOND_MOMENT_OF_AREA,
+                    THERMAL_EXPANSION,
+                    HEAT_TRANSFER,
+                    THERMAL_RESISTANCE,
+                    ELECTRIC_FIELD,
+                    MAGNETIC_FIELD_STRENGTH,
+                    RESISTIVITY,
+                    CONDUCTIVITY,
+                    CURRENT_DENSITY,
+                    CHARGE_DENSITY,
+                    CHARGE_PER_AREA,
+                    PERMITTIVITY,
+                    PERMEABILITY,
+                    MOLAR_MASS,
+                    MOLAR_ENERGY,
+                    MOLAR_HEAT_CAPACITY,
+                    EXPOSURE,
+                    RADIANT_INTENSITY,
+                    RADIANCE,
+                    CATALYTIC_CONCENTRATION,
+                    WAVENUMBER,
+                    SPECIFIC_VOLUME,
+                    MASS_PER_AREA,
+                    MASS_PER_LENGTH,
+                    DISTANCE_PER_VOLUME -> Basis.PROPOSED;
         };
     }
 

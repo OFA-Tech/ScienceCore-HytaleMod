@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Locale;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.science.Unit.Quantity;
 import org.junit.jupiter.api.Test;
@@ -315,7 +316,15 @@ class UnitTest {
                 Quantity.VOLTAGE,
                 Quantity.MAGNETIC_FLUX,
                 Quantity.MAGNETIC_FIELD,
-                Quantity.MOMENTUM);
+                Quantity.MOMENTUM,
+                Quantity.ANGULAR_ACCELERATION,
+                Quantity.THERMAL_EXPANSION,
+                Quantity.ELECTRIC_FIELD,
+                Quantity.MAGNETIC_FIELD_STRENGTH,
+                Quantity.CURRENT_DENSITY,
+                Quantity.CHARGE_DENSITY,
+                Quantity.CHARGE_PER_AREA,
+                Quantity.MOLAR_ENERGY);
         var nonnegative = EnumSet.of(
                 Quantity.TEMPERATURE,
                 Quantity.PRESSURE,
@@ -351,7 +360,32 @@ class UnitTest {
                 Quantity.VISCOSITY,
                 Quantity.AMOUNT_CONCENTRATION,
                 Quantity.FRACTION,
-                Quantity.DATA_SIZE);
+                Quantity.DATA_SIZE,
+                Quantity.ENERGY_DENSITY,
+                Quantity.SURFACE_TENSION,
+                Quantity.FORCE_PER_LENGTH,
+                Quantity.ENERGY_PER_AREA,
+                Quantity.KINEMATIC_VISCOSITY,
+                Quantity.THERMAL_DIFFUSIVITY,
+                Quantity.MOMENT_OF_INERTIA,
+                Quantity.SECOND_MOMENT_OF_AREA,
+                Quantity.HEAT_TRANSFER,
+                Quantity.THERMAL_RESISTANCE,
+                Quantity.RESISTIVITY,
+                Quantity.CONDUCTIVITY,
+                Quantity.PERMITTIVITY,
+                Quantity.PERMEABILITY,
+                Quantity.MOLAR_MASS,
+                Quantity.MOLAR_HEAT_CAPACITY,
+                Quantity.EXPOSURE,
+                Quantity.RADIANT_INTENSITY,
+                Quantity.RADIANCE,
+                Quantity.CATALYTIC_CONCENTRATION,
+                Quantity.WAVENUMBER,
+                Quantity.SPECIFIC_VOLUME,
+                Quantity.MASS_PER_AREA,
+                Quantity.MASS_PER_LENGTH,
+                Quantity.DISTANCE_PER_VOLUME);
         assertThat(signed.contains(quantity) ^ nonnegative.contains(quantity))
                 .as("%s belongs in exactly one sign list", quantity)
                 .isTrue();
@@ -360,6 +394,8 @@ class UnitTest {
                 .filter(unit -> unit.quantity() == quantity)
                 .findFirst()
                 .orElseThrow();
+        assertThat(si.toSi(0)).isZero();
+        assertThat(si.fromSi(0)).isZero();
         if (signed.contains(quantity)) {
             assertThatCode(() -> {
                         assertThat(si.toSi(-1)).isEqualTo(-1);
@@ -375,9 +411,17 @@ class UnitTest {
     @ParameterizedTest
     @EnumSource(Unit.class)
     void refusesNonFiniteValues(Unit unit) {
+        String quantity = unit.quantity().name().toLowerCase(Locale.ROOT);
         for (double value : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
-            assertThatThrownBy(() -> unit.toSi(value)).isInstanceOf(DomainException.class);
-            assertThatThrownBy(() -> unit.fromSi(value)).isInstanceOf(DomainException.class);
+            assertThatThrownBy(() -> unit.toSi(value))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith(quantity);
+            assertThatThrownBy(() -> unit.fromSi(value))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith(quantity);
+            assertThatThrownBy(() -> unit.to(unit, value))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith(quantity);
         }
     }
 
@@ -576,6 +620,170 @@ class UnitTest {
                 .isEqualTo(1000);
         assertThat(Unit.KATAL.fromSi(Unit.MOLE.toSi(1) / Unit.SECOND.toSi(1))).isEqualTo(1);
         assertThat(Unit.HERTZ.toSi(30)).isEqualTo(30);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "JOULE_PER_CUBIC_METRE, ENERGY_DENSITY, J/m³, 1, 0",
+        "MEGAJOULE_PER_LITRE, ENERGY_DENSITY, MJ/L, 1e9, 0",
+        "BTU_PER_CUBIC_FOOT, ENERGY_DENSITY, Btu/ft³, 3.725895e4, 0.005",
+        "NEWTON_PER_METRE, SURFACE_TENSION, N/m, 1, 0",
+        "MILLINEWTON_PER_METRE, SURFACE_TENSION, mN/m, 1e-3, 0",
+        "KILONEWTON_PER_METRE, FORCE_PER_LENGTH, kN/m, 1e3, 0",
+        "POUND_FORCE_PER_FOOT, FORCE_PER_LENGTH, lbf/ft, 1.459390e1, 0.000005",
+        "JOULE_PER_SQUARE_METRE, ENERGY_PER_AREA, J/m², 1, 0",
+        "LANGLEY, ENERGY_PER_AREA, Ly, 4.184e4, 0",
+        "SQUARE_METRE_PER_SECOND, KINEMATIC_VISCOSITY, m²/s, 1, 0",
+        "STOKES, KINEMATIC_VISCOSITY, St, 1e-4, 0",
+        "CENTISTOKES, KINEMATIC_VISCOSITY, cSt, 1e-6, 0",
+        "SQUARE_MILLIMETRE_PER_SECOND, THERMAL_DIFFUSIVITY, mm²/s, 1e-6, 0",
+        "SQUARE_FOOT_PER_HOUR, THERMAL_DIFFUSIVITY, ft²/h, 2.58064e-5, 0",
+        "RADIAN_PER_SECOND_SQUARED, ANGULAR_ACCELERATION, rad/s², 1, 0",
+        "DEGREE_PER_SECOND_SQUARED, ANGULAR_ACCELERATION, °/s², 1.745329e-2, 0.000000005",
+        "KILOGRAM_SQUARE_METRE, MOMENT_OF_INERTIA, kg·m², 1, 0",
+        "POUND_SQUARE_FOOT, MOMENT_OF_INERTIA, lb·ft², 4.214011e-2, 0.000000005",
+        "METRE_TO_THE_FOURTH, SECOND_MOMENT_OF_AREA, m⁴, 1, 0",
+        "INCH_TO_THE_FOURTH, SECOND_MOMENT_OF_AREA, in⁴, 4.162314e-7, 0.00000000000005",
+        "PER_KELVIN, THERMAL_EXPANSION, K⁻¹, 1, 0",
+        "MICROMETRE_PER_METRE_KELVIN, THERMAL_EXPANSION, µm/(m·K), 1e-6, 0",
+        "PER_DEGREE_FAHRENHEIT, THERMAL_EXPANSION, °F⁻¹, 1.8, 0",
+        "WATT_PER_SQUARE_METRE_KELVIN, HEAT_TRANSFER, W/(m²·K), 1, 0",
+        "BTU_PER_HOUR_SQUARE_FOOT_FAHRENHEIT, HEAT_TRANSFER, Btu/(h·ft²·°F), 5.678263, 0",
+        "KELVIN_PER_WATT, THERMAL_RESISTANCE, K/W, 1, 0",
+        "FAHRENHEIT_HOUR_PER_BTU, THERMAL_RESISTANCE, °F·h/Btu, 1.895634, 0.0000005",
+        "VOLT_PER_METRE, ELECTRIC_FIELD, V/m, 1, 0",
+        "KILOVOLT_PER_METRE, ELECTRIC_FIELD, kV/m, 1e3, 0",
+        "AMPERE_PER_METRE, MAGNETIC_FIELD_STRENGTH, A/m, 1, 0",
+        "OERSTED, MAGNETIC_FIELD_STRENGTH, Oe, 7.957747e1, 0",
+        "OHM_METRE, RESISTIVITY, Ω·m, 1, 0",
+        "OHM_CENTIMETRE, RESISTIVITY, Ω·cm, 1e-2, 0",
+        "SIEMENS_PER_METRE, CONDUCTIVITY, S/m, 1, 0",
+        "SIEMENS_PER_CENTIMETRE, CONDUCTIVITY, S/cm, 1e2, 0",
+        "AMPERE_PER_SQUARE_METRE, CURRENT_DENSITY, A/m², 1, 0",
+        "AMPERE_PER_SQUARE_MILLIMETRE, CURRENT_DENSITY, A/mm², 1e6, 0",
+        "COULOMB_PER_CUBIC_METRE, CHARGE_DENSITY, C/m³, 1, 0",
+        "COULOMB_PER_SQUARE_METRE, CHARGE_PER_AREA, C/m², 1, 0",
+        "FARAD_PER_METRE, PERMITTIVITY, F/m, 1, 0",
+        "HENRY_PER_METRE, PERMEABILITY, H/m, 1, 0",
+        "KILOGRAM_PER_MOLE, MOLAR_MASS, kg/mol, 1, 0",
+        "GRAM_PER_MOLE, MOLAR_MASS, g/mol, 1e-3, 0",
+        "JOULE_PER_MOLE, MOLAR_ENERGY, J/mol, 1, 0",
+        "KILOJOULE_PER_MOLE, MOLAR_ENERGY, kJ/mol, 1e3, 0",
+        "KILOCALORIE_PER_MOLE, MOLAR_ENERGY, kcal/mol, 4184, 0",
+        "JOULE_PER_MOLE_KELVIN, MOLAR_HEAT_CAPACITY, J/(mol·K), 1, 0",
+        "COULOMB_PER_KILOGRAM, EXPOSURE, C/kg, 1, 0",
+        "ROENTGEN, EXPOSURE, R, 2.58e-4, 0",
+        "WATT_PER_STERADIAN, RADIANT_INTENSITY, W/sr, 1, 0",
+        "WATT_PER_SQUARE_METRE_STERADIAN, RADIANCE, W/(m²·sr), 1, 0",
+        "KATAL_PER_CUBIC_METRE, CATALYTIC_CONCENTRATION, kat/m³, 1, 0",
+        "PER_METRE, WAVENUMBER, m⁻¹, 1, 0",
+        "PER_CENTIMETRE, WAVENUMBER, cm⁻¹, 1e2, 0",
+        "CUBIC_METRE_PER_KILOGRAM, SPECIFIC_VOLUME, m³/kg, 1, 0",
+        "LITRE_PER_KILOGRAM, SPECIFIC_VOLUME, L/kg, 1e-3, 0",
+        "KILOGRAM_PER_SQUARE_METRE, MASS_PER_AREA, kg/m², 1, 0",
+        "GRAM_PER_SQUARE_METRE, MASS_PER_AREA, g/m², 1e-3, 0",
+        "POUND_PER_SQUARE_FOOT, MASS_PER_AREA, lb/ft², 4.882428, 0.0000005",
+        "KILOGRAM_PER_METRE, MASS_PER_LENGTH, kg/m, 1, 0",
+        "TEX, MASS_PER_LENGTH, tex, 1e-6, 0",
+        "POUND_PER_FOOT, MASS_PER_LENGTH, lb/ft, 1.488164, 0.0000005",
+        "KILOMETRE_PER_LITRE, DISTANCE_PER_VOLUME, km/L, 1e6, 0",
+        "MILE_PER_US_GALLON, DISTANCE_PER_VOLUME, mpg US, 4.251437e5, 0.05"
+    })
+    void engineeringUnitsHaveTheirQuantitySymbolAndFactor(
+            Unit unit, Quantity quantity, String symbol, double factor, double rounding) {
+        assertThat(unit.quantity()).isEqualTo(quantity);
+        assertThat(unit.symbol()).isEqualTo(symbol);
+        assertThat(unit.toSi(1)).isCloseTo(factor, within(Math.max(rounding, Math.ulp(factor))));
+        assertThat(unit.fromSi(factor))
+                .isCloseTo(1, within(Math.max(rounding / (factor - rounding), 2 * Math.ulp(1.0))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "Fuel with 6 MJ in 2 L gives 3 MJ/L, MEGAJOULE_PER_LITRE, 3, 3E+9, 0",
+        "A surface pulls with 40 mN along 2 m, MILLINEWTON_PER_METRE, 20, 0.020, 0",
+        "A beam carries 6 kN over 2 m, KILONEWTON_PER_METRE, 3, 3E+3, 0",
+        "A 6 J pulse spreads over 2 m², JOULE_PER_SQUARE_METRE, 3, 3, 0",
+        "A fluid with dynamic viscosity 0.002 Pa·s and density 1000 kg/m³ has 2 cSt, CENTISTOKES, 2, 0.000002, 0",
+        "In a diffusion model the squared length grows by 8 mm² in 2 s, SQUARE_MILLIMETRE_PER_SECOND, 4, 0.000004, 0",
+        "A wheel gains 360 degrees per second over 2 s, DEGREE_PER_SECOND_SQUARED, 180, 3.14159220, 9.00E-7",
+        "A 2 kg point mass sits 2 m from its axis, KILOGRAM_SQUARE_METRE, 8, 8, 0",
+        "A 3 in wide by 4 in deep rectangle has b times h cubed divided by 12 equal to 16 in⁴, INCH_TO_THE_FOURTH, 16, 0.0000066597024, 8.0E-13",
+        "A 2 m rod lengthens by 8 µm for a 1 K rise, MICROMETRE_PER_METRE_KELVIN, 4, 0.000004, 0",
+        "A 12 W flow through 2 m² with a 2 K difference, WATT_PER_SQUARE_METRE_KELVIN, 3, 3, 0",
+        "A heat sink has an 8 K rise at 4 W, KELVIN_PER_WATT, 2, 2, 0",
+        "A 4 kV change across 2 m, KILOVOLT_PER_METRE, 2, 2E+3, 0",
+        "An ideal 2 m coil with 6 ampere turns, AMPERE_PER_METRE, 3, 3, 0",
+        "A 2 m sample of cross section 1 m² measures 6 Ω, OHM_METRE, 3, 3, 0",
+        "A sample 2 cm long with 1 cm² cross section has 1 S conductance, SIEMENS_PER_CENTIMETRE, 2, 2E+2, 0",
+        "A 6 A current through 2 mm², AMPERE_PER_SQUARE_MILLIMETRE, 3, 3E+6, 0",
+        "A volume of 2 m³ holds 6 C, COULOMB_PER_CUBIC_METRE, 3, 3, 0",
+        "A plate of 2 m² holds 6 C, COULOMB_PER_SQUARE_METRE, 3, 3, 0",
+        "An ideal 4 F capacitor with area 2 m² and plate spacing 1 m, FARAD_PER_METRE, 2, 2, 0",
+        "An ideal sample has 4 T at 2 A/m, HENRY_PER_METRE, 2, 2, 0",
+        "Two moles of a sample weigh 8 g, GRAM_PER_MOLE, 4, 0.004, 0",
+        "A reaction absorbs 6 kJ with 2 mol, KILOJOULE_PER_MOLE, 3, 3E+3, 0",
+        "Heating 2 mol by 2 K takes 12 J, JOULE_PER_MOLE_KELVIN, 3, 3, 0",
+        "Two roentgen of X-ray exposure, ROENTGEN, 2, 0.000516, 0",
+        "A uniform 6 W beam through 2 sr, WATT_PER_STERADIAN, 3, 3, 0",
+        "A normal 12 W beam through 2 sr from 2 m², WATT_PER_SQUARE_METRE_STERADIAN, 3, 3, 0",
+        "There are 6 kat of catalytic activity in 2 m³, KATAL_PER_CUBIC_METRE, 3, 3, 0",
+        "A wave has a wavelength of half a centimetre, PER_CENTIMETRE, 2, 2E+2, 0",
+        "A 2 kg sample takes up 6 L, LITRE_PER_KILOGRAM, 3, 0.003, 0",
+        "A 2 m² sheet has a mass of 6 g, GRAM_PER_SQUARE_METRE, 3, 0.003, 0",
+        "A 2000 m thread has a mass of 4 g, TEX, 2, 0.000002, 0",
+        "A car covers 60 km on 5 L, KILOMETRE_PER_LITRE, 12, 1.2E+7, 0"
+    })
+    void convertsWorkedEngineeringExamples(
+            String example, Unit unit, double value, double expectedSi, double rounding) {
+        assertThat(unit.toSi(value))
+                .as(example)
+                .isCloseTo(expectedSi, within(Math.max(rounding, 2 * Math.ulp(expectedSi))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "energyDensityAndPressure, MEGAJOULE_PER_LITRE, PASCAL",
+        "surfaceTensionAndForcePerLength, NEWTON_PER_METRE, KILONEWTON_PER_METRE",
+        "surfaceTensionAndEnergyPerArea, NEWTON_PER_METRE, JOULE_PER_SQUARE_METRE",
+        "forcePerLengthAndEnergyPerArea, KILONEWTON_PER_METRE, JOULE_PER_SQUARE_METRE",
+        "exposureAndAbsorbedDose, COULOMB_PER_KILOGRAM, GRAY",
+        "kinematicAndDynamicViscosity, SQUARE_METRE_PER_SECOND, PASCAL_SECOND",
+        "kinematicViscosityAndThermalDiffusivity, SQUARE_METRE_PER_SECOND, SQUARE_MILLIMETRE_PER_SECOND",
+        "molarEnergyAndEnergy, JOULE_PER_MOLE, JOULE",
+        "magneticFieldStrengthAndFluxDensity, AMPERE_PER_METRE, TESLA",
+        "radiantIntensityAndPower, WATT_PER_STERADIAN, WATT",
+        "radianceAndIrradiance, WATT_PER_SQUARE_METRE_STERADIAN, WATT_PER_SQUARE_METRE"
+    })
+    void engineeringKindsStayApart(String pair, Unit first, Unit second) {
+        assertThatThrownBy(() -> first.to(second, 1)).as(pair).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> second.to(first, 1)).as(pair).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void refusesOverflowGoingToSiDirectlyAndBetweenUnits() {
+        assertThatThrownBy(() -> Unit.KILONEWTON_PER_METRE.toSi(Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("force_per_length");
+        assertThatThrownBy(() -> Unit.KILONEWTON_PER_METRE.to(Unit.POUND_FORCE_PER_FOOT, Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("force_per_length");
+    }
+
+    @Test
+    void refusesOverflowComingFromSiDirectlyAndBetweenUnits() {
+        assertThatThrownBy(() -> Unit.MILLINEWTON_PER_METRE.fromSi(Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("surface_tension");
+        assertThatThrownBy(() -> Unit.NEWTON_PER_METRE.to(Unit.MILLINEWTON_PER_METRE, Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("surface_tension");
+    }
+
+    @Test
+    void fromSiStillReturnsTemperaturesBelowZeroCelsius() {
+        assertThat(Unit.CELSIUS.fromSi(233.15)).isEqualTo(233.15 - 273.15);
+        assertThat(Unit.FAHRENHEIT.fromSi(233.15)).isEqualTo(233.15 / (5.0 / 9) - 459.67);
     }
 
     @Test

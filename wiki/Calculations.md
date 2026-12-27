@@ -82,7 +82,7 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Resistance: `OHM`, `KILOHM`
 - Conductance: `SIEMENS`
 - Magnetic flux: `WEBER`
-- Magnetic field: `TESLA`, `GAUSS`
+- Magnetic flux density: `TESLA`, `GAUSS`. Magnetic field strength in A/m is a separate kind
 - Inductance: `HENRY`
 - Amount of substance: `MOLE`, `KILOMOLE`
 - Frequency: `HERTZ`, `KILOHERTZ`; hertz stays apart from activity and angular speed, although all three are "per second"
@@ -91,17 +91,56 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Heat capacity: `JOULE_PER_KELVIN`
 - Heat conduction: `WATT_PER_METRE_KELVIN`
 - Insulation: `SQUARE_METRE_KELVIN_PER_WATT`, `CLO`
-- Viscosity: `PASCAL_SECOND`, `POISE`
+- Dynamic viscosity: `PASCAL_SECOND`, `POISE`
 - Amount concentration: `MOLE_PER_CUBIC_METRE`, `MOLE_PER_LITRE`
 - Fraction: `ONE`, `PERCENT`, `PART_PER_MILLION`
 - Data size: `BIT`, `BYTE`, `KILOBYTE`, `KIBIBYTE`, `MEGABYTE`, `MEBIBYTE`; a kilobyte is 1,000 bytes and a kibibyte is 1,024 bytes
+- Energy density: `JOULE_PER_CUBIC_METRE`, `MEGAJOULE_PER_LITRE`, `BTU_PER_CUBIC_FOOT`; MJ/L is used for fuels in our mods
+- Surface tension: `NEWTON_PER_METRE`, `MILLINEWTON_PER_METRE`
+- Force per length: `KILONEWTON_PER_METRE`, `POUND_FORCE_PER_FOOT`
+- Energy per area: `JOULE_PER_SQUARE_METRE`, `LANGLEY`
+- Kinematic viscosity: `SQUARE_METRE_PER_SECOND`, `STOKES`, `CENTISTOKES`
+- Thermal diffusivity: `SQUARE_MILLIMETRE_PER_SECOND`, `SQUARE_FOOT_PER_HOUR`
+- Angular acceleration: `RADIAN_PER_SECOND_SQUARED`, `DEGREE_PER_SECOND_SQUARED`
+- Moment of inertia: `KILOGRAM_SQUARE_METRE`, `POUND_SQUARE_FOOT`
+- Second moment of area: `METRE_TO_THE_FOURTH`, `INCH_TO_THE_FOURTH`
+- Thermal expansion: `PER_KELVIN`, `MICROMETRE_PER_METRE_KELVIN`, `PER_DEGREE_FAHRENHEIT`
+- Heat transfer coefficient: `WATT_PER_SQUARE_METRE_KELVIN`, `BTU_PER_HOUR_SQUARE_FOOT_FAHRENHEIT`; the Btu is the International Table Btu
+- Thermal resistance: `KELVIN_PER_WATT`, `FAHRENHEIT_HOUR_PER_BTU`; the Btu is the International Table Btu
+- Electric field: `VOLT_PER_METRE`, `KILOVOLT_PER_METRE`
+- Magnetic field strength: `AMPERE_PER_METRE`, `OERSTED`
+- Resistivity: `OHM_METRE`, `OHM_CENTIMETRE`
+- Conductivity: `SIEMENS_PER_METRE`, `SIEMENS_PER_CENTIMETRE`
+- Current density: `AMPERE_PER_SQUARE_METRE`, `AMPERE_PER_SQUARE_MILLIMETRE`
+- Charge density: `COULOMB_PER_CUBIC_METRE`
+- Charge per area: `COULOMB_PER_SQUARE_METRE`; C/m² also measures electric flux density
+- Permittivity: `FARAD_PER_METRE`
+- Magnetic permeability: `HENRY_PER_METRE`
+- Molar mass: `KILOGRAM_PER_MOLE`, `GRAM_PER_MOLE`
+- Molar energy: `JOULE_PER_MOLE`, `KILOJOULE_PER_MOLE`, `KILOCALORIE_PER_MOLE`
+- Molar heat capacity: `JOULE_PER_MOLE_KELVIN`
+- Exposure: `COULOMB_PER_KILOGRAM`, `ROENTGEN`; it never converts to absorbed dose
+- Radiant intensity: `WATT_PER_STERADIAN`
+- Radiance: `WATT_PER_SQUARE_METRE_STERADIAN`
+- Catalytic concentration: `KATAL_PER_CUBIC_METRE`
+- Wavenumber: `PER_METRE`, `PER_CENTIMETRE`
+- Specific volume: `CUBIC_METRE_PER_KILOGRAM`, `LITRE_PER_KILOGRAM`
+- Mass per area: `KILOGRAM_PER_SQUARE_METRE`, `GRAM_PER_SQUARE_METRE`, `POUND_PER_SQUARE_FOOT`
+- Mass per length: `KILOGRAM_PER_METRE`, `TEX`, `POUND_PER_FOOT`
+- Distance per volume (fuel economy): `KILOMETRE_PER_LITRE`, `MILE_PER_US_GALLON`
 
 Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed, angle,
-momentum, electric current, electric charge, voltage, magnetic flux and magnetic field may be below 0. Every other kind
+momentum, electric current, electric charge, voltage, magnetic flux, magnetic flux density, angular acceleration,
+thermal expansion, electric field, magnetic field strength, current density, charge density, charge per area and molar
+energy may be below 0. Every other kind
 stops at 0. Torque and energy stay apart, and so do angular speed and activity. Gray kinds and sievert kinds never convert
 into each other, a dose never converts into its rate, watt per square metre never converts to any light unit or to power,
 and lux, lumen, candela and candela per square metre never convert into each other: lux counts only what the eye sees, so
 it depends on the colour of the light.
+
+Energy density and pressure stay apart, even though J/m³ and Pa have the same dimensions. The same is true of surface
+tension, force per length and energy per area, and of kinematic viscosity and thermal diffusivity. Conversions refuse
+results too large to store as a finite number.
 
 `sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: nobody has
 confirmed the unit of that number, so never pass it in. A pressure of 0 has no level and is refused; a level below 0 is
@@ -126,8 +165,10 @@ Hytale's own numbers, not something Hytale says. Temperatures come out in kelvin
 | Mark | Meaning | Measures |
 |---|---|---|
 | `HYTALE` | Hytale's own number | length, mass, time, speed, acceleration, density, angle |
-| `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, absorbed dose rate, dose equivalent rate, irradiance, heat per mass, heat capacity, volume, volume flow, mass flow, torque, angular speed |
-| `PROPOSED` | Proposed: our own scale, nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force, solid angle, luminous intensity, luminous flux, illuminance, luminance, electric current, electric charge, voltage, capacitance, resistance, conductance, magnetic flux, magnetic field, inductance, amount of substance, frequency, catalytic activity, momentum, heat conduction, insulation, viscosity, amount concentration, fraction, data size |
+| `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, absorbed dose rate, dose equivalent rate, irradiance, heat per mass, heat capacity, volume, volume flow, mass flow, torque, angular speed, energy density |
+| `PROPOSED` | Proposed: our own scale, nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force, solid angle, luminous intensity, luminous flux, illuminance, luminance, electric current, electric charge, voltage, capacitance, resistance, conductance, magnetic flux, magnetic flux density, inductance, amount of substance, frequency, catalytic activity, momentum, heat conduction, insulation, dynamic viscosity, amount concentration, fraction, data size, surface tension, force per length, energy per area, kinematic viscosity, thermal diffusivity, angular acceleration, moment of inertia, second moment of area, thermal expansion, heat transfer coefficient, thermal resistance, electric field, magnetic field strength, resistivity, conductivity, current density, charge density, charge per area, permittivity, magnetic permeability, molar mass, molar energy, molar heat capacity, exposure, radiant intensity, radiance, catalytic concentration, wavenumber, specific volume, mass per area, mass per length, distance per volume (fuel economy) |
+
+Our mods already use MJ/L for fuel energy density. The other new engineering scales are our proposals. Hytale does not use them.
 
 Two things do not follow the plain rule:
 

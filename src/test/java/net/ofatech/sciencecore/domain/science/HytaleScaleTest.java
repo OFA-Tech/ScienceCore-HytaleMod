@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
@@ -109,11 +110,22 @@ class HytaleScaleTest {
                     VOLTAGE,
                     MAGNETIC_FLUX,
                     MAGNETIC_FIELD,
-                    MOMENTUM -> -3;
+                    MOMENTUM,
+                    ANGULAR_ACCELERATION,
+                    THERMAL_EXPANSION,
+                    ELECTRIC_FIELD,
+                    MAGNETIC_FIELD_STRENGTH,
+                    CURRENT_DENSITY,
+                    CHARGE_DENSITY,
+                    CHARGE_PER_AREA,
+                    MOLAR_ENERGY -> -3;
             default -> 2;
         };
-        double game = HytaleScale.toGame(unit, real);
-        assertThat(HytaleScale.toReal(unit, game)).isCloseTo(real, within(1e-9));
+        assertThatCode(() -> {
+                    double game = HytaleScale.toGame(unit, real);
+                    assertThat(HytaleScale.toReal(unit, game)).isCloseTo(real, within(1e-9));
+                })
+                .doesNotThrowAnyException();
     }
 
     /** Scale agreement: force x length = energy, energy / time = power, mass x acceleration = force. */
@@ -145,6 +157,13 @@ class HytaleScaleTest {
                     .isInstanceOf(DomainException.class)
                     .hasMessageContaining(String.valueOf(bad));
         }
+    }
+
+    @Test
+    void refusesOverflowTurningGameValuesBackIntoRealValues() {
+        assertThatThrownBy(() -> HytaleScale.toReal(Unit.MILLINEWTON_PER_METRE, Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("surface_tension");
     }
 
     @ParameterizedTest
@@ -206,7 +225,40 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.VISCOSITY, Basis.PROPOSED),
                 Arguments.of(Quantity.AMOUNT_CONCENTRATION, Basis.PROPOSED),
                 Arguments.of(Quantity.FRACTION, Basis.PROPOSED),
-                Arguments.of(Quantity.DATA_SIZE, Basis.PROPOSED));
+                Arguments.of(Quantity.DATA_SIZE, Basis.PROPOSED),
+                Arguments.of(Quantity.ENERGY_DENSITY, Basis.MODS),
+                Arguments.of(Quantity.SURFACE_TENSION, Basis.PROPOSED),
+                Arguments.of(Quantity.FORCE_PER_LENGTH, Basis.PROPOSED),
+                Arguments.of(Quantity.ENERGY_PER_AREA, Basis.PROPOSED),
+                Arguments.of(Quantity.KINEMATIC_VISCOSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.THERMAL_DIFFUSIVITY, Basis.PROPOSED),
+                Arguments.of(Quantity.ANGULAR_ACCELERATION, Basis.PROPOSED),
+                Arguments.of(Quantity.MOMENT_OF_INERTIA, Basis.PROPOSED),
+                Arguments.of(Quantity.SECOND_MOMENT_OF_AREA, Basis.PROPOSED),
+                Arguments.of(Quantity.THERMAL_EXPANSION, Basis.PROPOSED),
+                Arguments.of(Quantity.HEAT_TRANSFER, Basis.PROPOSED),
+                Arguments.of(Quantity.THERMAL_RESISTANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.ELECTRIC_FIELD, Basis.PROPOSED),
+                Arguments.of(Quantity.MAGNETIC_FIELD_STRENGTH, Basis.PROPOSED),
+                Arguments.of(Quantity.RESISTIVITY, Basis.PROPOSED),
+                Arguments.of(Quantity.CONDUCTIVITY, Basis.PROPOSED),
+                Arguments.of(Quantity.CURRENT_DENSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.CHARGE_DENSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.CHARGE_PER_AREA, Basis.PROPOSED),
+                Arguments.of(Quantity.PERMITTIVITY, Basis.PROPOSED),
+                Arguments.of(Quantity.PERMEABILITY, Basis.PROPOSED),
+                Arguments.of(Quantity.MOLAR_MASS, Basis.PROPOSED),
+                Arguments.of(Quantity.MOLAR_ENERGY, Basis.PROPOSED),
+                Arguments.of(Quantity.MOLAR_HEAT_CAPACITY, Basis.PROPOSED),
+                Arguments.of(Quantity.EXPOSURE, Basis.PROPOSED),
+                Arguments.of(Quantity.RADIANT_INTENSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.RADIANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.CATALYTIC_CONCENTRATION, Basis.PROPOSED),
+                Arguments.of(Quantity.WAVENUMBER, Basis.PROPOSED),
+                Arguments.of(Quantity.SPECIFIC_VOLUME, Basis.PROPOSED),
+                Arguments.of(Quantity.MASS_PER_AREA, Basis.PROPOSED),
+                Arguments.of(Quantity.MASS_PER_LENGTH, Basis.PROPOSED),
+                Arguments.of(Quantity.DISTANCE_PER_VOLUME, Basis.PROPOSED));
     }
 
     @Test

@@ -93,3 +93,11 @@
   `kB`, kibibyte `KiB`, megabyte `MB`, mebibyte `MiB`), with factors from NIST Special Publication 811, appendix B.9
   and NIST Special Publication 330, section 2. Only momentum may be below 0. Sound pressure level and acidity as pH
   join the calculations, from NIST Special Publication 811, chapter 8 and the U.S. Geological Survey.
+- Added 33 kinds of engineering units, covering energy density, materials, heat, fluids, electricity, magnetism,
+  chemistry, radiation, optics and fuel economy. Factors come from NIST Special Publication 811, chapter 4 and
+  appendix B.9, and NIST Special Publication 330, section 2. Our mods already use MJ/L for fuel energy density.
+  The other new scales are our proposals. Hytale does not use them.
+
+### Fixed
+
+- Unit conversions from SI now refuse overflow with an error that names the kind of measure.
