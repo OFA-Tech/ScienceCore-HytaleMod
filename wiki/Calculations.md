@@ -38,6 +38,8 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `radiation().behindShield` | Radiation behind a shield, for a narrow beam |
 | `sound().pressure` | Sound pressure for a level in decibels |
 | `sound().level` | Level in decibels of a sound pressure |
+| `sound().sum` | Level in decibels of several sounds together |
+| `sound().atDistance` | Sound level at another distance from a small source |
 | `acidity().concentration` | Hydrogen-ion concentration for a pH |
 | `acidity().ph` | pH of a hydrogen-ion concentration |
 
@@ -146,6 +148,15 @@ results too large to store as a finite number.
 confirmed the unit of that number, so never pass it in. A pressure of 0 has no level and is refused; a level below 0 is
 fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective concentration of the acid,
 which is close to the real one only in thin solutions. Hytale uses neither measure: both scales are ours.
+
+`sound().sum` gives the level of several sounds together. Levels are never added as plain numbers: two equal levels give about
+3.01 dB more. Silence has no level, so an empty list is refused. A source that is silent is left out, never passed as 0,
+because 0 dB is a real sound level. ScienceCore's own note, not OSHA's: this holds only for sounds that are not in step
+with each other.
+
+`sound().atDistance` gives the sound pressure level at another distance, in metres. Each doubling of distance takes about
+6.02 dB. OSHA gives this only for a small source in open space, without walls or other obstructions. ScienceCore's own
+note, not OSHA's: loss in the air is not counted.
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
 not know a value, skip the calculation. Never pass 0 for it. The

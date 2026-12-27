@@ -243,6 +243,22 @@ https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8. Read o
 It defines the sound-pressure level as `LF = 20 lg(F/F0) dB` with a reference pressure `p0` of 20 microPascal.
 The U.S. National Institute of Standards and Technology does not endorse ScienceCore.
 
+Occupational Safety and Health Administration: sound level addition and distance fading
+---------------------------------------------------------------------------------------
+
+Source: U.S. Department of Labor, Occupational Safety and Health Administration (OSHA).
+OSHA Technical Manual, Section III, Chapter 5, "Noise", appendix B.3 and B.6,
+https://www.osha.gov/otm/section-3-health-hazards/chapter-5. Read on 2026-12-26.
+
+ScienceCore wrote the code itself, from the two formulas only: the level of several
+sounds together, and the sound pressure level at another distance from a point
+source in a free field. No text, worked example, table or figure from that page was
+copied. The page limits fading to a point source in a free field, with no walls or
+other obstructions. The page does not say that adding needs sounds that are not in step
+with each other, and its appendix B.6 does not mention loss in the air; both statements
+are ScienceCore's own notes, not OSHA's. OSHA and the U.S. Department of Labor do not
+endorse ScienceCore.
+
 U.S. Geological Survey: acidity as pH
 -------------------------------------
 

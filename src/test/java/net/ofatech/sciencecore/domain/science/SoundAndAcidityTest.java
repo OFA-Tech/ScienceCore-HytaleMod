@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Arrays;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,202 @@ class SoundAndAcidityTest {
         assertThatThrownBy(() -> sound.level(Double.MAX_VALUE)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> sound.pressure(1e6)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> sound.pressure(-1e6)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void sumOfTwoEqualLevels() {
+        double add = 10 * Math.log10(2);
+        assertThat(sound.sum(10, 10)).isCloseTo(10 + add, within(1e-9));
+        assertThat(sound.sum(100, 100)).isCloseTo(100 + add, within(1e-9));
+        assertThat(sound.sum(-10, -10)).isCloseTo(-10 + add, within(1e-9));
+    }
+
+    @Test
+    void sumOfTenEqualLevels() {
+        double[] levels = new double[10];
+        Arrays.fill(levels, 50);
+        assertThat(sound.sum(levels)).isCloseTo(60, within(1e-9));
+    }
+
+    @Test
+    void sumOfOneSoundReturnsItsOwnLevel() {
+        assertThat(sound.sum(42)).isEqualTo(42);
+    }
+
+    @Test
+    void sumRefusesNoSounds() {
+        assertThatThrownBy(() -> sound.sum())
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("levels ");
+        assertThatThrownBy(() -> sound.sum(new double[0]))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("levels ");
+    }
+
+    @Test
+    void sumRefusesNullArray() {
+        assertThatThrownBy(() -> sound.sum((double[]) null))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("levels ");
+    }
+
+    @Test
+    void sumRefusesBadLevels() {
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> sound.sum(10, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("level ");
+            assertThatThrownBy(() -> sound.sum(bad, 10))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("level ");
+        }
+    }
+
+    @Test
+    void sumOfVeryDifferentLevels() {
+        double sum70and40 = sound.sum(70, 40);
+        double expected70and40 = 10 * Math.log10(Math.pow(10, 7) + Math.pow(10, 4));
+        assertThat(sum70and40).isCloseTo(expected70and40, within(1e-9));
+        assertThat(sum70and40).isCloseTo(70, within(0.01));
+
+        assertThat(sound.sum(100, -200)).isCloseTo(100, within(1e-9));
+    }
+
+    @Test
+    void sumOrderDoesNotMatter() {
+        double[] a = {10, 20, 30, 40, 50};
+        double[] b = {50, 40, 30, 20, 10};
+        assertThat(sound.sum(a)).isCloseTo(sound.sum(b), within(1e-12));
+    }
+
+    @Test
+    void sumDoesNotChangeCallersArray() {
+        double[] levels = {10, 20, 30};
+        double[] before = levels.clone();
+        sound.sum(levels);
+        assertThat(levels).containsExactly(before);
+    }
+
+    @Test
+    void sumAddsPowersNotDecibelsOrPressures() {
+        double a = 70;
+        double b = 40;
+        double sum = sound.sum(a, b);
+        double pa = sound.pressure(a);
+        double pb = sound.pressure(b);
+        double psum = sound.pressure(sum);
+        double lhs = psum * psum;
+        double rhs = pa * pa + pb * pb;
+        double relativeDiff = Math.abs(lhs - rhs) / rhs;
+        assertThat(relativeDiff).isLessThan(1e-9);
+    }
+
+    @Test
+    void sumOfExtremeLevels() {
+        double add = 10 * Math.log10(2);
+        assertThat(sound.sum(4000, 4000)).isCloseTo(4000 + add, within(1e-9));
+        assertThat(sound.sum(-4000, -4000)).isCloseTo(-4000 + add, within(1e-9));
+    }
+
+    @Test
+    void sumOfMaxValuesStaysFinite() {
+        assertThat(sound.sum(Double.MAX_VALUE, Double.MAX_VALUE)).isEqualTo(Double.MAX_VALUE);
+    }
+
+    @Test
+    void atDistanceTwiceAsFar() {
+        assertThat(sound.atDistance(64, 3, 6)).isCloseTo(64 - 20 * Math.log10(2), within(1e-9));
+        assertThat(sound.atDistance(50, 10, 20)).isCloseTo(50 - 20 * Math.log10(2), within(1e-9));
+    }
+
+    @Test
+    void atDistanceHalfAsFar() {
+        assertThat(sound.atDistance(64, 6, 3)).isCloseTo(64 + 20 * Math.log10(2), within(1e-9));
+    }
+
+    @Test
+    void atDistanceSameDistance() {
+        assertThat(sound.atDistance(42, 7, 7)).isEqualTo(42);
+    }
+
+    @Test
+    void atDistanceBelowZeroLevelAllowed() {
+        assertThat(sound.atDistance(10, 1, 100)).isCloseTo(-30, within(1e-9));
+        assertThat(sound.atDistance(-10, 1, 10)).isCloseTo(-30, within(1e-9));
+    }
+
+    @Test
+    void atDistanceThereAndBack() {
+        double level = 75;
+        double there = sound.atDistance(level, 1, 3);
+        double back = sound.atDistance(there, 3, 1);
+        assertThat(back).isCloseTo(level, within(1e-12));
+    }
+
+    @Test
+    void atDistanceMyOwnExample() {
+        assertThat(sound.atDistance(80, 3, 30)).isCloseTo(60, within(1e-9));
+    }
+
+    @Test
+    void atDistanceRefusesBadDistance() {
+        assertThatThrownBy(() -> sound.atDistance(50, 1, 0))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance");
+        assertThatThrownBy(() -> sound.atDistance(50, 1, -1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance");
+        assertThatThrownBy(() -> sound.atDistance(50, 1, Double.NaN))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance");
+        assertThatThrownBy(() -> sound.atDistance(50, 1, Double.POSITIVE_INFINITY))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance");
+        assertThatThrownBy(() -> sound.atDistance(50, 1, Double.NEGATIVE_INFINITY))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance");
+    }
+
+    @Test
+    void atDistanceRefusesBadMeasuredAt() {
+        assertThatThrownBy(() -> sound.atDistance(50, 0, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("measuredAt");
+        assertThatThrownBy(() -> sound.atDistance(50, -1, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("measuredAt");
+        assertThatThrownBy(() -> sound.atDistance(50, Double.NaN, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("measuredAt");
+        assertThatThrownBy(() -> sound.atDistance(50, Double.POSITIVE_INFINITY, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("measuredAt");
+        assertThatThrownBy(() -> sound.atDistance(50, Double.NEGATIVE_INFINITY, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("measuredAt");
+    }
+
+    @Test
+    void atDistanceRefusesBadLevel() {
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> sound.atDistance(bad, 1, 1))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("level ");
+        }
+    }
+
+    @Test
+    void atDistanceExtremeDistances() {
+        double a = sound.atDistance(50, 1e300, 1e-300);
+        assertThat(a).isCloseTo(12050, within(1e-9));
+
+        double b = sound.atDistance(50, 1e-300, 1e300);
+        assertThat(b).isCloseTo(-11950, within(1e-9));
+    }
+
+    @Test
+    void atDistanceResultStaysFinite() {
+        assertThat(sound.atDistance(Double.MAX_VALUE, 1e300, 1e-300)).isEqualTo(Double.MAX_VALUE);
     }
 
     @Test

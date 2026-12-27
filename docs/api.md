@@ -282,6 +282,15 @@ confirmed the unit of that number, so never pass it in. A pressure of 0 has no l
 fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective concentration of the acid,
 which is close to the real one only in thin solutions. Hytale uses neither measure: both scales are ours.
 
+`sound().sum` gives the level of several sounds together. Levels are never added as plain numbers: two equal levels give about
+3.01 dB more. Silence has no level, so an empty list is refused. A source that is silent is left out, never passed as 0,
+because 0 dB is a real sound level. ScienceCore's own note, not OSHA's: this holds only for sounds that are not in step
+with each other.
+
+`sound().atDistance` gives the sound pressure level at another distance, in metres. Each doubling of distance takes about
+6.02 dB. OSHA gives this only for a small source in open space, without walls or other obstructions. ScienceCore's own
+note, not OSHA's: loss in the air is not counted.
+
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays
 over the same spot of the equator. It is an `Optional<Double>`: empty means that there is no such orbit, because it would be at or
@@ -380,4 +389,5 @@ The last three are for the radiation doses of players. The other numbers there a
 | NIST Special Publication 811, chapter 7 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values | 2026-12-26 |
 | NIST, physics.nist.gov/cuu/Units/binary.html | https://physics.nist.gov/cuu/Units/binary.html | 2026-12-26 |
 | NIST Special Publication 811, chapter 8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8 | 2026-12-26 |
+| OSHA, Technical Manual Section III Chapter 5: Noise | https://www.osha.gov/otm/section-3-health-hazards/chapter-5 | 2026-12-26 |
 | USGS, National Field Manual, TWRI Book 9 chapter A6 section 6.4 "pH" | https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf | 2026-12-26 |

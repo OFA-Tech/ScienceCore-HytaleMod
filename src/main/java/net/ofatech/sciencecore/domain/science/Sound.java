@@ -1,5 +1,6 @@
 package net.ofatech.sciencecore.domain.science;
 
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
@@ -42,5 +43,50 @@ public final class Sound {
     public double level(double pressure) {
         Guard.aboveZero(pressure, "pressure");
         return Guard.finite(20 * Math.log10(pressure / REFERENCE_PRESSURE), "level");
+    }
+
+    /**
+     * Level of several sounds together: {@code L = 10 lg(sum of 10^(Ln / 10))}. It adds powers, not decibels: two equal
+     * levels give about 3.01 dB more. Leave a silent source out and never pass 0 for it, because 0 dB is a real level.
+     * Source: OSHA, "Technical Manual Section III Chapter 5: Noise", appendix B.3.
+     * ScienceCore's own note, not on that page: this holds only for sounds that are not in step with each other.
+     *
+     * @param levels dB, reference 20 microPascal; at least one, because silence has no level
+     * @return dB, reference 20 microPascal
+     * @throws DomainException if there is no level, or one is not finite
+     */
+    public double sum(double... levels) {
+        Guard.notNull(levels, "levels");
+        if (levels.length == 0) {
+            throw new DomainException("levels must not be empty: silence has no level");
+        }
+        double loudest = Double.NEGATIVE_INFINITY;
+        for (double level : levels) {
+            loudest = Math.max(loudest, Guard.finite(level, "level"));
+        }
+        double powers = 0; // relative to the loudest, so that high levels cannot overflow
+        for (double level : levels) {
+            powers += Math.pow(10, (level - loudest) / 10);
+        }
+        return loudest + 10 * Math.log10(powers);
+    }
+
+    /**
+     * Level at another distance from a small source: {@code L2 = L1 + 20 lg(d1 / d2)}. Twice as far is about 6.02 dB
+     * less. Only for a small source in open space, with no walls or other obstructions.
+     * Source: OSHA, "Technical Manual Section III Chapter 5: Noise", appendix B.6.
+     * ScienceCore's own note, not in that section: loss in the air is not counted.
+     *
+     * @param level dB at the first distance
+     * @param measuredAt m, the first distance, above 0
+     * @param distance m, the other distance, above 0
+     * @return dB at the other distance
+     * @throws DomainException if the level is not finite, or a distance is not finite and above 0
+     */
+    public double atDistance(double level, double measuredAt, double distance) {
+        Guard.finite(level, "level");
+        Guard.aboveZero(measuredAt, "measuredAt");
+        Guard.aboveZero(distance, "distance");
+        return level + 20 * (Math.log10(measuredAt) - Math.log10(distance));
     }
 }

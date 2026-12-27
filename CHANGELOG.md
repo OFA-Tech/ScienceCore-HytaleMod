@@ -97,6 +97,9 @@
   chemistry, radiation, optics and fuel economy. Factors come from NIST Special Publication 811, chapter 4 and
   appendix B.9, and NIST Special Publication 330, section 2. Our mods already use MJ/L for fuel energy density.
   The other new scales are our proposals. Hytale does not use them.
+- Sound level addition (`sound().sum`) and distance fading (`sound().atDistance`), from the OSHA Technical Manual,
+  Section III, Chapter 5, appendix B.3 and B.6. Levels are added as powers, not decibels; fading holds for a small
+  source in a free field without walls, and ignores loss in the air.
 
 ### Fixed
 
