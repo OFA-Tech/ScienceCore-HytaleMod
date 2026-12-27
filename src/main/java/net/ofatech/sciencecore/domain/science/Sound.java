@@ -113,4 +113,18 @@ public final class Sound {
                 Math.sqrt(heatRatio) * Math.sqrt(Constants.GAS) * (Math.sqrt(temperature) / Math.sqrt(molarMass)),
                 "speed of sound");
     }
+
+    /**
+     * Mach number: speed divided by the speed of sound. That is what the name means, so it needs no source.
+     *
+     * @param speed m/s, 0 or more
+     * @param speedOfSound m/s, above 0, for example from {@link #speedInGas}
+     * @return 1 at the speed of sound
+     */
+    public double machNumber(double speed, double speedOfSound) {
+        Guard.zeroOrMore(speed, "speed");
+        Guard.aboveZero(speedOfSound, "speed of sound");
+        double result = speed / speedOfSound;
+        return result == 0 ? 0 : Guard.finite(result, "mach number");
+    }
 }

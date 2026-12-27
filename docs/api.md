@@ -293,6 +293,9 @@ with each other.
 6.02 dB. OSHA gives this only for a small source in open space, without walls or other obstructions. ScienceCore's own
 note, not OSHA's: loss in the air is not counted.
 
+`sound().machNumber(speed, speedOfSound)` gives the Mach number: speed divided by the speed of sound, from
+`sound().speedInGas`. Speed is 0 or more and the speed of sound is above 0.
+
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays
 over the same spot of the equator. It is an `Optional<Double>`: empty means that there is no such orbit, because it would be at or
@@ -344,12 +347,17 @@ Overflow is refused.
 | `heat().throughWall(conductivity, area, thickness, from, to)` | Heat in W through a flat wall of one material, once the flow is steady. Conductivity is in W/(m K), 0 or more; thickness is in m, above 0. |
 | `heat().intoFluid(coefficient, area, surface, fluid)` | Heat in W from a surface into air or liquid. The coefficient is in W/(m2 K), 0 or more. |
 | `heat().bestEngine(hot, cold)` | Largest share of the heat, from 0 to 1, that an engine between two temperatures can turn into work. No real engine reaches it. `cold` may not be above `hot`. |
+| `heat().lengthGrowth(length, coefficient, warming)` | Growth in length of a solid in m: length times coefficient times warming, for a small change. Below 0 when it shrinks. The coefficient (per K) comes from you and may be below 0, and so may the warming. Shrinking by the whole length or more is refused. |
+| `heat().volumeGrowth(volume, coefficient, warming)` | Growth in volume in m3 of a solid that grows alike in all directions: volume times 3 times coefficient times warming. The coefficient is the one for length. Not for liquids. Shrinking by the whole volume or more is refused. |
 
 Both heat flows are below 0 when heat goes the other way. `throughWall` takes the temperatures of the wall's two
 surfaces, not of the air beside them. `intoFluid` needs a coefficient from you: it depends on the fluid and on how it moves.
 
 Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 2, PDF page 28, equation 2-4 (`throughWall`) and
 PDF page 41, equation 2-9 (`intoFluid`); volume 1, PDF page 99, equation 1-23 (`bestEngine`).
+Source: Millikan, "Mechanics, Molecular Physics and Heat", page 218, equation 186 (`lengthGrowth`) and page 219,
+equation 190 (`volumeGrowth`). The book starts from the size at 0 C and ScienceCore from the size you give, which for a
+solid differs far less than the coefficient itself is known to.
 
 #### Motion, force and energy
 
@@ -393,6 +401,7 @@ height, use `throwPosition` and `throwHeight`.
 | `force().lever(effort, effortArm, loadArm)` | Load in N balanced by an ideal lever. Use N for effort and positive perpendicular arms in m. |
 | `force().spring(stiffness, stretch)` | Force in N of a stretched straight spring, stiffness in N/m and stretch in m. The spring must not be overstretched. |
 | `force().pulley(load, supportingRopes)` | Effort in N to hold a load in N on an ideal pulley. Count only the rope strands supporting the load. |
+| `force().rollingFriction(coefficient, normalForce)` | Rolling friction in N of a wheel that rolls steadily: coefficient times normal force, both 0 or more. The coefficient comes from you, for one wheel on one ground; it is not the one for static or kinetic friction. Using the normal force on a slope is ScienceCore's own note. |
 
 Stopping forces are averages, and the two agree for steady slowing. Collision speeds can be negative along the shared
 line, and both collision models assume no outside force. Slope angles include 0 and exclude pi/2. Rope angles exclude
@@ -515,9 +524,21 @@ area and distance are above 0.
 | `electricity().sideBySide(resistances)` | Resistances side by side in ohm: one over the total is the sum of one over each. A 0 in the list makes the total 0. |
 | `electricity().charge(capacitance, voltage)` | Charge in coulomb: capacitance times voltage. Voltage may be negative for direction. |
 | `electricity().chargeForce(firstCharge, secondCharge, distance)` | Force between two small charged bodies in empty space in newton: k times the product of the charges divided by distance squared. Above 0 pushes apart, below 0 pulls together. The charges are multiplied; the sign of the product gives the direction. |
+| `electricity().capacitorEnergy(capacitance, voltage)` | Energy held by a capacitor in joule: half of capacitance times voltage squared. Never below 0. |
+| `electricity().coilEnergy(inductance, current)` | Energy held by a coil whose core is not full, in joule: half of inductance times current squared. Never below 0. |
+| `electricity().capacitorTime(resistance, capacitance)` | Time constant of one resistance and one capacitor in s: resistance times capacitance. Resistance is 0 or more, capacitance above 0. |
+| `electricity().coilTime(inductance, resistance)` | Time constant of one coil and one resistance in s: inductance divided by resistance, both above 0. |
+| `electricity().charging(finalValue, time, timeConstant)` | Voltage of a capacitor, or current of a coil, that starts empty on a steady supply: final value times (1 - e^(-time / time constant)). Time is 0 or more, the time constant above 0. |
+| `electricity().emptying(startValue, time, timeConstant)` | The same without a supply: start value times e^(-time / time constant). |
 
 The charge constant is 1 / (4 pi times the vacuum permittivity), from NIST CODATA 2022. Source: DOE, "Electrical
 Science", PDF pages 26, 35-38, 107, 109, 114 and 124.
+
+The last six calls follow from that handbook's equations 1-2, 1-6, 1-9 and 1-10. Energy: power is voltage times current,
+and a capacitor's current is capacitance times the change of voltage per second; added up from 0, that gives the half. A
+coil is the same with voltage and current swapped. Charging: the resistance takes the part of the supply that is still
+missing, so that part shrinks at a rate of 1 / time constant. Volume 2, PDF pages 25 and 36, equations 3-5 and 3-13,
+prints both time constants.
 
 `gravity().attraction(firstMass, secondMass, distance)` gives the pull between two masses in newton, from kg and the
 distance between their centres in m, all above 0. Hytale has no such pull. Source: DOE, "Classical Physics", PDF page
@@ -536,6 +557,8 @@ inductance is 0 or more. Overflow is refused.
 | `magnetism().coilField(permeability, turns, current, length)` | Magnetic field in tesla in a coil: permeability of the core times the field strength of an empty coil. Pass `Constants.VACUUM_PERMEABILITY` for an empty coil. An iron core fills up at some point (saturation) and this does not show it. |
 | `magnetism().voltageFromFlux(turns, fluxChange, time)` | Average voltage in volt while the flux changes: minus turns times the change divided by the time. A positive change gives a negative voltage. |
 | `magnetism().voltageFromCurrent(inductance, currentChange, time)` | Average voltage in volt while the current through an inductance changes: minus inductance times the change divided by the time. A positive change gives a negative voltage. Inductance 0 gives 0. |
+| `magnetism().wireField(permeability, current, distance)` | Field in tesla at a point outside a long straight wire: permeability times current divided by (2 pi times distance). The distance is above 0 and small beside the wire's length. Pass `Constants.VACUUM_PERMEABILITY` for air or empty space. |
+| `magnetism().wireForce(field, current, length)` | Force in newton on a wire at right angles to an even field: field times current times length. For another angle, pass only the part of the field at right angles to the wire. |
 
 The vacuum permeability `Constants.VACUUM_PERMEABILITY` is 1.25663706127e-6 H/m, from NIST CODATA 2022,
 "vacuum magnetic permeability". With the vacuum permittivity and the speed of light it gives mu0 * epsilon0 * c^2 = 1,
@@ -544,6 +567,10 @@ within the published relative standard uncertainty of 1.6e-10. NIST does not end
 Source: DOE, "Electrical Science", PDF page 38, equation 1-9 (`voltageFromCurrent`), page 50, equation 1-11
 (`fieldFromFlux`), page 55, equation 1-14 (`coilStrength`), page 61, equation 1-18 with 1-14 (`coilField`) and
 page 63, equation 1-20 (`voltageFromFlux`).
+Source: Edward B. Rosa, "The Self and Mutual Inductances of Linear Conductors", page 303, equation 1 (`wireField`). That
+one is for a wire with ends; with both ends far away it becomes the one here.
+Source: Millikan and Mills, "A Short University Course in Electricity, Sound, and Light", page 78, equation 2
+(`wireForce`).
 
 #### Lenses and mirrors
 
@@ -555,13 +582,14 @@ Distances and sizes are in m. A bad input or a result that is too large is refus
 | `light().imageDistance(focalLength, objectDistance)` | Where a thin converging lens forms the image, both inputs above 0. Below 0 when the object is closer than the focal length: the image is seen through the lens, not on a screen. Empty when the object is exactly at the focal length: there is no image. |
 | `light().imageSize(objectSize, objectDistance, imageDistance)` | Size of that image, 0 or more. An image distance above 0 means upside down on a screen, below 0 upright through the lens. |
 | `light().mirrorFocalLength(radius)` | Focal length of a shallow curved mirror: half its radius, which is above 0. |
+| `light().bend(angle, index, newIndex)` | New angle in radians of light that goes through a flat, clear surface: sin(new angle) = sin(angle) times index divided by new index. Angles are from the line at right angles to the surface, from 0 to below pi/2. Both indexes are 1 or more. Empty when the light cannot leave, because all of it is reflected. |
 
-These hold for thin lenses and light near the middle. Lenses that spread light and the bending of light at a surface are
-not covered.
+These hold for thin lenses and light near the middle. Lenses that spread light are not covered.
 
 Source: Millikan and Gale, "A First Course in Physics", page 365 (`speedIn`), page 373, equation 1 (`imageDistance`),
 page 374, equation 2 (`imageSize`) and page 378 (`mirrorFocalLength`). The book compares the speed with air, ScienceCore
-with empty space: about 0.03% apart.
+with empty space: about 0.03% apart. Source: Millikan and Mills, "A Short University Course in Electricity, Sound, and
+Light", page 275, equations 5 and 6 (`bend`).
 
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
@@ -678,6 +706,7 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Electrical Science, Volume 1 (DOE-HDBK-1011/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL1.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Electrical Science, Volume 2 (DOE-HDBK-1011/2-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL2.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 1 (DOE-HDBK-1012/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL1.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 2 (DOE-HDBK-1012/2-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL2.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 3 (DOE-HDBK-1012/3-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL3.pdf | 2026-12-27 |
@@ -708,3 +737,6 @@ are game rules, and the code says so.
 | NIST Special Publication 811, chapter 8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8 | 2026-12-26 |
 | OSHA, Technical Manual Section III Chapter 5: Noise | https://www.osha.gov/otm/section-3-health-hazards/chapter-5 | 2026-12-26 |
 | USGS, National Field Manual, TWRI Book 9 chapter A6 section 6.4 "pH" | https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf | 2026-12-26 |
+| Millikan and Mills, "A Short University Course in Electricity, Sound, and Light" | https://archive.org/details/shortuniversityc00millrich | 2026-12-27 |
+| Edward B. Rosa, "The Self and Mutual Inductances of Linear Conductors", Bulletin of the Bureau of Standards, volume 4, number 2 (1908) | https://nvlpubs.nist.gov/nistpubs/bulletin/04/nbsbulletinv4n2p301_A2b.pdf | 2026-12-27 |
+| US Army and Marine Corps, "Earthmoving Operations", TM 3-34.62/MCRP 3-40D.9 | https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN47203-TM_3-34.62-001-WEB-2.pdf | 2026-12-27 |

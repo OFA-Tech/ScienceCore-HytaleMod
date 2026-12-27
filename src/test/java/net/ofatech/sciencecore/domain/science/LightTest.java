@@ -182,6 +182,62 @@ class LightTest {
         refuses("radius", () -> light.mirrorFocalLength(bad));
     }
 
+    /** 45 degrees from empty space into index 1.33, and back out. */
+    @Test
+    void bendFollowsTheSines() {
+        answers(0.5605584137424606, () -> answer(() -> light.bend(Math.PI / 4, 1, 1.33)));
+        answers(Math.PI / 4, () -> answer(() -> light.bend(0.5605584137424606, 1.33, 1)));
+        for (double zero : new double[] {0, -0.0}) {
+            plainZero(() -> answer(() -> light.bend(zero, 1, 1.33)));
+            plainZero(() -> answer(() -> light.bend(zero, 1.5, 1.5)));
+        }
+    }
+
+    @Test
+    void bendWithEqualIndexesGivesTheAngleBackUnchanged() {
+        for (double angle : new double[] {0.1, 0.7, 1.3, Math.nextDown(Math.PI / 2)}) {
+            assertThat(answer(() -> light.bend(angle, 1.33, 1.33))).isEqualTo(angle);
+        }
+    }
+
+    @Test
+    void bendIsEmptyWhenTheLightCannotLeave() {
+        double limit = Math.asin(1 / 1.33);
+        assertThat(light.bend(Math.PI / 3, 1.33, 1)).isEmpty();
+        assertThat(light.bend(limit + 1e-12, 1.33, 1)).isEmpty();
+        assertThat(answer(() -> light.bend(limit - 1e-12, 1.33, 1))).isLessThan(Math.PI / 2 - 1e-7);
+        assertThat(light.bend(0.5, 1e200, 1)).isEmpty();
+    }
+
+    /** Rounding lands on either side of 1 here, and neither side may show. */
+    @Test
+    void bendAtTheLimitingAngleIsNinetyDegrees() {
+        for (int from = 101; from <= 400; from++) {
+            for (int to = 100; to < from; to += 7) {
+                double index = from / 100.0;
+                double newIndex = to / 100.0;
+                assertThat(light.bend(Math.asin(newIndex / index), index, newIndex))
+                        .as("%s into %s", index, newIndex)
+                        .contains(Math.PI / 2);
+            }
+        }
+    }
+
+    @Test
+    void bendRefusesBadInputs() {
+        for (double bad :
+                new double[] {-0.1, Math.PI / 2, 2, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("angle", () -> light.bend(bad, 1.33, 1));
+            refuses("angle", () -> light.bend(bad, 1.33, 1.33));
+        }
+        for (double bad : new double[] {
+            Math.nextDown(1.0), 0, -1.33, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY
+        }) {
+            refuses("index", () -> light.bend(0.5, bad, 1.33));
+            refuses("new index", () -> light.bend(0.5, 1.33, bad));
+        }
+    }
+
     private static double highPrecision(double focalLength, double objectDistance) {
         return new BigDecimal(focalLength)
                 .multiply(new BigDecimal(objectDistance))

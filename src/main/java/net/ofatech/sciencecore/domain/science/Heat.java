@@ -1,5 +1,6 @@
 package net.ofatech.sciencecore.domain.science;
 
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
@@ -92,6 +93,48 @@ public final class Heat {
         Guard.aboveZero(cold, "cold temperature");
         Guard.atMost(cold, hot, "cold temperature");
         return (hot - cold) / hot;
+    }
+
+    /**
+     * Growth in length of a solid: length times coefficient times warming, for a small change. Source: Millikan,
+     * "Mechanics, Molecular Physics and Heat", page 218, equation 186. The book starts from the length at 0 C and this
+     * from the length given, which for a solid differs far less than the coefficient itself is known to.
+     *
+     * @param length m, 0 or more
+     * @param coefficient per kelvin, for length; below 0 for a material that shrinks when warmed
+     * @param warming kelvin, below 0 for cooling
+     * @return m, below 0 when it shrinks; shrinking by the whole length or more is refused
+     */
+    public double lengthGrowth(double length, double coefficient, double warming) {
+        Guard.zeroOrMore(length, "length");
+        Guard.finite(coefficient, "coefficient");
+        Guard.finite(warming, "warming");
+        if (coefficient * warming <= -1) {
+            throw new DomainException("length growth must not be a shrinking by the whole length or more");
+        }
+        double result = Calculations.ratio(length, coefficient, warming, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "length growth");
+    }
+
+    /**
+     * Growth in volume of a solid that grows alike in all directions: volume times 3 times coefficient times warming,
+     * for a small change. Not for liquids, which have only a coefficient for volume. Source: Millikan, "Mechanics,
+     * Molecular Physics and Heat", page 219, equation 190. It starts from the volume given, as {@link #lengthGrowth}.
+     *
+     * @param volume m3, 0 or more
+     * @param coefficient per kelvin, for length; below 0 for a material that shrinks when warmed
+     * @param warming kelvin, below 0 for cooling
+     * @return m3, below 0 when it shrinks; shrinking by the whole volume or more is refused
+     */
+    public double volumeGrowth(double volume, double coefficient, double warming) {
+        Guard.zeroOrMore(volume, "volume");
+        Guard.finite(coefficient, "coefficient");
+        Guard.finite(warming, "warming");
+        if (Calculations.ratio(3, coefficient, warming, 1, 1) <= -1) {
+            throw new DomainException("volume growth must not be a shrinking by the whole volume or more");
+        }
+        double result = 3 * Calculations.ratio(volume, coefficient, warming, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "volume growth");
     }
 
     /**

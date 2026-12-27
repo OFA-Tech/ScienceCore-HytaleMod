@@ -18,6 +18,8 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `heat().throughWall` | Steady heat in W through a flat wall, from the temperatures of its two surfaces |
 | `heat().intoFluid` | Heat in W from a surface into air or liquid, with a coefficient you give |
 | `heat().bestEngine` | Largest share of heat that any engine between two temperatures can turn into work |
+| `heat().lengthGrowth` | Growth in length of a solid in m: length times coefficient times warming |
+| `heat().volumeGrowth` | Growth in volume of a solid in m3: volume times 3 times coefficient times warming |
 | `gas().pressure` | Pressure of an ideal gas |
 | `gas().volume` | Volume of an ideal gas |
 | `gas().temperature` | Temperature of an ideal gas |
@@ -41,6 +43,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `light().imageDistance` | Image distance behind a thin converging lens, in m; empty when there is no image |
 | `light().imageSize` | Image size in m, 0 or more; the sign of the image distance gives the orientation |
 | `light().mirrorFocalLength` | Focal length of a curved mirror in m |
+| `light().bend` | Bending of light at a flat surface: asin(sin(angle) times index divided by new index) |
 | `radiation().atDistance` | Radiation at another distance from a small source |
 | `radiation().left` | What is left of a radioactive material after some time |
 | `radiation().behindShield` | Radiation behind a shield, for a narrow beam |
@@ -52,6 +55,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `sound().sum` | Level in decibels of several sounds together |
 | `sound().atDistance` | Sound level at another distance from a small source |
 | `sound().speedInGas` | Speed of sound in an ideal gas, in m/s |
+| `sound().machNumber` | Mach number: speed divided by the speed of sound |
 | `acidity().concentration` | Hydrogen-ion concentration for a pH |
 | `acidity().ph` | pH of a hydrogen-ion concentration |
 | `fluids().drag` | Drag force in newtons; 0 if any input is 0 |
@@ -88,6 +92,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `force().lever` | Load an ideal lever can balance |
 | `force().spring` | Force of a stretched straight spring that is not overstretched |
 | `force().pulley` | Effort needed to hold a load on an ideal pulley |
+| `force().rollingFriction` | Rolling friction in newton: coefficient times normal force |
 | `energy().kinetic` | Kinetic energy far below light speed |
 | `energy().height` | Energy above a reference level in steady gravity |
 | `energy().work` | Work along the force |
@@ -128,11 +133,19 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `electricity().sideBySide` | Resistances side by side in ohm: one over the total is the sum of one over each |
 | `electricity().charge` | Charge in coulomb: capacitance times voltage |
 | `electricity().chargeForce` | Force between two small charged bodies in newton |
+| `electricity().capacitorEnergy` | Energy held by a capacitor in joule: one half times capacitance times voltage squared |
+| `electricity().coilEnergy` | Energy held by a coil in joule: one half times inductance times current squared |
+| `electricity().capacitorTime` | Time constant of a resistor and capacitor in seconds: resistance times capacitance |
+| `electricity().coilTime` | Time constant of a coil and resistor in seconds: inductance divided by resistance |
+| `electricity().charging` | Charging from empty: final value times (1 minus e to the minus time over time constant) |
+| `electricity().emptying` | Emptying: start value times e to the minus time over time constant |
 | `magnetism().fieldFromFlux` | Magnetic flux density in tesla: flux divided by area |
 | `magnetism().coilStrength` | Field strength in ampere per metre in a long coil, away from its ends |
 | `magnetism().coilField` | Magnetic field in tesla in a coil: permeability times the field strength of an empty coil |
 | `magnetism().voltageFromFlux` | Average voltage in volt while the flux changes |
 | `magnetism().voltageFromCurrent` | Average voltage in volt while the current through an inductance changes |
+| `magnetism().wireField` | Field around a long straight wire in tesla: permeability times current divided by (2 pi times distance) |
+| `magnetism().wireForce` | Force on a wire at right angles to a field in newton: field times current times length |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
 apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.

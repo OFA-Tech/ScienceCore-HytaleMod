@@ -5,7 +5,7 @@ import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
- * Sunlight, how thin lenses and curved mirrors form images, and how discs in the sky look and cover each other.
+ * Sunlight, how light bends, how thin lenses and curved mirrors form images, and how discs in the sky look and cover each other.
  *
  * @since API 1.0.0
  */
@@ -79,10 +79,7 @@ public final class Light {
      * @return m/s
      */
     public double speedIn(double index) {
-        Guard.finite(index, "index");
-        if (index < 1) {
-            throw new DomainException("index must be 1 or more, not " + index);
-        }
+        checkIndex(index, "index");
         return Constants.LIGHT_SPEED / index;
     }
 
@@ -132,5 +129,42 @@ public final class Light {
      */
     public double mirrorFocalLength(double radius) {
         return Guard.aboveZero(radius, "radius") / 2;
+    }
+
+    /**
+     * New angle of light that goes through a flat, clear surface: sin(new angle) = sin(angle) index / new index. Angles
+     * are from the line at right angles to the surface. Source: Millikan and Mills, "A Short University Course in
+     * Electricity, Sound, and Light", page 275, equations 5 and 6.
+     *
+     * @param angle radians, from 0 to below pi / 2
+     * @param index refractive index the light comes from, 1 or more; 1 is empty space
+     * @param newIndex refractive index the light goes into, 1 or more
+     * @return radians; empty when the light cannot leave, because all of it is reflected
+     */
+    public Optional<Double> bend(double angle, double index, double newIndex) {
+        if (Guard.zeroOrMore(angle, "angle") >= Math.PI / 2) {
+            throw new DomainException("angle must be below pi/2 (90 degrees), not " + angle);
+        }
+        checkIndex(index, "index");
+        checkIndex(newIndex, "new index");
+        if (index == newIndex) {
+            return Optional.of(angle == 0 ? 0 : angle);
+        }
+        double share = Calculations.ratio(Math.sin(angle), index, 1, newIndex, 1);
+        // at the limiting angle rounding lands a few steps beside 1, on either side
+        if (Math.abs(share - 1) <= 4 * Math.ulp(1.0)) {
+            return Optional.of(Math.PI / 2);
+        }
+        if (share > 1) {
+            return Optional.empty();
+        }
+        double result = Math.asin(share);
+        return Optional.of(result == 0 ? 0 : result);
+    }
+
+    private static void checkIndex(double index, String name) {
+        if (Guard.finite(index, name) < 1) {
+            throw new DomainException(name + " must be 1 or more, not " + index);
+        }
     }
 }

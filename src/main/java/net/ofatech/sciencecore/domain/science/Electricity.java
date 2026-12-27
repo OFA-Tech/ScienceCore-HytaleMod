@@ -210,4 +210,108 @@ public final class Electricity {
         double result = Calculations.ratio(CHARGE, firstCharge, secondCharge, distance, distance);
         return result == 0 ? 0 : Guard.finite(result, "charge force");
     }
+
+    /**
+     * Energy held by a capacitor: half of capacitance times voltage squared. Follows from DOE, "Electrical Science",
+     * volume 1, equations 1-6 and 1-10: power is voltage times current, and the current is capacitance times the change
+     * of voltage per second. Added up from 0 to the final voltage, that gives the half.
+     *
+     * @param capacitance farad, 0 or more
+     * @param voltage volt, may be negative for direction
+     * @return joule, never below 0
+     */
+    public double capacitorEnergy(double capacitance, double voltage) {
+        Guard.zeroOrMore(capacitance, "capacitance");
+        Guard.finite(voltage, "voltage");
+        double result = Calculations.ratio(capacitance, voltage, voltage, 2, 1);
+        return result == 0 ? 0 : Guard.finite(result, "capacitor energy");
+    }
+
+    /**
+     * Energy held by a coil whose core is not full: half of inductance times current squared. Follows from DOE,
+     * "Electrical Science", volume 1, equations 1-6 and 1-9, in the same way as {@link #capacitorEnergy}: the voltage
+     * is inductance times the change of current per second.
+     *
+     * @param inductance henry, 0 or more
+     * @param current ampere, may be negative for direction
+     * @return joule, never below 0
+     */
+    public double coilEnergy(double inductance, double current) {
+        Guard.zeroOrMore(inductance, "inductance");
+        Guard.finite(current, "current");
+        double result = Calculations.ratio(inductance, current, current, 2, 1);
+        return result == 0 ? 0 : Guard.finite(result, "coil energy");
+    }
+
+    /**
+     * Time constant of one resistance and one capacitor: resistance times capacitance. Follows from DOE, "Electrical
+     * Science", volume 1, equations 1-2 and 1-10, see {@link #charging}. Volume 2, PDF page 36, equation 3-13, prints
+     * the same.
+     *
+     * @param resistance ohm, 0 or more
+     * @param capacitance farad, above 0
+     * @return s
+     */
+    public double capacitorTime(double resistance, double capacitance) {
+        Guard.zeroOrMore(resistance, "resistance");
+        Guard.aboveZero(capacitance, "capacitance");
+        double result = resistance * capacitance;
+        return result == 0 ? 0 : Guard.finite(result, "capacitor time");
+    }
+
+    /**
+     * Time constant of one coil and one resistance: inductance divided by resistance. Follows from DOE, "Electrical
+     * Science", volume 1, equations 1-2 and 1-9, see {@link #charging}. Volume 2, PDF page 25, equation 3-5, prints
+     * the same.
+     *
+     * @param inductance henry, above 0
+     * @param resistance ohm, above 0
+     * @return s
+     */
+    public double coilTime(double inductance, double resistance) {
+        Guard.aboveZero(inductance, "inductance");
+        Guard.aboveZero(resistance, "resistance");
+        return Guard.finite(inductance / resistance, "coil time");
+    }
+
+    /**
+     * Voltage of a capacitor, or current of a coil, that starts empty on a steady supply: final value times (1 - e^(-time
+     * / time constant)). Follows from DOE, "Electrical Science", volume 1, equations 1-2, 1-9 and 1-10: the resistance
+     * takes the part of the supply that is still missing, so that part shrinks at a rate of 1 / time constant.
+     *
+     * @param finalValue volt or ampere, may be negative for direction
+     * @param time s, 0 or more
+     * @param timeConstant s, above 0, from {@link #capacitorTime} or {@link #coilTime}
+     * @return in the unit of the final value
+     */
+    public double charging(double finalValue, double time, double timeConstant) {
+        Guard.finite(finalValue, "final value");
+        Guard.zeroOrMore(time, "time");
+        Guard.aboveZero(timeConstant, "time constant");
+        double share = time / timeConstant;
+        // below 1e-16, 1 - e^-share is the share itself, which alone could be too small for a double
+        double result = share < 1e-16
+                ? Calculations.ratio(finalValue, time, 1, timeConstant, 1)
+                : finalValue * -Math.expm1(-share);
+        return result == 0 ? 0 : result;
+    }
+
+    /**
+     * Voltage of a capacitor, or current of a coil, that empties without a supply: start value times e^(-time / time
+     * constant). Follows in the same way as {@link #charging}.
+     *
+     * @param startValue volt or ampere, may be negative for direction
+     * @param time s, 0 or more
+     * @param timeConstant s, above 0, from {@link #capacitorTime} or {@link #coilTime}
+     * @return in the unit of the start value
+     */
+    public double emptying(double startValue, double time, double timeConstant) {
+        Guard.finite(startValue, "start value");
+        Guard.zeroOrMore(time, "time");
+        Guard.aboveZero(timeConstant, "time constant");
+        // in two halves, because e^-share alone can be too small for a double when the answer is not
+        double half = Math.exp(-(time / timeConstant) / 2);
+        double result = startValue * half * half;
+        return result == 0 ? 0 : result;
+    }
 }

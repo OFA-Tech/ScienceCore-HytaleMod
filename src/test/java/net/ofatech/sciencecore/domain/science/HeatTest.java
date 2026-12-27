@@ -192,6 +192,78 @@ class HeatTest {
         refuses("cold temperature", () -> heat.bestEngine(600, bad));
     }
 
+    @Test
+    void lengthGrowthIsLengthTimesCoefficientTimesWarming() {
+        answers(0.0036, () -> heat.lengthGrowth(10, 0.000012, 30));
+        answers(-0.0036, () -> heat.lengthGrowth(10, 0.000012, -30));
+        answers(-0.0036, () -> heat.lengthGrowth(10, -0.000012, 30));
+        answers(0.0036, () -> heat.lengthGrowth(10, -0.000012, -30));
+        for (double zero : new double[] {0, -0.0}) {
+            plainZero(() -> heat.lengthGrowth(zero, 0.000012, 30));
+            plainZero(() -> heat.lengthGrowth(10, zero, 30));
+            plainZero(() -> heat.lengthGrowth(10, 0.000012, zero));
+        }
+        refuses("length", () -> heat.lengthGrowth(-10, 0.000012, 30));
+    }
+
+    /** The coefficient is the one for length; the volume grows three times as fast. */
+    @Test
+    void volumeGrowthIsVolumeTimesThreeTimesCoefficientTimesWarming() {
+        answers(0.00216, () -> heat.volumeGrowth(2, 0.000012, 30));
+        answers(-0.00216, () -> heat.volumeGrowth(2, 0.000012, -30));
+        answers(-0.00216, () -> heat.volumeGrowth(2, -0.000012, 30));
+        for (double zero : new double[] {0, -0.0}) {
+            plainZero(() -> heat.volumeGrowth(zero, 0.000012, 30));
+            plainZero(() -> heat.volumeGrowth(2, zero, 30));
+            plainZero(() -> heat.volumeGrowth(2, 0.000012, zero));
+        }
+        refuses("volume", () -> heat.volumeGrowth(-2, 0.000012, 30));
+    }
+
+    @Test
+    void shrinkingByTheWholeLengthOrMoreIsRefused() {
+        refuses("length growth", () -> heat.lengthGrowth(10, -0.5, 2));
+        refuses("length growth", () -> heat.lengthGrowth(10, -0.5, 3));
+        refuses("length growth", () -> heat.lengthGrowth(0, -0.5, 2));
+        answers(-9.99, () -> heat.lengthGrowth(10, -0.5, 1.998));
+    }
+
+    /** At -0.4 the length share alone would still be fine, but the volume share is -1.2. */
+    @Test
+    void shrinkingByTheWholeVolumeOrMoreIsRefused() {
+        refuses("volume growth", () -> heat.volumeGrowth(2, -0.4, 1));
+        refuses("volume growth", () -> heat.volumeGrowth(2, -1.0 / 3, 1));
+        refuses("volume growth", () -> heat.volumeGrowth(0, -0.4, 1));
+        answers(-1.998, () -> heat.volumeGrowth(2, -0.333, 1));
+    }
+
+    @Test
+    void growthThatFitsWorksForExtremeInputs() {
+        answers(2e100, () -> heat.lengthGrowth(1e200, 2e200, 1e-300));
+        answers(2e100, () -> heat.lengthGrowth(1e200, 2e-300, 1e200));
+        answers(2e-100, () -> heat.lengthGrowth(1e-200, 2e-200, 1e300));
+        answers(2e-100, () -> heat.lengthGrowth(1e300, 2e-200, 1e-200));
+        answers(6e100, () -> heat.volumeGrowth(1e200, 2e200, 1e-300));
+        answers(6e100, () -> heat.volumeGrowth(1e200, 2e-300, 1e200));
+        answers(6e-100, () -> heat.volumeGrowth(1e-200, 2e-200, 1e300));
+        answers(6e-100, () -> heat.volumeGrowth(1e300, 2e-200, 1e-200));
+        answers(-0.6, () -> heat.volumeGrowth(2, -1e308, 1e-309));
+        refuses("length growth", () -> heat.lengthGrowth(1e200, 1e200, 2));
+        refuses("volume growth", () -> heat.volumeGrowth(1e200, 1e200, 2));
+        refuses("volume growth", () -> heat.volumeGrowth(1e308, 0.5, 2));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void growthInputsMustBeFinite(double bad) {
+        refuses("length", () -> heat.lengthGrowth(bad, 0.000012, 30));
+        refuses("coefficient", () -> heat.lengthGrowth(10, bad, 30));
+        refuses("warming", () -> heat.lengthGrowth(10, 0.000012, bad));
+        refuses("volume", () -> heat.volumeGrowth(bad, 0.000012, 30));
+        refuses("coefficient", () -> heat.volumeGrowth(2, bad, 30));
+        refuses("warming", () -> heat.volumeGrowth(2, 0.000012, bad));
+    }
+
     private static void answers(double expected, DoubleSupplier call) {
         assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, within(Math.abs(expected) * 1e-12)))
                 .doesNotThrowAnyException();

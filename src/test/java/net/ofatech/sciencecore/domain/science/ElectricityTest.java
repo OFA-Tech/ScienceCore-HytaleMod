@@ -346,6 +346,120 @@ class ElectricityTest {
         refuses("warming", () -> electricity.warmResistance(5, 0.004, bad));
     }
 
+    @Test
+    void capacitorEnergyIsHalfCapacitanceTimesVoltageSquared() {
+        near(0.0072, () -> electricity.capacitorEnergy(100e-6, 12));
+        near(0.0072, () -> electricity.capacitorEnergy(100e-6, -12));
+        plainZero(() -> electricity.capacitorEnergy(0, 12));
+        plainZero(() -> electricity.capacitorEnergy(-0.0, 12));
+        plainZero(() -> electricity.capacitorEnergy(100e-6, -0.0));
+        near(5e99, () -> electricity.capacitorEnergy(1e-300, 1e200));
+        near(5e-101, () -> electricity.capacitorEnergy(1e300, 1e-200));
+        near(1.125e308, () -> electricity.capacitorEnergy(1, 1.5e154));
+        refuses("capacitance must", () -> electricity.capacitorEnergy(-1e-6, 12));
+        refuses("capacitor energy must", () -> electricity.capacitorEnergy(1e200, 1e200));
+    }
+
+    @Test
+    void coilEnergyIsHalfInductanceTimesCurrentSquared() {
+        near(0.2, () -> electricity.coilEnergy(0.1, 2));
+        near(0.2, () -> electricity.coilEnergy(0.1, -2));
+        plainZero(() -> electricity.coilEnergy(0, 2));
+        plainZero(() -> electricity.coilEnergy(-0.0, 2));
+        plainZero(() -> electricity.coilEnergy(0.1, -0.0));
+        near(5e99, () -> electricity.coilEnergy(1e-300, 1e200));
+        near(5e-101, () -> electricity.coilEnergy(1e300, 1e-200));
+        near(1.125e308, () -> electricity.coilEnergy(1, 1.5e154));
+        refuses("inductance must", () -> electricity.coilEnergy(-0.1, 2));
+        refuses("coil energy must", () -> electricity.coilEnergy(1e200, 1e200));
+    }
+
+    @Test
+    void timeConstants() {
+        near(0.01, () -> electricity.capacitorTime(100, 100e-6));
+        near(0.02, () -> electricity.coilTime(0.1, 5));
+        plainZero(() -> electricity.capacitorTime(0, 100e-6));
+        plainZero(() -> electricity.capacitorTime(-0.0, 100e-6));
+        refuses("resistance must", () -> electricity.capacitorTime(-100, 100e-6));
+        refuses("capacitance must", () -> electricity.capacitorTime(100, 0));
+        refuses("capacitance must", () -> electricity.capacitorTime(100, -100e-6));
+        refuses("inductance must", () -> electricity.coilTime(0, 5));
+        refuses("inductance must", () -> electricity.coilTime(-0.1, 5));
+        refuses("resistance must", () -> electricity.coilTime(0.1, 0));
+        refuses("resistance must", () -> electricity.coilTime(0.1, -5));
+        refuses("capacitor time must", () -> electricity.capacitorTime(1e200, 1e200));
+        refuses("coil time must", () -> electricity.coilTime(1e200, 1e-200));
+    }
+
+    /** 3 s with a time constant of 2 s: 12 (1 - e^-1.5) and 12 e^-1.5, worked with 50 digits. */
+    @Test
+    void chargingAndEmptyingFollowTheTimeConstant() {
+        near(9.322438078218842, () -> electricity.charging(12, 3, 2));
+        near(-9.322438078218842, () -> electricity.charging(-12, 3, 2));
+        near(2.677561921781158, () -> electricity.emptying(12, 3, 2));
+        near(-2.677561921781158, () -> electricity.emptying(-12, 3, 2));
+        near(7.585446705942692, () -> electricity.charging(12, 0.01, 0.01));
+        near(4.414553294057308, () -> electricity.emptying(12, 0.01, 0.01));
+    }
+
+    @Test
+    void chargingAndEmptyingAtTimeZeroAndAfterAVeryLongTime() {
+        for (double value : new double[] {12, -12}) {
+            plainZero(() -> electricity.charging(value, 0, 2));
+            plainZero(() -> electricity.charging(value, -0.0, 2));
+            answers(value, () -> electricity.emptying(value, 0, 2));
+            answers(value, () -> electricity.charging(value, 1e6, 2));
+            plainZero(() -> electricity.emptying(value, 1e6, 2));
+            answers(value, () -> electricity.charging(value, 1e300, 1e-300));
+            plainZero(() -> electricity.emptying(value, 1e300, 1e-300));
+        }
+        plainZero(() -> electricity.charging(-0.0, 3, 2));
+        plainZero(() -> electricity.emptying(-0.0, 3, 2));
+    }
+
+    /** For a tiny share s, 1 - e^-s is s - s^2 / 2: 10 x (1e-8 - 5e-17) by hand. */
+    @Test
+    void chargingStaysAccurateForShortTimes() {
+        near(9.99999995e-8, () -> electricity.charging(10, 2e-8, 2));
+        near(1e-50, () -> electricity.charging(1e300, 1e-200, 1e150));
+        near(1e100, () -> electricity.charging(1e200, 1e200, 1e300));
+    }
+
+    /** 1e300 e^-800, worked with 50 digits: e^-800 alone is too small for a double. */
+    @Test
+    void emptyingKeepsAnAnswerThatFits() {
+        near(3.667874584177687e-48, () -> electricity.emptying(1e300, 1600, 2));
+    }
+
+    @Test
+    void chargingAndEmptyingRefuseTimeBelowZeroAndNoTimeConstant() {
+        refuses("time must", () -> electricity.charging(12, -3, 2));
+        refuses("time must", () -> electricity.emptying(12, -3, 2));
+        for (double bad : new double[] {0, -2}) {
+            refuses("time constant must", () -> electricity.charging(12, 3, bad));
+            refuses("time constant must", () -> electricity.emptying(12, 3, bad));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void energyAndChargingInputsMustBeFinite(double bad) {
+        refuses("capacitance must", () -> electricity.capacitorEnergy(bad, 12));
+        refuses("voltage must", () -> electricity.capacitorEnergy(100e-6, bad));
+        refuses("inductance must", () -> electricity.coilEnergy(bad, 2));
+        refuses("current must", () -> electricity.coilEnergy(0.1, bad));
+        refuses("resistance must", () -> electricity.capacitorTime(bad, 100e-6));
+        refuses("capacitance must", () -> electricity.capacitorTime(100, bad));
+        refuses("inductance must", () -> electricity.coilTime(bad, 5));
+        refuses("resistance must", () -> electricity.coilTime(0.1, bad));
+        refuses("final value must", () -> electricity.charging(bad, 3, 2));
+        refuses("time must", () -> electricity.charging(12, bad, 2));
+        refuses("time constant must", () -> electricity.charging(12, 3, bad));
+        refuses("start value must", () -> electricity.emptying(bad, 3, 2));
+        refuses("time must", () -> electricity.emptying(12, bad, 2));
+        refuses("time constant must", () -> electricity.emptying(12, 3, bad));
+    }
+
     private static void near(double expected, DoubleSupplier call) {
         assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, offset(Math.abs(expected) * 1e-12)))
                 .doesNotThrowAnyException();

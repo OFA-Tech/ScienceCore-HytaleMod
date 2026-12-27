@@ -100,4 +100,41 @@ public final class Magnetism {
         double result = -Calculations.ratio(inductance, currentChange, 1, time, 1);
         return result == 0 ? 0 : Guard.finite(result, "voltage");
     }
+
+    /**
+     * Field beside a long straight wire: permeability times current divided by (2 pi times distance). Source: Edward B.
+     * Rosa, "The Self and Mutual Inductances of Linear Conductors", page 303, equation 1. That one is for a wire with
+     * ends. With both ends far away it becomes 2 times current divided by distance in the old units, which is this in SI.
+     *
+     * @param permeability H/m of what is around the wire, above 0; {@link Constants#VACUUM_PERMEABILITY} for air or
+     *     empty space
+     * @param current ampere, may be negative for direction
+     * @param distance m from the middle of the wire to a point outside it, above 0 and small beside the wire's length
+     * @return tesla, may be negative for direction
+     */
+    public double wireField(double permeability, double current, double distance) {
+        Guard.aboveZero(permeability, "permeability");
+        Guard.finite(current, "current");
+        Guard.aboveZero(distance, "distance");
+        double result = Calculations.ratio(permeability, current, 1, 2 * Math.PI, distance);
+        return result == 0 ? 0 : Guard.finite(result, "field");
+    }
+
+    /**
+     * Force on a straight wire at right angles to an even field: field times current times length. For a wire at another
+     * angle, pass only the part of the field at right angles to it. Source: Millikan and Mills, "A Short University
+     * Course in Electricity, Sound, and Light", page 78, equation 2.
+     *
+     * @param field tesla, may be negative for direction
+     * @param current ampere, may be negative for direction
+     * @param length m of the wire inside the field, 0 or more
+     * @return newton, may be negative for direction
+     */
+    public double wireForce(double field, double current, double length) {
+        Guard.finite(field, "field");
+        Guard.finite(current, "current");
+        Guard.zeroOrMore(length, "length");
+        double result = Calculations.ratio(field, current, length, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "wire force");
+    }
 }

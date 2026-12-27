@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.offset;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.Arrays;
+import java.util.function.DoubleSupplier;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -329,6 +330,33 @@ class SoundAndAcidityTest {
         assertThatThrownBy(() -> acidity.ph(Double.MIN_VALUE)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> acidity.concentration(1e6)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> acidity.concentration(-1e6)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void machNumberIsSpeedDividedBySpeedOfSound() {
+        near(0.020396270396270396, () -> sound.machNumber(7, 343.2));
+        near(2, () -> sound.machNumber(686.4, 343.2));
+        plainZero(() -> sound.machNumber(0, 343.2));
+        plainZero(() -> sound.machNumber(-0.0, 343.2));
+        refuses("speed must", () -> sound.machNumber(-7, 343.2));
+        refuses("mach number must", () -> sound.machNumber(1e200, 1e-200));
+        for (double bad : new double[] {0, -343.2, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("speed of sound must", () -> sound.machNumber(7, bad));
+        }
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("speed must", () -> sound.machNumber(bad, 343.2));
+        }
+    }
+
+    private static void near(double expected, DoubleSupplier call) {
+        assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, offset(Math.abs(expected) * 1e-12)))
+                .doesNotThrowAnyException();
+    }
+
+    private static void plainZero(DoubleSupplier call) {
+        assertThatCode(() -> assertThat(Double.doubleToRawLongBits(call.getAsDouble()))
+                        .isZero())
+                .doesNotThrowAnyException();
     }
 
     private static void refuses(String name, ThrowingCallable call) {

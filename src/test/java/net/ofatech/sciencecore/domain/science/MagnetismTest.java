@@ -219,6 +219,53 @@ class MagnetismTest {
         refuses("time", () -> magnetism.voltageFromCurrent(0, 0, -0.0));
     }
 
+    /** 10 A at 0.1 m in empty space is 0.00002 T; the constant differs from 4 pi 1e-7 only in the tenth digit. */
+    @Test
+    void wireFieldIsPermeabilityTimesCurrentOverTwoPiDistance() {
+        assertThat(magnetism.wireField(Constants.VACUUM_PERMEABILITY, 10, 0.1)).isCloseTo(2e-5, within(1e-13));
+        answers(-6 / (2 * Math.PI * 4), () -> magnetism.wireField(2, -3, 4));
+        plainZero(() -> magnetism.wireField(2, 0, 4));
+        plainZero(() -> magnetism.wireField(2, -0.0, 4));
+        double part = 1 / (2 * Math.PI);
+        answers(2e100 * part, () -> magnetism.wireField(1e200, 2e200, 1e300));
+        answers(2e100 * part, () -> magnetism.wireField(1e200, 2e-300, 1e-200));
+        answers(2e100 * part, () -> magnetism.wireField(1e-300, 2e200, 1e-200));
+        answers(2e-100 * part, () -> magnetism.wireField(1e-200, 2e-200, 1e-300));
+        answers(2 * part, () -> magnetism.wireField(1e-300, 2e307, 1e7));
+        answers(1e-308 * part, () -> magnetism.wireField(1, 1, 1e308));
+        refuses("field", () -> magnetism.wireField(1e200, 1e200, 2));
+        for (double bad : new double[] {0, -2, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("permeability", () -> magnetism.wireField(bad, 3, 4));
+            refuses("distance", () -> magnetism.wireField(2, 3, bad));
+        }
+    }
+
+    @Test
+    void wireForceIsFieldTimesCurrentTimesLength() {
+        answers(15, () -> magnetism.wireForce(0.5, 10, 3));
+        answers(-15, () -> magnetism.wireForce(-0.5, 10, 3));
+        answers(-15, () -> magnetism.wireForce(0.5, -10, 3));
+        answers(15, () -> magnetism.wireForce(-0.5, -10, 3));
+        plainZero(() -> magnetism.wireForce(-0.5, 10, 0));
+        plainZero(() -> magnetism.wireForce(-0.5, 0, 3));
+        plainZero(() -> magnetism.wireForce(-0.0, 10, 3));
+        refuses("length", () -> magnetism.wireForce(0.5, 10, -3));
+        answers(2e100, () -> magnetism.wireForce(1e200, 2e200, 1e-300));
+        answers(2e100, () -> magnetism.wireForce(1e-300, 2e200, 1e200));
+        answers(2e-100, () -> magnetism.wireForce(1e-200, 2e-200, 1e300));
+        answers(2e100, () -> magnetism.wireForce(1e200, 2e-300, 1e200));
+        refuses("wire force", () -> magnetism.wireForce(1e200, 1e200, 2));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void wireInputsMustBeFinite(double bad) {
+        refuses("current", () -> magnetism.wireField(2, bad, 4));
+        refuses("field", () -> magnetism.wireForce(bad, 10, 3));
+        refuses("current", () -> magnetism.wireForce(0.5, bad, 3));
+        refuses("length", () -> magnetism.wireForce(0.5, 10, bad));
+    }
+
     private static void answers(double expected, DoubleSupplier call) {
         assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, within(Math.abs(expected) * 1e-12)))
                 .doesNotThrowAnyException();

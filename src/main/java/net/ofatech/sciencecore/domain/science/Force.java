@@ -301,6 +301,22 @@ public final class Force {
         return Guard.finite(stiffness * stretch, "spring force");
     }
 
+    /**
+     * Rolling friction of a wheel that rolls steadily: coefficient times normal force. Source: US Army and Marine Corps,
+     * "Earthmoving Operations", TM 3-34.62/MCRP 3-40D.9, page 39, which gives it as pounds per ton of weight, a plain
+     * share. On level ground the normal force is the weight. Using the normal force on a slope is ScienceCore's own note.
+     *
+     * @param coefficient for one wheel on one ground, 0 or more; not a coefficient of static or kinetic friction
+     * @param normalForce N, 0 or more
+     * @return newton
+     */
+    public double rollingFriction(double coefficient, double normalForce) {
+        Guard.zeroOrMore(coefficient, "coefficient");
+        Guard.zeroOrMore(normalForce, "normal force");
+        double result = coefficient * normalForce;
+        return result == 0 ? 0 : Guard.finite(result, "rolling friction");
+    }
+
     /** The signed speeds in m/s after a head-on elastic collision, in the order the bodies were passed. */
     public record CollisionSpeeds(double first, double second) {}
 

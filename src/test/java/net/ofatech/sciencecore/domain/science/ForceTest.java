@@ -3,8 +3,10 @@ package net.ofatech.sciencecore.domain.science;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.offset;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.function.DoubleSupplier;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -256,6 +258,32 @@ class ForceTest {
         refuses("area", () -> force.pressure(0, 0));
         refuses("area", () -> force.pressure(135, -0.0));
         refuses("pressure", () -> force.pressure(Double.MAX_VALUE, 0.5));
+    }
+
+    @Test
+    void rollingFrictionIsCoefficientTimesNormalForce() {
+        near(13.34, () -> force.rollingFriction(0.02, 667));
+        plainZero(() -> force.rollingFriction(0, 667));
+        plainZero(() -> force.rollingFriction(-0.0, 667));
+        plainZero(() -> force.rollingFriction(0.02, -0.0));
+        refuses("coefficient must", () -> force.rollingFriction(-0.02, 667));
+        refuses("normal force must", () -> force.rollingFriction(0.02, -667));
+        refuses("rolling friction must", () -> force.rollingFriction(1e200, 1e200));
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("coefficient must", () -> force.rollingFriction(bad, 667));
+            refuses("normal force must", () -> force.rollingFriction(0.02, bad));
+        }
+    }
+
+    private static void near(double expected, DoubleSupplier call) {
+        assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, offset(Math.abs(expected) * 1e-12)))
+                .doesNotThrowAnyException();
+    }
+
+    private static void plainZero(DoubleSupplier call) {
+        assertThatCode(() -> assertThat(Double.doubleToRawLongBits(call.getAsDouble()))
+                        .isZero())
+                .doesNotThrowAnyException();
     }
 
     private static void refuses(String name, ThrowingCallable call) {

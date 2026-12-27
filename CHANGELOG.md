@@ -142,6 +142,19 @@
   0; an atom heavier than its parts is refused. Nothing in the game changes.
 - Constants: the proton, neutron and electron masses from NIST CODATA 2022, in kilogram.
 - Unit: `ATOMIC_MASS_UNIT` (symbol `u`), the unified atomic mass unit from NIST CODATA 2022.
+- `sound().machNumber`: the Mach number, speed divided by the speed of sound.
+- `heat().lengthGrowth` and `heat().volumeGrowth`: growth in length and volume of a solid from Millikan,
+  "Mechanics, Molecular Physics and Heat" (1903).
+- `light().bend`: bending of light at a flat surface from Millikan and Mills, "A Short University Course in
+  Electricity, Sound, and Light" (1908).
+- `magnetism().wireField` and `magnetism().wireForce`: field around a long straight wire from Rosa, "The Self and
+  Mutual Inductances of Linear Conductors" (1908), and force on a wire from Millikan and Mills (1908).
+- `electricity().capacitorEnergy`, `electricity().coilEnergy`, `electricity().capacitorTime`,
+  `electricity().coilTime`, `electricity().charging` and `electricity().emptying`: energy and time constants of
+  capacitors and coils, and charging and emptying, following DOE "Electrical Science" volume 1, with volume 2 as a
+  second check for the time constants.
+- `force().rollingFriction`: rolling friction as coefficient times normal force from the US Army and Marine Corps
+  manual "Earthmoving Operations" (TM 3-34.62/MCRP 3-40D.9).
 
 ### Fixed
 
