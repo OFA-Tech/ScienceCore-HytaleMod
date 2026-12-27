@@ -331,3 +331,25 @@ Source: NASA Glenn Research Center, "Speed of Sound Interactive",
 https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/. Read on 2026-12-27.
 The page gives the speed of sound as sqrt(gamma R T), where R is the universal gas constant divided by the molecular
 weight, so the molar form is sqrt(gamma R_molar T / M). NASA Glenn does not endorse ScienceCore.
+
+U.S. Department of Energy: nuclear mass and energy formulas
+-----------------------------------------------------------
+
+Source: U.S. Department of Energy, "DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 1 of 2",
+DOE-HDBK-1019/1-93, January 1993,
+https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1019-93_VOL1.pdf. Read on 2026-12-27.
+Formulas only: E = mc^2 (PDF page 42), the mass defect Equation (1-1) (PDF page 41) and the binding energy
+Equation (1-2) (PDF page 43). No text, number, worked example, table or figure from the handbook was copied. The U.S.
+Department of Energy does not endorse ScienceCore.
+
+National Institute of Standards and Technology: particle masses
+----------------------------------------------------------------
+
+Source: National Institute of Standards and Technology, CODATA 2022 recommended values,
+https://physics.nist.gov/cuu/Constants/Table/allascii.txt. Read on 2026-12-27.
+- Proton mass: 1.67262192595e-27 kg
+- Neutron mass: 1.67492750056e-27 kg
+- Electron mass: 9.1093837139e-31 kg
+- Unified atomic mass unit: 1.66053906892e-27 kg
+Values only, for Constants.PROTON_MASS, Constants.NEUTRON_MASS, Constants.ELECTRON_MASS and Unit.ATOMIC_MASS_UNIT.
+NIST's atomic weight tables are not used. NIST does not endorse ScienceCore.

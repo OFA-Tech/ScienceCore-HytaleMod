@@ -44,6 +44,9 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `radiation().atDistance` | Radiation at another distance from a small source |
 | `radiation().left` | What is left of a radioactive material after some time |
 | `radiation().behindShield` | Radiation behind a shield, for a narrow beam |
+| `radiation().energyFromMass` | Energy from mass: mass times light speed squared |
+| `radiation().missingMass` | Missing mass of an atom: its separate parts minus the whole atom |
+| `radiation().bindingEnergy` | Binding energy of an atom: missing mass times light speed squared |
 | `sound().pressure` | Sound pressure for a level in decibels |
 | `sound().level` | Level in decibels of a sound pressure |
 | `sound().sum` | Level in decibels of several sounds together |
@@ -158,7 +161,7 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Energy: `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`, `MEGAJOULE`, `ELECTRONVOLT`
 - Power: `WATT`, `KILOWATT`, `HORSEPOWER`, `MEGAWATT`, `METRIC_HORSEPOWER`
 - Length: `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `LIGHT_SECOND`, `LIGHT_MINUTE`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC`
-- Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON`
+- Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON`, `ATOMIC_MASS_UNIT`
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`, `MILLISECOND`, `YEAR`
 - Radiation: `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate
 - Absorbed dose rate: `GRAY_PER_SECOND`, `GRAY_PER_HOUR`

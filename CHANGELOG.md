@@ -137,6 +137,11 @@
 - Optics calculations in `calculations().light()`: light's speed in a material from the refractive index, the image
   distance and image size behind a thin converging lens, and the focal length of a curved mirror. From Millikan and
   Gale, "A First Course in Physics", pages 365, 373, 374 and 378, and nothing in the game changes.
+- Nuclear calculations in `calculations().radiation()`: energy from mass (`mass × c²`), the missing mass of an atom,
+  and its binding energy, all from DOE-HDBK-1019/1-93. Protons and neutrons are whole numbers, 0 or more and not both
+  0; an atom heavier than its parts is refused. Nothing in the game changes.
+- Constants: the proton, neutron and electron masses from NIST CODATA 2022, in kilogram.
+- Unit: `ATOMIC_MASS_UNIT` (symbol `u`), the unified atomic mass unit from NIST CODATA 2022.
 
 ### Fixed
 

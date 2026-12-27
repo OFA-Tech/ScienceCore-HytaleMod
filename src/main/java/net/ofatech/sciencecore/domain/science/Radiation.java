@@ -4,7 +4,8 @@ import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
- * How radiation gets weaker: with distance, with time and behind a shield. It says nothing about what a dose does.
+ * How radiation gets weaker, with distance, with time and behind a shield, and the energy that holds an atom together.
+ * It says nothing about what a dose does.
  *
  * @since API 1.0.0
  */
@@ -59,5 +60,69 @@ public final class Radiation {
                 * Guard.aboveZero(density, "density")
                 * Guard.zeroOrMore(thickness, "thickness");
         return Guard.zeroOrMore(rate, "rate") * Math.exp(-depth);
+    }
+
+    /**
+     * Energy from mass: mass times light speed squared. All of the mass is turned into energy.
+     * Source: DOE-HDBK-1019/1-93, "Nuclear Physics and Reactor Theory", Volume 1, PDF page 42,
+     * Einstein's mass-energy relation E = mc^2.
+     *
+     * @param mass kg, 0 or more
+     * @return J
+     * @throws DomainException if the mass is not finite or below 0, or the result is not finite
+     */
+    public double energyFromMass(double mass) {
+        double m = Guard.zeroOrMore(mass, "mass");
+        double result = m * Constants.LIGHT_SPEED * Constants.LIGHT_SPEED;
+        double checked = Guard.finite(result, "energy from mass");
+        return checked == 0 ? 0 : checked;
+    }
+
+    /**
+     * Missing mass of an atom: protons times (proton plus electron) plus neutrons times neutron, minus the mass of
+     * the whole atom. It leaves out the energy that holds the electrons, so a measured hydrogen mass gives a tiny value
+     * above 0. Source: DOE-HDBK-1019/1-93, "Nuclear Physics and
+     * Reactor Theory", Volume 1, equation 1-1, PDF page 41.
+     *
+     * @param protons 0 or more
+     * @param neutrons 0 or more, not both zero together with protons
+     * @param atomMass kg, the mass of the whole atom, electrons included, above 0
+     * @return kg, 0 or more
+     * @throws DomainException if a count is below 0, both counts are 0, or the atom mass is not finite, not above 0,
+     *     or heavier than its parts
+     */
+    public double missingMass(int protons, int neutrons, double atomMass) {
+        if (protons < 0) {
+            throw new DomainException("protons must be 0 or more, not " + protons);
+        }
+        if (neutrons < 0) {
+            throw new DomainException("neutrons must be 0 or more, not " + neutrons);
+        }
+        if (protons == 0 && neutrons == 0) {
+            throw new DomainException("protons and neutrons must not both be 0");
+        }
+        Guard.aboveZero(atomMass, "atom mass");
+        double parts = protons * (Constants.PROTON_MASS + Constants.ELECTRON_MASS) + neutrons * Constants.NEUTRON_MASS;
+        double missing = parts - atomMass;
+        if (missing < 0) {
+            throw new DomainException(
+                    "atom mass must not be above the mass of its parts, " + parts + ", not " + atomMass);
+        }
+        return missing;
+    }
+
+    /**
+     * Binding energy of an atom: its missing mass times light speed squared. Follows from energy from mass and
+     * missing mass. Source: DOE-HDBK-1019/1-93, "Nuclear Physics and Reactor Theory", Volume 1, equation 1-2,
+     * PDF page 43.
+     *
+     * @param protons 0 or more
+     * @param neutrons 0 or more, not both zero together with protons
+     * @param atomMass kg, the mass of the whole atom, electrons included, above 0
+     * @return J
+     * @throws DomainException as for {@link #missingMass(int, int, double)} and {@link #energyFromMass(double)}
+     */
+    public double bindingEnergy(int protons, int neutrons, double atomMass) {
+        return energyFromMass(missingMass(protons, neutrons, atomMass));
     }
 }

@@ -30,6 +30,15 @@ public final class Constants {
     /** J s, Planck constant, exact. NIST Special Publication 330, section 2. */
     public static final double PLANCK = 6.62607015e-34;
 
+    /** kg, proton mass. NIST, CODATA 2022, physics.nist.gov/cuu/Constants/Table/allascii.txt. */
+    public static final double PROTON_MASS = 1.67262192595e-27;
+
+    /** kg, neutron mass. NIST, CODATA 2022, physics.nist.gov/cuu/Constants/Table/allascii.txt. */
+    public static final double NEUTRON_MASS = 1.67492750056e-27;
+
+    /** kg, electron mass. NIST, CODATA 2022, physics.nist.gov/cuu/Constants/Table/allascii.txt. */
+    public static final double ELECTRON_MASS = 9.1093837139e-31;
+
     /** J/(mol K), gas constant: Boltzmann times Avogadro. NIST, CODATA 2022, prints 8.314462618... */
     public static final double GAS = BOLTZMANN * AVOGADRO;
 

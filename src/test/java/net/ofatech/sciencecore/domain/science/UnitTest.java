@@ -261,6 +261,7 @@ class UnitTest {
         "OUNCE, MASS, oz, 0.02834952",
         "CARAT, MASS, ct, 0.0002",
         "SHORT_TON, MASS, short ton, 907.1847",
+        "ATOMIC_MASS_UNIT, MASS, u, 1.66053906892e-27",
         "MILLISECOND, TIME, ms, 0.001",
         "YEAR, TIME, yr, 31536000.0",
         "INCH_OF_MERCURY, PRESSURE, inHg, 3386.389",
@@ -480,6 +481,14 @@ class UnitTest {
     @Test
     void oneRemIsTenMillisievert() {
         assertThat(Unit.REM.to(Unit.MILLISIEVERT, 1)).isCloseTo(10, within(1e-9));
+    }
+
+    @Test
+    void atomicMassUnitRoundTripsAndMatchesNist() {
+        assertThat(Unit.ATOMIC_MASS_UNIT.quantity()).isEqualTo(Unit.Quantity.MASS);
+        assertThat(Unit.ATOMIC_MASS_UNIT.symbol()).isEqualTo("u");
+        assertThat(Unit.ATOMIC_MASS_UNIT.toSi(1)).isEqualTo(1.66053906892e-27);
+        assertThat(Unit.ATOMIC_MASS_UNIT.fromSi(1.66053906892e-27)).isEqualTo(1);
     }
 
     @Test

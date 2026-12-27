@@ -33,4 +33,22 @@ class ConstantsTest {
                 * Constants.LIGHT_SPEED;
         assertThat(product).isCloseTo(1.0, within(1.6e-10));
     }
+
+    @Test
+    void theNewMassConstantsAreThePublishedOnes() {
+        assertThat(Constants.PROTON_MASS).isEqualTo(1.67262192595e-27);
+        assertThat(Constants.NEUTRON_MASS).isEqualTo(1.67492750056e-27);
+        assertThat(Constants.ELECTRON_MASS).isEqualTo(9.1093837139e-31);
+    }
+
+    @Test
+    void theMassConstantsMatchTheirPublishedEnergyEquivalents() {
+        // NIST prints each mass's energy equivalent: mass * c^2
+        assertThat(Constants.PROTON_MASS * Constants.LIGHT_SPEED * Constants.LIGHT_SPEED)
+                .isCloseTo(1.50327761802e-10, within(1.50327761802e-10 * 1e-10));
+        assertThat(Constants.NEUTRON_MASS * Constants.LIGHT_SPEED * Constants.LIGHT_SPEED)
+                .isCloseTo(1.50534976514e-10, within(1.50534976514e-10 * 1e-10));
+        assertThat(Constants.ELECTRON_MASS * Constants.LIGHT_SPEED * Constants.LIGHT_SPEED)
+                .isCloseTo(8.1871057880e-14, within(8.1871057880e-14 * 1e-10));
+    }
 }

@@ -188,7 +188,7 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Energy | `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`, `MEGAJOULE`, `ELECTRONVOLT` |
 | Power | `WATT`, `KILOWATT`, `HORSEPOWER`, `MEGAWATT`, `METRIC_HORSEPOWER` |
 | Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `LIGHT_SECOND`, `LIGHT_MINUTE`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC` |
-| Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON` |
+| Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON`, `ATOMIC_MASS_UNIT` |
 | Time | `SECOND`, `MINUTE`, `HOUR`, `DAY`, `MILLISECOND`, `YEAR` (365 days) |
 | Radiation | `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate |
 | Absorbed dose rate | `GRAY_PER_SECOND`, `GRAY_PER_HOUR` |
@@ -568,6 +568,13 @@ Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into 
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
 `sciencecore:uranium-235` and `sciencecore:uranium-238` are materials of their own, and plain `sciencecore:uranium` has none.
 
+`radiation()` also has three nuclear calls. `energyFromMass(mass)` is the energy in J if all of a mass in kg turns into
+energy. `missingMass(protons, neutrons, atomMass)` is how much lighter an atom is than its separate parts, in kg, and
+`bindingEnergy` with the same input is the energy in J that holds it together. `atomMass` is the mass of the whole atom in
+kg, electrons included; `Unit.ATOMIC_MASS_UNIT` converts it. The counts are 0 or more and not both 0, and an atom heavier
+than its parts is refused. The formula leaves out the energy that holds the electrons, so a measured hydrogen mass gives
+a tiny value above 0. From DOE-HDBK-1019/1-93, PDF pages 41 to 43.
+
 Impossible input, such as a temperature below 0 K or no mass, throws a `DomainException` that names the value.
 
 The formulas take plain numbers, so your mod handles a value that is not known. Skip the calculation then; never pass 0
@@ -637,6 +644,9 @@ only calculate and change nothing in the game.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, sunlight near Earth outside the air. NASA does not endorse ScienceCore.
 
+`Constants.PROTON_MASS`, `Constants.NEUTRON_MASS` and `Constants.ELECTRON_MASS` are the NIST CODATA 2022 particle masses
+in kilogram. NIST does not endorse ScienceCore.
+
 ### Sources of the formulas
 
 The OSHA ionizing radiation, CDC and NASA/JPL-Caltech rows are for the radiation doses of players. The other numbers there
@@ -671,6 +681,7 @@ are game rules, and the code says so.
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 1 (DOE-HDBK-1012/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL1.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 2 (DOE-HDBK-1012/2-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL2.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 3 (DOE-HDBK-1012/3-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL3.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 1 (DOE-HDBK-1019/1-93), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1019-93_VOL1.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
 | NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |
 | NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |

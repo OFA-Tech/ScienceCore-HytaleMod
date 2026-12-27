@@ -55,6 +55,8 @@ public enum Unit {
     GRAM(Quantity.MASS, "g", 1e-3),
     TONNE(Quantity.MASS, "t", 1e3),
     POUND(Quantity.MASS, "lb", 0.4535924),
+    /** The unified atomic mass unit. NIST, CODATA 2022, physics.nist.gov/cuu/Constants/Table/allascii.txt. */
+    ATOMIC_MASS_UNIT(Quantity.MASS, "u", 1.66053906892e-27),
 
     SECOND(Quantity.TIME, "s", 1),
     MINUTE(Quantity.TIME, "min", 60),
