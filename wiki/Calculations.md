@@ -71,3 +71,33 @@ Impossible input, such as a temperature below absolute zero, is refused with an 
 not know a value, skip the calculation. Never pass 0 for it. The
 [API guide](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/docs/api.md) has an example, and the web address
 of each source.
+
+## Hytale's scale
+
+`HytaleScale.toGame(unit, value)` turns a real measure into a number for the game, and `toReal(unit, value)` turns it
+back. One block is one metre, one played second is one second on the action clock, and one unit of mass is one
+kilogram, so the number in the game is the number in the SI unit. That 1 block = 1 metre is our conclusion from
+Hytale's own numbers, not something Hytale says. Temperatures come out in kelvin: 20 °C becomes 293.15 K. So 6 ft is
+1.8288 blocks, and 100 km/h is 27.7778 blocks per second.
+
+`HytaleScale.basis(quantity)` says where the number for each kind of measure comes from:
+
+| Mark | Meaning | Measures |
+|---|---|---|
+| `HYTALE` | Hytale's own number | length, mass, time, speed, acceleration, density, angle |
+| `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, heat per mass, volume, volume flow, mass flow, torque, angular speed |
+| `PROPOSED` | Proposed: nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force |
+
+Two things do not follow the plain rule:
+
+- **Calendar time.** One real hour is 2 played minutes at Hytale's normal day, because a day takes 2880 played seconds.
+  Call `HytaleScale.calendarSeconds(realSeconds, daySeconds)` with the world's real day length, since admins can change
+  it. One real hour with a 2880-second day gives 120 played seconds.
+- **Falling on the ground.** Earth's standard gravity counts as Hytale's 32 blocks per second squared. Call
+  `HytaleScale.fallAcceleration(real)` only for things falling on the ground. Machines and formulas use the real
+  number, and `toGame(METRE_PER_SECOND_SQUARED, x)` stays 1 to 1. Open space has no gravity, so there is no call for
+  it here. The 32 is read from Hytale's server files (0.8.3, `PhysicsConstants.GRAVITY_ACCELERATION`) and is not yet
+  proven for a player's own fall in the game.
+
+`Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. NASA does not endorse
+ScienceCore.

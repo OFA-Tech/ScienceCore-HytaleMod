@@ -199,7 +199,10 @@ class WikiTest extends RuntimeTestBase {
         assertThat(found("(?m)^\\| `([a-z]+\\(\\)\\.[a-zA-Z]+)`", page("Calculations")))
                 .isNotEmpty()
                 .isEqualTo(formulas);
-        assertThat(found("`([A-Z_]+)`", page("Calculations")))
+        Set<String> units = found("`([A-Z_]+)`", page("Calculations")).stream()
+                .filter(name -> !Set.of("HYTALE", "MODS", "PROPOSED").contains(name))
+                .collect(Collectors.toCollection(TreeSet::new));
+        assertThat(units)
                 .isEqualTo(Arrays.stream(Unit.values()).map(Unit::name).collect(Collectors.toCollection(TreeSet::new)));
     }
 

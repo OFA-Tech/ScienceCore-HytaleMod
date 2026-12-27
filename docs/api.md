@@ -233,6 +233,41 @@ String shown = glow.map(watts -> Math.round(watts) + " W").orElse("unknown"); //
 
 A value can also be a range: `low()` and `high()` differ then.
 
+### Hytale's scale
+
+`HytaleScale.toGame(unit, value)` converts a real value to Hytale's scale, and `toReal(unit, value)` converts it back.
+One block is one metre, one played second is one second on the action clock, and one unit of mass is one kilogram, so
+the number in the game is the number in the SI unit. That 1 block = 1 metre is our conclusion from Hytale's numbers,
+not something Hytale says. Temperatures come out in kelvin.
+
+```java
+double blocks = HytaleScale.toGame(Unit.FOOT, 6); // 1.8288
+double feet = HytaleScale.toReal(Unit.FOOT, 1.8288); // 6
+double kelvin = HytaleScale.toGame(Unit.CELSIUS, 20); // 293.15
+double falling = HytaleScale.fallAcceleration(1.62); // the Moon: about 5.29 blocks/s2
+```
+
+`HytaleScale.basis(quantity)` says where the scale of a quantity comes from:
+
+| Mark | Meaning |
+|---|---|
+| `HYTALE` | Hytale's own number, read from the game's files |
+| `MODS` | A number our mods already use |
+| `PROPOSED` | Proposed: nothing in the game uses it yet, never presented as something Hytale does |
+
+Two calls cover the places where Hytale's scale differs:
+
+- `calendarSeconds(realSeconds, daySeconds)` gives played seconds on the calendar clock, as
+  `realSeconds * daySeconds / 86400`. Pass the world's real day length in played seconds, because admins can change it;
+  at Hytale's normal day length of 2880, one real hour is 120 played seconds.
+- `fallAcceleration(real)` gives ground gravity in blocks/s2, scaled so Earth's standard gravity counts as Hytale's 32.
+  Use it only for falling on the ground. Machines and formulas use the real number, and
+  `toGame(METRE_PER_SECOND_SQUARED, x)` stays 1 to 1. Open space has no gravity, so there is no call for it here. The 32
+  is read from Hytale's server files (0.8.3, `PhysicsConstants.GRAVITY_ACCELERATION`) and is not yet proven for a
+  player's own fall in the game.
+
+`Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, sunlight near Earth outside the air. NASA does not endorse ScienceCore.
+
 ### Sources of the formulas
 
 The last three are for the radiation doses of players. The other numbers there are game rules, and the code says so.
@@ -244,6 +279,7 @@ The last three are for the radiation doses of players. The other numbers there a
 | NIST Special Publication 330, section 4 | https://www.nist.gov/pml/special-publication-330/sp-330-section-4 | 2026-12-25 |
 | NIST, CODATA 2022 | https://physics.nist.gov/cuu/Constants/Table/allascii.txt | 2026-12-25 |
 | NASA, planetary fact sheet notes | https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html | 2026-12-25 |
+| NASA, Earth Fact Sheet, row "Solar irradiance (W/m2)" | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-26 |
 | NASA Glenn, Equation of State (Ideal Gas) | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
 | NASA Glenn, Weight Equation | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
 | NASA Glenn, Free Falling Objects | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |

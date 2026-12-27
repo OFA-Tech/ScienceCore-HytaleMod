@@ -27,6 +27,7 @@ import net.ofatech.sciencecore.domain.result.Result;
 import net.ofatech.sciencecore.domain.science.Calculations;
 import net.ofatech.sciencecore.domain.science.GasShare;
 import net.ofatech.sciencecore.domain.science.Heat;
+import net.ofatech.sciencecore.domain.science.HytaleScale;
 import net.ofatech.sciencecore.domain.science.Unit;
 import org.junit.jupiter.api.Test;
 
@@ -91,6 +92,22 @@ class DocsTest extends RuntimeTestBase {
     }
 
     @Test
+    void theHytaleScaleExampleWorks() throws IOException {
+        // example scale
+        double blocks = HytaleScale.toGame(Unit.FOOT, 6); // 1.8288
+        double feet = HytaleScale.toReal(Unit.FOOT, 1.8288); // 6
+        double kelvin = HytaleScale.toGame(Unit.CELSIUS, 20); // 293.15
+        double falling = HytaleScale.fallAcceleration(1.62); // the Moon: about 5.29 blocks/s2
+        // end
+
+        assertThat(blocks).isCloseTo(1.8288, within(1e-9));
+        assertThat(feet).isCloseTo(6, within(1e-9));
+        assertThat(kelvin).isCloseTo(293.15, within(1e-9));
+        assertThat(falling).isCloseTo(5.29, within(0.005));
+        assertInDocs("scale");
+    }
+
+    @Test
     void everySourceOfAFormulaHasItsAddressAndTheDayItWasRead() throws IOException {
         Set<String> sources = new TreeSet<>();
         try (Stream<Path> files = Stream.of(
@@ -121,8 +138,9 @@ class DocsTest extends RuntimeTestBase {
     /** In its own javadoc or in that of its class. Plain geometry and arithmetic say so instead of a publisher. */
     @Test
     void everyConstantAndFormulaNamesItsSource() throws IOException {
-        Pattern member = Pattern.compile("(?:/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*)?"
-                + "public (?:static final double|double|Optional<Double>|GasShare|final class|enum) (\\w+)");
+        Pattern member = Pattern.compile(
+                "(?:/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*)?"
+                        + "public (?:static final double|static double|double|Optional<Double>|GasShare|final class|enum) (\\w+)");
         Pattern source = Pattern.compile("Source: \\w|NIST|CODATA");
         Set<String> named = new TreeSet<>();
         Set<String> unnamed = new TreeSet<>();
@@ -143,7 +161,7 @@ class DocsTest extends RuntimeTestBase {
         assertThat(unnamed).isEmpty();
         assertThat(named)
                 .contains("Constants.LIGHT_SPEED", "Constants.GAS", "Light.apparentRadius", "Gas.partialPressure")
-                .contains("Unit.toSi", "Radiation.left", "Orbits.synchronousAltitude");
+                .contains("Unit.toSi", "Radiation.left", "Orbits.synchronousAltitude", "HytaleScale.toGame");
     }
 
     /** A comment counts for the lines right below it, up to the next empty one. */

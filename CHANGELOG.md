@@ -32,6 +32,9 @@
   for how discs in the sky look and cover each other) and refuse impossible input.
 - The speed on a circular orbit (`orbits().circularSpeed`) and the height of a synchronous orbit
   (`orbits().synchronousAltitude`), which is empty if there is none above the surface.
+- Hytale's scale for real measures (`HytaleScale`): 1 block is 1 metre, 1 played second is 1 second and 1 unit of mass is
+  1 kilogram, with own calls for Hytale's calendar and for falling on the ground. It says which scales are Hytale's own,
+  which our mods use and which are only proposed. Also the sunlight near Earth, 1,361 W/m2 (`Constants.SUNLIGHT_AT_EARTH`).
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the

@@ -10,6 +10,11 @@ public final class Constants {
     /** m/s2, standard gravity, exact. NIST Special Publication 811, appendix B.8, under kilogram-force. */
     public static final double STANDARD_GRAVITY = 9.80665;
 
+    /**
+     * W/m2, sunlight near Earth outside the air. Source: NASA, Earth Fact Sheet, row "Solar irradiance (W/m2)".
+     */
+    public static final double SUNLIGHT_AT_EARTH = 1361.0;
+
     /** m3/(kg s2), gravitational constant, +/- 0.00015e-11. CODATA value as given in NASA's planetary fact sheet notes. */
     public static final double GRAVITATION = 6.67430e-11;
 

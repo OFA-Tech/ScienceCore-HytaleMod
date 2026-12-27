@@ -1,0 +1,173 @@
+package net.ofatech.sciencecore.domain.science;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
+
+import java.util.stream.Stream;
+import net.ofatech.sciencecore.domain.guard.DomainException;
+import net.ofatech.sciencecore.domain.science.HytaleScale.Basis;
+import net.ofatech.sciencecore.domain.science.Unit.Quantity;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+class HytaleScaleTest {
+
+    /** Worked out by hand from the units' definitions in Unit.java. */
+    @ParameterizedTest
+    @MethodSource("workedExamples")
+    void matchesHandWorkedExamples(Unit unit, double real, double expected) {
+        assertThat(HytaleScale.toGame(unit, real)).isCloseTo(expected, within(1e-10));
+    }
+
+    private static Stream<Arguments> workedExamples() {
+        return Stream.of(
+                Arguments.of(Unit.FOOT, 6, 1.8288),
+                Arguments.of(Unit.KILOMETRE_PER_HOUR, 100, 100_000.0 / 3600),
+                Arguments.of(Unit.KILOGRAM, 1, 1),
+                Arguments.of(Unit.US_GALLON, 1, 3.785412e-3),
+                Arguments.of(Unit.CELSIUS, 20, 293.15),
+                Arguments.of(Unit.METRE_PER_SECOND, -5, -5));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Unit.class)
+    void goesThereAndBackForEveryUnit(Unit unit) {
+        double real = switch (unit.quantity()) {
+            case TEMPERATURE -> 20;
+            case TEMPERATURE_DIFFERENCE,
+                    ENERGY,
+                    POWER,
+                    SPEED,
+                    ACCELERATION,
+                    VOLUME_FLOW,
+                    MASS_FLOW,
+                    FORCE,
+                    TORQUE,
+                    ANGULAR_SPEED,
+                    ANGLE -> -3;
+            default -> 2;
+        };
+        double game = HytaleScale.toGame(unit, real);
+        assertThat(HytaleScale.toReal(unit, game)).isCloseTo(real, within(1e-9));
+    }
+
+    /** Scale agreement: force x length = energy, energy / time = power, mass x acceleration = force. */
+    @Test
+    void theScalesAgreeWithEachOther() {
+        double force = HytaleScale.toGame(Unit.POUND_FORCE, 50);
+        double length = HytaleScale.toGame(Unit.FOOT, 10);
+        assertThat(force * length).isCloseTo(677.909, within(0.001));
+        assertThat(HytaleScale.toGame(Unit.POUND_FORCE_FOOT, 500)).isCloseTo(677.909, within(0.001));
+
+        double energy = HytaleScale.toGame(Unit.KILOWATT_HOUR, 1);
+        double time = HytaleScale.toGame(Unit.HOUR, 1);
+        assertThat(energy / time).isCloseTo(1000, within(1e-9));
+        assertThat(HytaleScale.toGame(Unit.KILOWATT, 1)).isEqualTo(1000);
+
+        double mass = HytaleScale.toGame(Unit.POUND, 150);
+        double acceleration = HytaleScale.toGame(Unit.STANDARD_GRAVITY, 1);
+        assertThat(mass * acceleration).isCloseTo(667.2333, within(0.001));
+        assertThat(HytaleScale.toGame(Unit.POUND_FORCE, 150)).isCloseTo(667.2333, within(0.001));
+    }
+
+    @Test
+    void refusesWhatCannotBe() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.toGame(Unit.METRE, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining(String.valueOf(bad));
+            assertThatThrownBy(() -> HytaleScale.toReal(Unit.METRE, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("marks")
+    void marksEveryQuantity(Quantity quantity, Basis expected) {
+        assertThat(HytaleScale.basis(quantity)).isEqualTo(expected);
+    }
+
+    private static Stream<Arguments> marks() {
+        return Stream.of(
+                Arguments.of(Quantity.LENGTH, Basis.HYTALE),
+                Arguments.of(Quantity.MASS, Basis.HYTALE),
+                Arguments.of(Quantity.TIME, Basis.HYTALE),
+                Arguments.of(Quantity.SPEED, Basis.HYTALE),
+                Arguments.of(Quantity.ACCELERATION, Basis.HYTALE),
+                Arguments.of(Quantity.DENSITY, Basis.HYTALE),
+                Arguments.of(Quantity.ANGLE, Basis.HYTALE),
+                Arguments.of(Quantity.TEMPERATURE, Basis.MODS),
+                Arguments.of(Quantity.TEMPERATURE_DIFFERENCE, Basis.MODS),
+                Arguments.of(Quantity.PRESSURE, Basis.MODS),
+                Arguments.of(Quantity.ENERGY, Basis.MODS),
+                Arguments.of(Quantity.POWER, Basis.MODS),
+                Arguments.of(Quantity.ABSORBED_DOSE, Basis.MODS),
+                Arguments.of(Quantity.DOSE_EQUIVALENT, Basis.MODS),
+                Arguments.of(Quantity.ACTIVITY, Basis.MODS),
+                Arguments.of(Quantity.HEAT_PER_MASS, Basis.MODS),
+                Arguments.of(Quantity.VOLUME, Basis.MODS),
+                Arguments.of(Quantity.VOLUME_FLOW, Basis.MODS),
+                Arguments.of(Quantity.MASS_FLOW, Basis.MODS),
+                Arguments.of(Quantity.TORQUE, Basis.MODS),
+                Arguments.of(Quantity.ANGULAR_SPEED, Basis.MODS),
+                Arguments.of(Quantity.SPECIFIC_HEAT, Basis.PROPOSED),
+                Arguments.of(Quantity.AREA, Basis.PROPOSED),
+                Arguments.of(Quantity.FORCE, Basis.PROPOSED));
+    }
+
+    @Test
+    void coversEveryQuantityInTheMarksTest() {
+        assertThat(marks().map(a -> (Quantity) a.get()[0])).containsExactlyInAnyOrder(Quantity.values());
+    }
+
+    @Test
+    void calendarFollowsTheWorldsDayLength() {
+        assertThat(HytaleScale.calendarSeconds(3600, 2880)).isCloseTo(120, within(1e-12));
+        assertThat(HytaleScale.calendarSeconds(8 * 3600, 2880)).isCloseTo(960, within(1e-12));
+        assertThat(HytaleScale.calendarSeconds(3600, 5760)).isCloseTo(240, within(1e-12));
+        assertThat(HytaleScale.calendarSeconds(86400, 1234)).isCloseTo(1234, within(1e-12));
+        assertThat(HytaleScale.calendarSeconds(0, 2880)).isZero();
+    }
+
+    @Test
+    void calendarRefusesBadNumbers() {
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.calendarSeconds(3600, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.calendarSeconds(bad, 2880))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+    }
+
+    @Test
+    void fallingOnTheGroundScalesEarthsGravityToThirtyTwo() {
+        assertThat(HytaleScale.fallAcceleration(Constants.STANDARD_GRAVITY)).isCloseTo(32, within(1e-12));
+        assertThat(HytaleScale.fallAcceleration(1.62)).isCloseTo(5.2862, within(0.0001));
+        assertThat(HytaleScale.fallAcceleration(0)).isZero();
+        assertThat(HytaleScale.toGame(Unit.METRE_PER_SECOND_SQUARED, Constants.STANDARD_GRAVITY))
+                .isEqualTo(Constants.STANDARD_GRAVITY);
+    }
+
+    @Test
+    void fallingRefusesBadNumbers() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.fallAcceleration(bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+    }
+
+    @Test
+    void sunlightAtEarthIsFromNasasFactSheet() {
+        assertThat(Constants.SUNLIGHT_AT_EARTH).isEqualTo(1361.0);
+    }
+}
