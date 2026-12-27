@@ -181,16 +181,25 @@ Hytale's own numbers, not something Hytale says. Temperatures come out in kelvin
 
 Our mods already use MJ/L for fuel energy density. The other new engineering scales are our proposals. Hytale does not use them.
 
-Two things do not follow the plain rule:
+Three things do not follow the plain rule:
 
 - **Calendar time.** One real hour is 2 played minutes at Hytale's normal day, because a day takes 2880 played seconds.
   Call `HytaleScale.calendarSeconds(realSeconds, daySeconds)` with the world's real day length, since admins can change
-  it. One real hour with a 2880-second day gives 120 played seconds.
+  it. One real hour with a 2880-second day gives 120 played seconds. `realSeconds(calendarSeconds, daySeconds)` is the
+  way back. Both are averages over a whole day.
+- **Part of a day.** Day and night can run at different paces. `playedSeconds(timeOfDay, calendarSeconds,
+  daytimeSeconds, nighttimeSeconds)` tells how long players wait until the calendar is that much later, and `timeAfter`
+  is the way back. With a day of 3456 and a night of 1152 played seconds, two hours from 18:12 take 360 played seconds.
+  ScienceCore cannot see a paused calendar, so check that first: while it is paused, the later time never comes.
 - **Falling on the ground.** Earth's standard gravity counts as Hytale's 32 blocks per second squared. Call
   `HytaleScale.fallAcceleration(real)` only for things falling on the ground. Machines and formulas use the real
   number, and `toGame(METRE_PER_SECOND_SQUARED, x)` stays 1 to 1. Open space has no gravity, so there is no call for
   it here. The 32 is read from Hytale's server files (0.8.3, `PhysicsConstants.GRAVITY_ACCELERATION`) and is not yet
-  proven for a player's own fall in the game.
+  proven for a player's own fall in the game. `realGravity(blocks)` is the way back.
+
+Server steps are a different clock from the calendar. `HytaleScale.ticks(seconds, rate)` counts whole steps, rounded up,
+so a time above 0 is at least 1 step, and `tickSeconds(ticks, rate)` is the way back. Pass the world's own rate,
+`world.getTps()`. On a slow server steps come later than planned, so count seconds unless you must count steps.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. NASA does not endorse
 ScienceCore.

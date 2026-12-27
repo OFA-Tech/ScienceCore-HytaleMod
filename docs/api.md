@@ -344,7 +344,7 @@ double falling = HytaleScale.fallAcceleration(1.62); // the Moon: about 5.29 blo
 Our mods already use MJ/L for fuel energy density, so that kind is marked `MODS`. The other new engineering scales
 are our proposals. Hytale does not use them.
 
-Two calls cover the places where Hytale's scale differs:
+These calls cover the places where Hytale's scale differs:
 
 - `calendarSeconds(realSeconds, daySeconds)` gives played seconds on the calendar clock, as
   `realSeconds * daySeconds / 86400`. Pass the world's real day length in played seconds, because admins can change it;
@@ -354,6 +354,20 @@ Two calls cover the places where Hytale's scale differs:
   `toGame(METRE_PER_SECOND_SQUARED, x)` stays 1 to 1. Open space has no gravity, so there is no call for it here. The 32
   is read from Hytale's server files (0.8.3, `PhysicsConstants.GRAVITY_ACCELERATION`) and is not yet proven for a
   player's own fall in the game.
+- `realSeconds(calendarSeconds, daySeconds)` and `realGravity(blocks)` are the ways back from those two.
+- `playedSeconds(timeOfDay, calendarSeconds, daytimeSeconds, nighttimeSeconds)` gives how long players wait until the
+  calendar is that much later, and `timeAfter(timeOfDay, playedSeconds, daytimeSeconds, nighttimeSeconds)` how much
+  later the calendar is after they have waited. Use these for part of a day, because day and night can run at different
+  paces; `calendarSeconds` and `realSeconds` are averages over a whole day. The time of day is in calendar seconds since
+  midnight, and daytime is 04:48 to 19:12. With a day of 3456 and a night of 1152 played seconds, two hours from 18:12
+  (65520) take 360 played seconds.
+- `ticks(seconds, rate)` gives whole server steps, rounded up, so a time above 0 is at least 1 step.
+  `tickSeconds(ticks, rate)` is the way back. Pass the world's own rate, `world.getTps()`. On a slow server steps come
+  later than planned, so count seconds unless you must count steps.
+
+Steps and the calendar are different clocks. ScienceCore cannot see a paused calendar: check
+`world.getWorldConfig().isGameTimePaused()` first, because while it is paused the later time never comes. These calls
+only calculate and change nothing in the game.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, sunlight near Earth outside the air. NASA does not endorse ScienceCore.
 

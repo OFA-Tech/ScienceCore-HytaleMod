@@ -1,5 +1,6 @@
 package net.ofatech.sciencecore.domain.science;
 
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
@@ -15,6 +16,26 @@ public final class HytaleScale {
 
     /** Blocks/s2. */
     private static final double HYTALE_GRAVITY = 32;
+
+    /** Calendar seconds in a full day and in its daytime part (0.6 of the day, from 04:48 to 19:12). */
+    private static final double DAY_SECONDS = 86400;
+
+    private static final double DAYTIME_CALENDAR_SECONDS = 51840;
+    private static final double NIGHTTIME_CALENDAR_SECONDS = 34560;
+    private static final double DAYTIME_START = 17280;
+    private static final double SUNSET = 69120;
+
+    /** Hytale's own limits for TickingThread.setTps. */
+    private static final int MAX_TICKS_PER_SECOND = 2048;
+
+    /** 2 to the 63rd: from here up a number does not fit in a long. */
+    private static final double LONG_LIMIT = 0x1.0p63;
+
+    /**
+     * Midnight, sunrise and sunset cut a day into 3 stretches. Less than one day crosses at most 4 from any start, and
+     * rounding can add a few: the first stretch and two full rounds are always enough.
+     */
+    private static final int MAX_STRETCHES = 7;
 
     private HytaleScale() {}
 
@@ -153,7 +174,8 @@ public final class HytaleScale {
     /**
      * Played seconds on the calendar clock: {@code realSeconds * daySeconds / 86400}. The caller passes the world's
      * real day length, because admins can change it. At Hytale's normal day length of 2880 played seconds, one real
-     * hour is 120 played seconds.
+     * hour is 120 played seconds. This is the average over a whole day, so it is only right for part of a day when
+     * day and night run at the same pace; otherwise use {@link #playedSeconds(double, double, double, double)}.
      *
      * @param realSeconds 0 or more, finite
      * @param daySeconds played seconds in one full day of the world, above 0 and finite
@@ -180,5 +202,178 @@ public final class HytaleScale {
      */
     public static double fallAcceleration(double real) {
         return Guard.zeroOrMore(real, "gravity") * HYTALE_GRAVITY / Constants.STANDARD_GRAVITY;
+    }
+
+    /**
+     * Whole server steps on the steps clock, rounded up so a time above 0 is never 0 steps. Pass the world's own
+     * step rate ({@code world.getTps()}); Hytale allows 1 to 2048. On a slow server steps come later than planned,
+     * so count seconds unless you must count steps. A number within one part in a billion of a whole step of 1 or
+     * more counts as that whole step.
+     *
+     * @param seconds 0 or more, finite
+     * @param rate the world's steps a second, 1 to 2048
+     * @return the whole steps, 0 or more
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the seconds are not finite or below 0, the
+     *     rate is outside 1 to 2048, or the ticks are not finite or do not fit in a long
+     */
+    public static long ticks(double seconds, int rate) {
+        double s = Guard.zeroOrMore(seconds, "seconds");
+        checkRate(rate);
+        double exact = s * rate;
+        double whole = Math.rint(exact);
+        double steps = Math.abs(exact - whole) <= 1e-9 * whole ? whole : Math.ceil(exact);
+        if (!Double.isFinite(steps) || steps >= LONG_LIMIT) {
+            throw new DomainException("ticks must be a finite number that fits in a long, not " + exact);
+        }
+        return (long) steps;
+    }
+
+    /**
+     * Played seconds on the steps clock for a whole number of server steps, at the world's own step rate (Hytale
+     * allows 1 to 2048). On a slow server steps come later than planned, so count seconds unless you must count
+     * steps.
+     *
+     * @param ticks 0 or more
+     * @param rate the world's steps a second, 1 to 2048
+     * @return played seconds
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the ticks are below 0 or the rate is
+     *     outside 1 to 2048
+     */
+    public static double tickSeconds(long ticks, int rate) {
+        if (ticks < 0) {
+            throw new DomainException("ticks must be 0 or more, not " + ticks);
+        }
+        checkRate(rate);
+        return ticks / (double) rate;
+    }
+
+    /**
+     * Real seconds that a time on the calendar clock stands for: {@code calendarSeconds * 86400 / daySeconds}, the
+     * way back from {@link #calendarSeconds(double, double)}. A paused calendar
+     * ({@code world.getWorldConfig().isGameTimePaused()}) cannot be known here, so the caller checks it and the
+     * answer while paused is "never". This is the average over a whole day, so it is only right for part of a day
+     * when day and night run at the same pace; otherwise use {@link #timeAfter(double, double, double, double)}.
+     *
+     * @param calendarSeconds played seconds, as {@link #calendarSeconds(double, double)} gives them; 0 or more, finite
+     * @param daySeconds played seconds in one full day of the world, above 0 and finite
+     * @return real seconds
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if either number is not finite, or outside its
+     *     range, or the result is not finite
+     */
+    public static double realSeconds(double calendarSeconds, double daySeconds) {
+        double calendar = Guard.zeroOrMore(calendarSeconds, "calendar seconds");
+        double day = Guard.aboveZero(daySeconds, "day seconds");
+        return Guard.finite(calendar * DAY_SECONDS / day, "real seconds");
+    }
+
+    /**
+     * Played seconds on the calendar clock until {@code calendarSeconds} later, starting at {@code timeOfDay}.
+     * Daytime is 51840 calendar seconds (04:48 to 19:12) lasting {@code daytimeSeconds}; night is the other 34560
+     * lasting {@code nighttimeSeconds}. A paused calendar ({@code world.getWorldConfig().isGameTimePaused()}) cannot
+     * be known here, so the caller checks it and the answer while paused is "never".
+     *
+     * @param timeOfDay calendar seconds since midnight, 0 or more and below 86400
+     * @param calendarSeconds 0 or more, finite
+     * @param daytimeSeconds played seconds of daytime, above 0 and finite
+     * @param nighttimeSeconds played seconds of night, above 0 and finite
+     * @return played seconds on the calendar clock
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if any number is not finite, or outside its
+     *     range, or the result is not finite
+     */
+    public static double playedSeconds(
+            double timeOfDay, double calendarSeconds, double daytimeSeconds, double nighttimeSeconds) {
+        double start = checkTimeOfDay(timeOfDay);
+        double calendar = Guard.zeroOrMore(calendarSeconds, "calendar seconds");
+        double daytime = Guard.aboveZero(daytimeSeconds, "daytime seconds");
+        double nighttime = Guard.aboveZero(nighttimeSeconds, "nighttime seconds");
+
+        double cycle = Guard.finite(daytime + nighttime, "daytime and nighttime seconds");
+        double rest = calendar % DAY_SECONDS;
+        double wholeDays = Math.rint((calendar - rest) / DAY_SECONDS);
+        return Guard.finite(wholeDays * cycle + walk(start, rest, daytime, nighttime, true), "played seconds");
+    }
+
+    /**
+     * Calendar seconds passed (not the new time of day, and it may be above 86400) on the calendar clock after
+     * {@code playedSeconds}, starting at {@code timeOfDay}. Daytime is 51840 calendar seconds (04:48 to 19:12)
+     * lasting {@code daytimeSeconds}; night is the other 34560 lasting {@code nighttimeSeconds}. A paused calendar
+     * ({@code world.getWorldConfig().isGameTimePaused()}) cannot be known here, so the caller checks it and the
+     * answer while paused is "never".
+     *
+     * @param timeOfDay calendar seconds since midnight, 0 or more and below 86400
+     * @param playedSeconds 0 or more, finite
+     * @param daytimeSeconds played seconds of daytime, above 0 and finite
+     * @param nighttimeSeconds played seconds of night, above 0 and finite
+     * @return calendar seconds passed
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if any number is not finite, or outside its
+     *     range, or the result is not finite
+     */
+    public static double timeAfter(
+            double timeOfDay, double playedSeconds, double daytimeSeconds, double nighttimeSeconds) {
+        double start = checkTimeOfDay(timeOfDay);
+        double played = Guard.zeroOrMore(playedSeconds, "played seconds");
+        double daytime = Guard.aboveZero(daytimeSeconds, "daytime seconds");
+        double nighttime = Guard.aboveZero(nighttimeSeconds, "nighttime seconds");
+
+        double cycle = Guard.finite(daytime + nighttime, "daytime and nighttime seconds");
+        double rest = played % cycle;
+        double wholeDays = Math.rint((played - rest) / cycle);
+        return Guard.finite(wholeDays * DAY_SECONDS + walk(start, rest, daytime, nighttime, false), "calendar seconds");
+    }
+
+    /**
+     * Real gravity in m/s2 from ground gravity in blocks/s2, on the action clock: the way back from
+     * {@link #fallAcceleration(double)}, so 32 blocks/s2 gives Earth's 9.80665 m/s2. This is for the ground only;
+     * open space has no gravity.
+     *
+     * @param blocks ground gravity in blocks/s2, 0 or more
+     * @return real gravity in m/s2
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the value is not finite or below 0, or the
+     *     result is not finite
+     */
+    public static double realGravity(double blocks) {
+        return Guard.finite(
+                Guard.zeroOrMore(blocks, "blocks") * Constants.STANDARD_GRAVITY / HYTALE_GRAVITY, "real gravity");
+    }
+
+    private static void checkRate(int rate) {
+        Guard.aboveZero(rate, "rate");
+        Guard.atMost(rate, MAX_TICKS_PER_SECOND, "rate");
+    }
+
+    private static double checkTimeOfDay(double timeOfDay) {
+        double t = Guard.zeroOrMore(timeOfDay, "time of day");
+        if (t >= DAY_SECONDS) {
+            throw new DomainException("time of day must be below " + DAY_SECONDS + ", not " + timeOfDay);
+        }
+        return t;
+    }
+
+    /**
+     * Walks less than one day forward from a time of day, one stretch of day or night at a time. It turns calendar
+     * seconds into played seconds, or played into calendar.
+     */
+    private static double walk(double start, double amount, double daytime, double nighttime, boolean toPlayed) {
+        double at = start;
+        double rest = amount;
+        double total = 0;
+        for (int stretches = 0; stretches < MAX_STRETCHES; stretches++) {
+            boolean day = at >= DAYTIME_START && at < SUNSET;
+            double end = day ? SUNSET : at < DAYTIME_START ? DAYTIME_START : DAY_SECONDS;
+            double calendar = day ? DAYTIME_CALENDAR_SECONDS : NIGHTTIME_CALENDAR_SECONDS;
+            double played = day ? daytime : nighttime;
+            double from = toPlayed ? calendar : played;
+            double to = toPlayed ? played : calendar;
+
+            double stretch = (end - at) * from / calendar;
+            if (rest <= stretch) {
+                return total + rest * to / from;
+            }
+            total += (end - at) * to / calendar;
+            rest -= stretch;
+            at = end == DAY_SECONDS ? 0 : end;
+        }
+        throw new IllegalStateException("less than one day did not end within " + MAX_STRETCHES
+                + " stretches of day and night, from time of day " + start);
     }
 }

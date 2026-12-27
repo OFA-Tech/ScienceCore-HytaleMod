@@ -311,4 +311,353 @@ class HytaleScaleTest {
     void sunlightAtEarthIsFromNasasFactSheet() {
         assertThat(Constants.SUNLIGHT_AT_EARTH).isEqualTo(1361.0);
     }
+
+    /** Expected numbers are worked out by hand: steps = seconds * rate, rounded up. */
+    @Test
+    void ticksCountsWholeStepsRoundedUp() {
+        assertThat(HytaleScale.ticks(2, 30)).isEqualTo(60);
+        assertThat(HytaleScale.ticks(0.01, 30)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(0.1 * 3, 30)).isEqualTo(9);
+        assertThat(HytaleScale.ticks(0, 30)).isZero();
+        assertThat(HytaleScale.ticks(1e-12, 30)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(Double.MIN_VALUE, 30)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(1.001, 30)).isEqualTo(31);
+        assertThat(HytaleScale.ticks(2.5, 20)).isEqualTo(50);
+        assertThat(HytaleScale.ticks(0.001, 20)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(1.001, 20)).isEqualTo(21);
+        assertThat(HytaleScale.ticks(1, 2048)).isEqualTo(2048);
+        assertThat(HytaleScale.ticks(0.0001, 2048)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(1.0001, 2048)).isEqualTo(2049);
+        assertThat(HytaleScale.ticks(1, 1)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(1.001, 1)).isEqualTo(2);
+        assertThat(HytaleScale.ticks(0, 1)).isZero();
+        assertThat(HytaleScale.ticks(0, 2048)).isZero();
+    }
+
+    @Test
+    void ticksTreatsOnlyNearlyWholeNumbersAsWhole() {
+        assertThat(HytaleScale.ticks(1 + 1e-11, 30)).isEqualTo(30);
+        assertThat(HytaleScale.ticks(1 + 1e-6, 30)).isEqualTo(31);
+        assertThat(HytaleScale.ticks(1 + 1e-11, 1)).isEqualTo(1);
+        assertThat(HytaleScale.ticks(1 + 1e-6, 1)).isEqualTo(2);
+        assertThat(HytaleScale.ticks(1000.0000001, 1)).isEqualTo(1000);
+    }
+
+    @Test
+    void ticksRefusesBadNumbers() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.ticks(bad, 30))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        for (int bad : new int[] {0, -1, 2049}) {
+            assertThatThrownBy(() -> HytaleScale.ticks(2, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("rate")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        for (double huge : new double[] {1e18, Double.MAX_VALUE}) {
+            assertThatThrownBy(() -> HytaleScale.ticks(huge, 2048))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("ticks");
+        }
+    }
+
+    @Test
+    void tickSecondsIsTheWayBackFromSteps() {
+        assertThat(HytaleScale.tickSeconds(45, 30)).isCloseTo(1.5, within(1e-12));
+        assertThat(HytaleScale.tickSeconds(0, 30)).isZero();
+        assertThat(HytaleScale.tickSeconds(1, 1)).isCloseTo(1, within(1e-12));
+        assertThat(HytaleScale.tickSeconds(2048, 2048)).isCloseTo(1, within(1e-12));
+    }
+
+    @Test
+    void stepsGoThereAndBack() {
+        for (int rate : new int[] {1, 7, 20, 30, 60, 2048}) {
+            for (long tick : new long[] {0, 1, 7, 29, 30, 60, 2048, 12345, 1_000_000, 3_500_000}) {
+                assertThat(HytaleScale.ticks(HytaleScale.tickSeconds(tick, rate), rate))
+                        .as("rate %d, ticks %d", rate, tick)
+                        .isEqualTo(tick);
+            }
+        }
+    }
+
+    @Test
+    void tickSecondsRefusesBadNumbers() {
+        for (long bad : new long[] {-1, Long.MIN_VALUE}) {
+            assertThatThrownBy(() -> HytaleScale.tickSeconds(bad, 30))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("ticks")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        for (int bad : new int[] {0, -1, 2049}) {
+            assertThatThrownBy(() -> HytaleScale.tickSeconds(45, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("rate")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+    }
+
+    @Test
+    void realSecondsIsTheWayBackFromTheCalendar() {
+        assertThat(HytaleScale.realSeconds(120, 2880)).isCloseTo(3600, within(1e-9));
+        assertThat(HytaleScale.realSeconds(240, 5760)).isCloseTo(3600, within(1e-9));
+        assertThat(HytaleScale.realSeconds(0, 2880)).isZero();
+    }
+
+    @Test
+    void calendarGoesThereAndBack() {
+        for (double cal : new double[] {0.001, 1, 120, 240, 1234.5, 86400}) {
+            for (double day : new double[] {1234, 2880, 5760}) {
+                assertThat(HytaleScale.calendarSeconds(HytaleScale.realSeconds(cal, day), day))
+                        .as("calendar %s, day %s", cal, day)
+                        .isCloseTo(cal, within(cal * 1e-9));
+            }
+        }
+    }
+
+    @Test
+    void realSecondsRefusesBadNumbers() {
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.realSeconds(120, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("day seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.realSeconds(bad, 2880))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("calendar seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.realSeconds(Double.MAX_VALUE, 1e-300))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("real seconds");
+    }
+
+    /** 18:12 is 65520, 03:00 is 10800 and 23:00 is 82800 calendar seconds. */
+    @Test
+    void playedSecondsHandlesDayNightAndMidnight() {
+        assertThat(HytaleScale.playedSeconds(65520, 7200, 3456, 1152))
+                .isCloseTo(360, within(1e-9)); // 240 of day + 120 of night
+        assertThat(HytaleScale.playedSeconds(10800, 7200, 3456, 1152))
+                .isCloseTo(264, within(1e-9)); // 216 of night + 48 of day
+        assertThat(HytaleScale.playedSeconds(82800, 7200, 3456, 1152))
+                .isCloseTo(240, within(1e-9)); // 120 before midnight + 120 after
+        assertThat(HytaleScale.playedSeconds(65520, 0, 3456, 1152)).isZero();
+    }
+
+    @Test
+    void playedSecondsIncludesExactBoundariesAndWholeDays() {
+        assertThat(HytaleScale.playedSeconds(17280, 7200, 3456, 1152))
+                .isCloseTo(480, within(1e-9)); // sunrise belongs to daytime
+        assertThat(HytaleScale.playedSeconds(69120, 7200, 3456, 1152))
+                .isCloseTo(240, within(1e-9)); // sunset belongs to night
+        assertThat(HytaleScale.playedSeconds(65520, 86400, 3456, 1152))
+                .isCloseTo(4608, within(1e-9)); // one whole calendar day
+        assertThat(HytaleScale.playedSeconds(65520, 2 * 86400 + 7200, 3456, 1152))
+                .isCloseTo(9576, within(1e-9)); // 2 x 4608 + 360
+        assertThat(HytaleScale.playedSeconds(0, 86400, 3456, 1152)).isCloseTo(4608, within(1e-9));
+    }
+
+    @Test
+    void playedSecondsAgreesWithTheAverageAtEqualPace() {
+        assertThat(HytaleScale.playedSeconds(65520, 7200, 1728, 1152))
+                .isCloseTo(HytaleScale.calendarSeconds(7200, 2880), within(1e-9));
+        assertThat(HytaleScale.playedSeconds(65520, 3 * 86400 + 5000, 1728, 1152))
+                .isCloseTo(HytaleScale.calendarSeconds(3 * 86400 + 5000, 2880), within(1e-9));
+    }
+
+    @Test
+    void playedSecondsRefusesBadNumbers() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.playedSeconds(bad, 7200, 3456, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("time of day")
+                    .hasMessageContaining(String.valueOf(bad));
+            assertThatThrownBy(() -> HytaleScale.playedSeconds(65520, bad, 3456, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("calendar seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.playedSeconds(86400, 7200, 3456, 1152))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("time of day")
+                .hasMessageContaining("86400");
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.playedSeconds(65520, 7200, bad, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("daytime seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+            assertThatThrownBy(() -> HytaleScale.playedSeconds(65520, 7200, 3456, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("nighttime seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.playedSeconds(65520, Double.MAX_VALUE, 3456e3, 1152e3))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("played seconds");
+    }
+
+    @Test
+    void timeAfterIsTheWayBackFromPlayedSeconds() {
+        assertThat(HytaleScale.timeAfter(65520, 360, 3456, 1152))
+                .isCloseTo(7200, within(1e-9)); // 240 played of day + 120 of night
+        assertThat(HytaleScale.timeAfter(65520, 0, 3456, 1152)).isZero();
+    }
+
+    @Test
+    void timeAfterEndsExactlyOnSunriseOrSunsetAndAcrossDays() {
+        assertThat(HytaleScale.timeAfter(65520, 240, 3456, 1152)).isCloseTo(3600, within(1e-9)); // ends at sunset 19:12
+        assertThat(HytaleScale.timeAfter(65520, 1392, 3456, 1152))
+                .isCloseTo(38160, within(1e-9)); // 240 day + 1152 night, ends at sunrise 04:48
+        assertThat(HytaleScale.timeAfter(82800, 696, 3456, 1152)).isCloseTo(20880, within(1e-9)); // 23:00 to sunrise
+        assertThat(HytaleScale.timeAfter(65520, 2 * (3456 + 1152) + 360, 3456, 1152))
+                .isCloseTo(2 * 86400 + 7200, within(1e-9));
+    }
+
+    @Test
+    void timeAndPlayedSecondsGoThereAndBack() {
+        for (double start : new double[] {0, 10800, 17280, 43200, 65520, 69120, 82800}) {
+            for (double calendar : new double[] {0, 1, 7200, 38160, 86400, 180000}) {
+                for (double[] lengths : new double[][] {{1728, 1152}, {3456, 1152}, {1000, 3000}}) {
+                    double played = HytaleScale.playedSeconds(start, calendar, lengths[0], lengths[1]);
+                    double back = HytaleScale.timeAfter(start, played, lengths[0], lengths[1]);
+                    assertThat(back)
+                            .as("start %s, calendar %s, day %s, night %s", start, calendar, lengths[0], lengths[1])
+                            .isCloseTo(calendar, within(calendar * 1e-9 + 1e-9));
+                    assertThat(HytaleScale.playedSeconds(start, back, lengths[0], lengths[1]))
+                            .as("start %s, played %s", start, played)
+                            .isCloseTo(played, within(played * 1e-9 + 1e-9));
+                }
+            }
+        }
+    }
+
+    @Test
+    void noTimeIsExactlyNoTimeFromAnyStart() {
+        for (double start = 0; start < 86400; start += 37.7) {
+            assertThat(HytaleScale.timeAfter(start, 0, 1000, 3001))
+                    .as("start %s", start)
+                    .isZero();
+            assertThat(HytaleScale.playedSeconds(start, 0, 1000, 3001))
+                    .as("start %s", start)
+                    .isZero();
+        }
+    }
+
+    /** At night 34560 calendar seconds last 1152 played seconds, so 30 to 1. */
+    @Test
+    void shortTimesKeepTheirPrecision() {
+        assertThat(HytaleScale.playedSeconds(82800, 3e-6, 3456, 1152)).isCloseTo(1e-7, within(1e-16));
+        assertThat(HytaleScale.timeAfter(82800, 1e-7, 3456, 1152)).isCloseTo(3e-6, within(1e-15));
+    }
+
+    /** The longest walks: just under one day, from beside every edge, with even, uneven and extreme day lengths. */
+    @Test
+    void almostOneDayEndsFromEveryStart() {
+        double almostADay = Math.nextDown(86400.0);
+        for (double[] lengths : new double[][] {
+            {1728, 1152}, {3456, 1152}, {1000, 3001}, {1, 1e17}, {1e17, 1}, {Double.MIN_VALUE, Double.MIN_VALUE}
+        }) {
+            double almostACycle = Math.nextDown(lengths[0] + lengths[1]);
+            for (double edge : new double[] {0, 17280, 43200, 69120, 86400}) {
+                for (double start : new double[] {Math.nextDown(edge), edge, Math.nextUp(edge)}) {
+                    if (start < 0 || start >= 86400) {
+                        continue;
+                    }
+                    assertThatCode(() -> {
+                                HytaleScale.playedSeconds(start, almostADay, lengths[0], lengths[1]);
+                                HytaleScale.timeAfter(start, almostACycle, lengths[0], lengths[1]);
+                            })
+                            .as("start %s, day %s, night %s", start, lengths[0], lengths[1])
+                            .doesNotThrowAnyException();
+                }
+            }
+        }
+    }
+
+    /** Rounding makes these two walks cross 5 and 6 stretches instead of 4. */
+    @Test
+    void roundingNeverStopsTheWalk() {
+        assertThatCode(() -> assertThat(HytaleScale.timeAfter(
+                                17279.99999999999, 109320.93510686593, 90903.96367423366, 18416.97143263228))
+                        .isCloseTo(86400, within(1e-6)))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> HytaleScale.timeAfter(
+                        82954.1627018621, 5.931240620453415e-196, 5.931240620453415e-196, 7.75498418330321e-212))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void dayAndNightTooLongTogetherAreRefused() {
+        assertThatThrownBy(() -> HytaleScale.playedSeconds(0, 1, Double.MAX_VALUE, Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("daytime and nighttime seconds");
+        assertThatThrownBy(() -> HytaleScale.timeAfter(0, 1, Double.MAX_VALUE, Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("daytime and nighttime seconds");
+    }
+
+    @Test
+    void timeAfterRefusesBadNumbers() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.timeAfter(bad, 360, 3456, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("time of day")
+                    .hasMessageContaining(String.valueOf(bad));
+            assertThatThrownBy(() -> HytaleScale.timeAfter(65520, bad, 3456, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("played seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.timeAfter(86400, 360, 3456, 1152))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("time of day")
+                .hasMessageContaining("86400");
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.timeAfter(65520, 360, bad, 1152))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("daytime seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+            assertThatThrownBy(() -> HytaleScale.timeAfter(65520, 360, 3456, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("nighttime seconds")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.timeAfter(65520, Double.MAX_VALUE, 3456, 1152))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("calendar seconds");
+    }
+
+    @Test
+    void realGravityIsTheWayBackFromGroundGravity() {
+        assertThat(HytaleScale.realGravity(32)).isCloseTo(9.80665, within(1e-9));
+        assertThat(HytaleScale.realGravity(0)).isZero();
+        assertThat(HytaleScale.realGravity(12.1059)).isCloseTo(3.71, within(0.001)); // Mars
+        for (double real : new double[] {0, 1.62, 3.71, 9.80665}) {
+            assertThat(HytaleScale.realGravity(HytaleScale.fallAcceleration(real)))
+                    .as("real gravity %s", real)
+                    .isCloseTo(real, within(real * 1e-9 + 1e-9));
+        }
+        for (double blocks : new double[] {0, 5.2862, 12.1059, 32, 1000}) {
+            assertThat(HytaleScale.fallAcceleration(HytaleScale.realGravity(blocks)))
+                    .as("blocks %s", blocks)
+                    .isCloseTo(blocks, within(blocks * 1e-9 + 1e-9));
+        }
+    }
+
+    @Test
+    void realGravityRefusesBadNumbers() {
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> HytaleScale.realGravity(bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("blocks")
+                    .hasMessageContaining(String.valueOf(bad));
+        }
+        assertThatThrownBy(() -> HytaleScale.realGravity(Double.MAX_VALUE))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("real gravity");
+    }
 }
