@@ -9,7 +9,8 @@ import net.ofatech.sciencecore.domain.guard.Guard;
  * level, neper, bel"), which defines {@code LF = 20 lg(F/F0) dB} for a field quantity and
  * gives {@code 20 microPascal} as the reference pressure {@code p0} for sound pressure.
  * This is the sound-pressure level of a sound wave, not the volume of Hytale's sound
- * files; we do not know that number's unit, so never pass it in.
+ * files: that is a change in decibels, not a level, so never pass it in. See
+ * {@link HytaleScale#soundPressureRatio(double)}.
  *
  * @since API 1.0.0
  */

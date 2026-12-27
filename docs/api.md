@@ -279,10 +279,11 @@ Energy density and pressure stay apart, even though J/m³ and Pa have the same d
 tension, force per length and energy per area, and of kinematic viscosity and thermal diffusivity. Conversions refuse
 results too large to store as a finite number.
 
-`sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: nobody has
-confirmed the unit of that number, so never pass it in. A pressure of 0 has no level and is refused; a level below 0 is
-fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective concentration of the acid,
-which is close to the real one only in thin solutions. Hytale uses neither measure: both scales are ours.
+`sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: that is a
+change in decibels, not a level, so never pass it in (see Hytale's scale below). A pressure of 0 has no level and is
+refused; a level below 0 is fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective
+concentration of the acid, which is close to the real one only in thin solutions. Hytale uses neither measure: both
+scales are ours.
 
 `sound().sum` gives the level of several sounds together. Levels are never added as plain numbers: two equal levels give about
 3.01 dB more. Silence has no level, so an empty list is refused. A source that is silent is left out, never passed as 0,
@@ -678,6 +679,15 @@ These calls cover the places where Hytale's scale differs:
 - `ticks(seconds, rate)` gives whole server steps, rounded up, so a time above 0 is at least 1 step.
   `tickSeconds(ticks, rate)` is the way back. Pass the world's own rate, `world.getTps()`. On a slow server steps come
   later than planned, so count seconds unless you must count steps.
+- `liquidVolume(level, maxLevel)` gives the liquid in one block in m³, as its level divided by that liquid's own highest
+  level (`Fluid.getMaxFluidLevel()`). Flowing water at level 4 of 8 is 0.5 m³, 500 L; a source is a full block, 1,000 L.
+  `liquidLevel(volume, maxLevel)` is the way back. It does not round, and Hytale has only whole levels, so you decide
+  what happens to the rest. That a full block of liquid is 1 m³ is our scale.
+- `soundPressureRatio(volume)` turns the `Volume` of a Hytale sound file, a change in decibels, into how many times the
+  recording's sound pressure it gives: about +6 doubles it, and -100 or below is silence, as in Hytale.
+  `soundVolume(ratio)` is the way back. It does not say how loud a sound is.
+- `frequencyRatio(pitch)` turns the `Pitch` of a sound file, a change in semitones, into how many times the frequency:
+  +12 doubles it. `soundPitch(ratio)` is the way back.
 
 Steps and the calendar are different clocks. ScienceCore cannot see a paused calendar: check
 `world.getWorldConfig().isGameTimePaused()` first, because while it is paused the later time never comes. These calls

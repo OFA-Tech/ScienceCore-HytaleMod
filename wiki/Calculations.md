@@ -270,10 +270,11 @@ Energy density and pressure stay apart, even though J/m³ and Pa have the same d
 tension, force per length and energy per area, and of kinematic viscosity and thermal diffusivity. Conversions refuse
 results too large to store as a finite number.
 
-`sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: nobody has
-confirmed the unit of that number, so never pass it in. A pressure of 0 has no level and is refused; a level below 0 is
-fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective concentration of the acid,
-which is close to the real one only in thin solutions. Hytale uses neither measure: both scales are ours.
+`sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: that is a
+change in decibels, not a level, so never pass it in (see Hytale's scale below). A pressure of 0 has no level and is
+refused; a level below 0 is fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective
+concentration of the acid, which is close to the real one only in thin solutions. Hytale uses neither measure: both
+scales are ours.
 
 `sound().sum` gives the level of several sounds together. Levels are never added as plain numbers: two equal levels give about
 3.01 dB more. Silence has no level, so an empty list is refused. A source that is silent is left out, never passed as 0,
@@ -326,6 +327,17 @@ Three things do not follow the plain rule:
 Server steps are a different clock from the calendar. `HytaleScale.ticks(seconds, rate)` counts whole steps, rounded up,
 so a time above 0 is at least 1 step, and `tickSeconds(ticks, rate)` is the way back. Pass the world's own rate,
 `world.getTps()`. On a slow server steps come later than planned, so count seconds unless you must count steps.
+
+Three of Hytale's own numbers have calls too, each with a way back:
+
+| Hytale's number | Call | Way back | Example |
+|---|---|---|---|
+| Level of a liquid | `liquidVolume(level, maxLevel)`, in m³ | `liquidLevel(volume, maxLevel)`, not rounded | Flowing water at 4 of 8 is 0.5 m³, 500 L. A source is a full block |
+| `Volume` of a sound file | `soundPressureRatio(volume)` | `soundVolume(ratio)` | About +6 doubles the sound pressure. -100 or below is silence |
+| `Pitch` of a sound file | `frequencyRatio(pitch)` | `soundPitch(ratio)` | +12 doubles the frequency |
+
+`maxLevel` is that liquid's own highest level. That a full block of liquid is 1 m³ is our scale. The volume of a sound file
+is a change in decibels, so it does not say how loud the sound is.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. NASA does not endorse
 ScienceCore.

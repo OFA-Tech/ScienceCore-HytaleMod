@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.science.HytaleScale.Basis;
 import net.ofatech.sciencecore.domain.science.Unit.Quantity;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -659,5 +660,111 @@ class HytaleScaleTest {
         assertThatThrownBy(() -> HytaleScale.realGravity(Double.MAX_VALUE))
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("real gravity");
+    }
+
+    @Test
+    void liquidVolumeIsTheShareOfTheLiquidsOwnHighestLevel() {
+        assertThat(HytaleScale.liquidVolume(4, 8)).isEqualTo(0.5);
+        assertThat(HytaleScale.liquidVolume(1, 8)).isEqualTo(0.125);
+        assertThat(HytaleScale.liquidVolume(8, 8)).isEqualTo(1);
+        assertThat(HytaleScale.liquidVolume(1, 1)).isEqualTo(1); // a source is a full block
+        assertThat(HytaleScale.liquidVolume(0, 8)).isZero();
+        assertThat(HytaleScale.toReal(Unit.LITRE, HytaleScale.liquidVolume(4, 8)))
+                .isCloseTo(500, within(1e-9));
+    }
+
+    @Test
+    void liquidLevelIsTheWayBackAndIsNotRounded() {
+        assertThatCode(() -> HytaleScale.liquidLevel(0, 8)).doesNotThrowAnyException();
+        assertThat(HytaleScale.liquidLevel(0.5, 8)).isEqualTo(4);
+        assertThat(HytaleScale.liquidLevel(1, 1)).isEqualTo(1);
+        assertThat(HytaleScale.liquidLevel(0.3, 8)).isCloseTo(2.4, within(1e-12));
+        assertThat(Double.doubleToRawLongBits(HytaleScale.liquidLevel(-0.0, 8))).isZero();
+        for (int max : new int[] {1, 3, 8, 100}) {
+            for (int level = 0; level <= max; level++) {
+                assertThat(HytaleScale.liquidLevel(HytaleScale.liquidVolume(level, max), max))
+                        .as("level %d of %d", level, max)
+                        .isCloseTo(level, within(1e-9));
+            }
+        }
+    }
+
+    @Test
+    void liquidRefusesWhatCannotBe() {
+        refuses("level must be 0 or more", () -> HytaleScale.liquidVolume(-1, 8));
+        refuses("level must be at most 8", () -> HytaleScale.liquidVolume(9, 8));
+        for (int bad : new int[] {0, -1}) {
+            refuses("max level must be above 0", () -> HytaleScale.liquidVolume(0, bad));
+            refuses("max level must be above 0", () -> HytaleScale.liquidLevel(0, bad));
+        }
+        for (double bad : new double[] {-0.1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("volume must", () -> HytaleScale.liquidLevel(bad, 8));
+        }
+        refuses("volume must be at most 1", () -> HytaleScale.liquidLevel(Math.nextUp(1.0), 8));
+    }
+
+    /** By hand: 20 dB is ten times the pressure, and twice is 20 x lg 2 = 6.020599913 dB. */
+    @Test
+    void soundVolumeIsAChangeInSoundPressure() {
+        assertThat(HytaleScale.soundPressureRatio(0)).isEqualTo(1);
+        assertThat(HytaleScale.soundPressureRatio(20)).isCloseTo(10, within(1e-12));
+        assertThat(HytaleScale.soundPressureRatio(-20)).isCloseTo(0.1, within(1e-12));
+        assertThat(HytaleScale.soundPressureRatio(6.020599913279624)).isCloseTo(2, within(1e-12));
+        assertThat(HytaleScale.soundVolume(10)).isCloseTo(20, within(1e-12));
+        assertThat(HytaleScale.soundVolume(2)).isCloseTo(6.020599913279624, within(1e-12));
+        assertThat(HytaleScale.soundVolume(1)).isZero();
+    }
+
+    @Test
+    void soundVolumeOfMinusOneHundredIsSilenceAsInHytale() {
+        assertThat(HytaleScale.soundPressureRatio(-100)).isZero();
+        assertThat(HytaleScale.soundPressureRatio(-250)).isZero();
+        assertThat(HytaleScale.soundPressureRatio(-99.9)).isCloseTo(1.0115794542598986e-5, within(1e-15));
+        assertThat(HytaleScale.soundVolume(0)).isEqualTo(-100);
+        assertThat(HytaleScale.soundVolume(1e-9)).isEqualTo(-100);
+        assertThat(HytaleScale.soundVolume(1e-4)).isCloseTo(-80, within(1e-9));
+    }
+
+    @Test
+    void soundPitchIsAChangeInFrequency() {
+        assertThat(HytaleScale.frequencyRatio(0)).isEqualTo(1);
+        assertThat(HytaleScale.frequencyRatio(12)).isCloseTo(2, within(1e-12));
+        assertThat(HytaleScale.frequencyRatio(-12)).isCloseTo(0.5, within(1e-12));
+        assertThat(HytaleScale.frequencyRatio(6)).isCloseTo(Math.sqrt(2), within(1e-12));
+        assertThat(HytaleScale.soundPitch(2)).isCloseTo(12, within(1e-12));
+        assertThat(HytaleScale.soundPitch(0.25)).isCloseTo(-24, within(1e-12));
+        assertThat(HytaleScale.soundPitch(1)).isZero();
+    }
+
+    @Test
+    void soundVolumeAndPitchGoThereAndBack() {
+        for (double value : new double[] {-60, -12, -0.5, 0, 3.3, 10, 12}) {
+            assertThat(HytaleScale.soundVolume(HytaleScale.soundPressureRatio(value)))
+                    .as("volume %s", value)
+                    .isCloseTo(value, within(1e-9));
+            assertThat(HytaleScale.soundPitch(HytaleScale.frequencyRatio(value)))
+                    .as("pitch %s", value)
+                    .isCloseTo(value, within(1e-9));
+        }
+    }
+
+    @Test
+    void soundVolumeAndPitchRefuseBadNumbers() {
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            refuses("volume must", () -> HytaleScale.soundPressureRatio(bad));
+            refuses("pitch must", () -> HytaleScale.frequencyRatio(bad));
+            refuses("pressure ratio must", () -> HytaleScale.soundVolume(bad));
+            refuses("frequency ratio must", () -> HytaleScale.soundPitch(bad));
+        }
+        refuses("pressure ratio must be 0 or more", () -> HytaleScale.soundVolume(-1));
+        refuses("frequency ratio must be above 0", () -> HytaleScale.soundPitch(0));
+        refuses("frequency ratio must be above 0", () -> HytaleScale.soundPitch(-1));
+        refuses("pressure ratio must be a finite number", () -> HytaleScale.soundPressureRatio(1e5));
+        refuses("frequency ratio must be a finite number", () -> HytaleScale.frequencyRatio(1e5));
+        refuses("frequency ratio must be above 0", () -> HytaleScale.frequencyRatio(-1e5));
+    }
+
+    private static void refuses(String message, ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(message);
     }
 }

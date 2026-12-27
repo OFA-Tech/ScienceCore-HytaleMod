@@ -28,6 +28,9 @@ public final class HytaleScale {
     /** Hytale's own limits for TickingThread.setTps. */
     private static final int MAX_TICKS_PER_SECOND = 2048;
 
+    /** dB: Hytale plays nothing at this volume or below (AudioUtil). */
+    private static final double SILENCE = -100;
+
     /** 2 to the 63rd: from here up a number does not fit in a long. */
     private static final double LONG_LIMIT = 0x1.0p63;
 
@@ -334,6 +337,95 @@ public final class HytaleScale {
     public static double realGravity(double blocks) {
         return Guard.finite(
                 Guard.zeroOrMore(blocks, "blocks") * Constants.STANDARD_GRAVITY / HYTALE_GRAVITY, "real gravity");
+    }
+
+    /**
+     * Volume of the liquid in one block: its level divided by that liquid's own highest level, of a block of 1 m3
+     * (1,000 L). Hytale's flowing water has a highest level of 8, so level 4 is 500 L; a source has 1 of 1, a full
+     * block. That a full block of liquid is 1 m3 is our scale. Hytale divides the same way for boats (0.8.3).
+     *
+     * @param level the liquid's level in the block, 0 to {@code maxLevel}; 0 is no liquid
+     * @param maxLevel that liquid's own highest level ({@code Fluid.getMaxFluidLevel()}), above 0
+     * @return m3, 0 to 1
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if either number is outside its range
+     */
+    public static double liquidVolume(int level, int maxLevel) {
+        Guard.aboveZero(maxLevel, "max level");
+        Guard.zeroOrMore(level, "level");
+        Guard.atMost(level, maxLevel, "level");
+        return level / (double) maxLevel;
+    }
+
+    /**
+     * Level of a volume of liquid in one block, the way back from {@link #liquidVolume(int, int)}. It is not rounded:
+     * Hytale has only whole levels, and the caller decides what happens to the rest.
+     *
+     * @param volume m3, 0 to 1
+     * @param maxLevel that liquid's own highest level ({@code Fluid.getMaxFluidLevel()}), above 0
+     * @return the level, 0 to {@code maxLevel}, not rounded
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if either number is not finite, or outside its
+     *     range
+     */
+    public static double liquidLevel(double volume, int maxLevel) {
+        Guard.aboveZero(maxLevel, "max level");
+        Guard.zeroOrMore(volume, "volume");
+        Guard.atMost(volume, 1, "volume");
+        return volume * maxLevel + 0.0; // + 0.0 turns -0 into 0
+    }
+
+    /**
+     * How many times the sound pressure of the recording a {@code Volume} in Hytale's sound files gives:
+     * {@code 10^(volume / 20)}, so 0 changes nothing and about +6 doubles it. The volume is a change in decibels, not
+     * how loud the sound is, so never pass it to {@link Sound}. As in Hytale (0.8.3, {@code AudioUtil}), -100 and
+     * below is silence. Source of the formula: NIST Special Publication 811, section 8.7.
+     *
+     * @param volume a change in dB, below 0 for quieter
+     * @return times the recording's sound pressure, 0 for silence
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the volume or the result is not finite
+     */
+    public static double soundPressureRatio(double volume) {
+        if (Guard.finite(volume, "volume") <= SILENCE) {
+            return 0;
+        }
+        return Guard.finite(Math.pow(10, volume / 20), "pressure ratio");
+    }
+
+    /**
+     * The {@code Volume} for Hytale's sound files that makes the sound pressure {@code ratio} times as high, the way
+     * back from {@link #soundPressureRatio(double)}. Sound files take -100 to 10.
+     *
+     * @param ratio times the recording's sound pressure, 0 or more
+     * @return a change in dB, never below -100, which is silence
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the ratio is not finite or below 0
+     */
+    public static double soundVolume(double ratio) {
+        return Math.max(SILENCE, 20 * Math.log10(Guard.zeroOrMore(ratio, "pressure ratio")));
+    }
+
+    /**
+     * How many times the frequency of the recording a {@code Pitch} in Hytale's sound files gives:
+     * {@code 2^(pitch / 12)}. The pitch is a change in semitones, so 12 doubles the frequency. Source: Hytale's own
+     * conversion (0.8.3, {@code AudioUtil}).
+     *
+     * @param pitch a change in semitones, below 0 for lower
+     * @return times the recording's frequency, above 0
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the pitch is not finite, or the result is not
+     *     finite or too small to store
+     */
+    public static double frequencyRatio(double pitch) {
+        return Guard.aboveZero(Math.pow(2, Guard.finite(pitch, "pitch") / 12), "frequency ratio");
+    }
+
+    /**
+     * The {@code Pitch} for Hytale's sound files that makes the frequency {@code ratio} times as high, the way back
+     * from {@link #frequencyRatio(double)}. Sound files take -12 to 12.
+     *
+     * @param ratio times the recording's frequency, above 0
+     * @return a change in semitones
+     * @throws net.ofatech.sciencecore.domain.guard.DomainException if the ratio is not finite, or not above 0
+     */
+    public static double soundPitch(double ratio) {
+        return 12 * Math.log(Guard.aboveZero(ratio, "frequency ratio")) / Math.log(2);
     }
 
     private static void checkRate(int rate) {

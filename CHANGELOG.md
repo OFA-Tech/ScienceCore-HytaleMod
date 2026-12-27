@@ -38,6 +38,9 @@
 - More of Hytale's clocks in `HytaleScale`: seconds to whole server steps and back (`ticks`, `tickSeconds`), waiting times
   when day and night run at different paces (`playedSeconds`, `timeAfter`), and the ways back from the calendar and from
   ground gravity (`realSeconds`, `realGravity`).
+- Three more of Hytale's numbers in `HytaleScale`, both ways: the level of a liquid as a volume (`liquidVolume`,
+  `liquidLevel`), and the volume and pitch of sound files as changes in sound pressure (`soundPressureRatio`,
+  `soundVolume`) and frequency (`frequencyRatio`, `soundPitch`).
 - Drag force and terminal speed in `calculations().fluids()`. Pass gravity to get the terminal speed in the real or
   Hytale scale. The formula models a body falling through still air.
 - SI calculations for motion, force and energy in `motion()`, `force()` and `energy()`, including throws without air,
