@@ -282,3 +282,28 @@ Source: U.S. Geological Survey, National Field Manual, Book 9, chapter A6, secti
 page 3, https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf. Read on 2026-12-26.
 It defines `pH = -log10 [H]` and `H+ = 10^-pH` in moles per liter, for the effective concentration (activity).
 The U.S. Geological Survey does not endorse ScienceCore.
+
+NIST: light speed and clocks
+----------------------------
+
+Source: Neil Ashby and Marc Weiss, Global Position System Receivers and Relativity, NIST Technical Note 1385,
+National Institute of Standards and Technology, March 1999,
+https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf. Read on 2026-12-27.
+PDF page 9 for the constant speed of light; PDF page 14 for the slowing of a moving clock (equation 2); PDF page 50 for the
+effect of gravity on a clock (equation D.14). Formulas only. NIST does not endorse ScienceCore.
+
+Albert Einstein: relativity
+---------------------------
+
+Source: Albert Einstein, Relativity: The Special and General Theory, translated by Robert W. Lawson, Henry Holt and
+Company, New York, copyright 1920, this copy printed 1921, https://archive.org/details/cu31924011804774.
+Read on 2026-12-27. Page 42 for length, page 44 for time, page 46 equation B for adding speeds and page 53 for energy, from
+which ScienceCore subtracts the energy at rest. Formulas only; none of the book's text is copied.
+
+NASA Glenn Research Center: speed of sound
+------------------------------------------
+
+Source: NASA Glenn Research Center, "Speed of Sound Interactive",
+https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/. Read on 2026-12-27.
+The page gives the speed of sound as sqrt(gamma R T), where R is the universal gas constant divided by the molecular
+weight, so the molar form is sqrt(gamma R_molar T / M). NASA Glenn does not endorse ScienceCore.

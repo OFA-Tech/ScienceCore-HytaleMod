@@ -40,6 +40,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `sound().level` | Level in decibels of a sound pressure |
 | `sound().sum` | Level in decibels of several sounds together |
 | `sound().atDistance` | Sound level at another distance from a small source |
+| `sound().speedInGas` | Speed of sound in an ideal gas, in m/s |
 | `acidity().concentration` | Hydrogen-ion concentration for a pH |
 | `acidity().ph` | pH of a hydrogen-ion concentration |
 | `fluids().drag` | Drag force in newtons; 0 if any input is 0 |
@@ -81,9 +82,21 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `turning().spinForGravity` | Turning speed for the wanted acceleration at the rim, radius measured to the feet |
 | `turning().torque` | Moment of a force at right angles to its lever arm |
 | `turning().turningEnergy` | Energy of a turning body from its moment of inertia |
+| `relativity().lightTime` | Light's travel time across a distance in empty space |
+| `relativity().shareOfLight` | Speed as a share of light speed, below 1 |
+| `relativity().timeFactor` | Time dilation factor, 1 at rest and growing near light speed |
+| `relativity().gravityTimeShift` | Fraction a higher clock runs faster, weak gravity such as planets only |
+| `relativity().shorterLength` | Length contraction at speed |
+| `relativity().kineticEnergy` | Kinetic energy near light speed, energy at rest left out |
+| `relativity().addSpeeds` | Combined speed on one line, up to and including light speed |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
 apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.
+
+`relativity()` is for speeds near light speed, exactly 299 792 458 m/s; `energy().kinetic` and `motion().addSpeeds` stay
+the ones for ordinary speeds. Speeds at or above light speed are refused, except that `relativity().addSpeeds` may take
+and return light speed itself. Light speed plus its exact opposite is refused, because 0 / 0 has no answer. None of the
+`relativity()` calls changes the game.
 
 A level throw (angle 0) gives a flight time and range of 0, because both are for landing at launch height. To throw from a
 height, use `throwPosition` and `throwHeight`.
@@ -103,7 +116,7 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Pressure: `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY`, `INCH_OF_MERCURY`
 - Energy: `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`, `MEGAJOULE`, `ELECTRONVOLT`
 - Power: `WATT`, `KILOWATT`, `HORSEPOWER`, `MEGAWATT`, `METRIC_HORSEPOWER`
-- Length: `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC`
+- Length: `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `LIGHT_SECOND`, `LIGHT_MINUTE`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC`
 - Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON`
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`, `MILLISECOND`, `YEAR`
 - Radiation: `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate
@@ -119,7 +132,7 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Heat to warm, melt or boil each kilogram: `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND`. J/kg, like the gray, but never the same as one
 - Area: `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT`
 - Volume: `CUBIC_METRE`, `LITRE`, `MILLILITRE`, `US_GALLON`, `UK_GALLON`, `CUBIC_FOOT`, `BARREL`. It never converts to mass
-- Speed: `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT`
+- Speed: `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT`, `LIGHT_SPEED` exactly 299 792 458 m/s
 - Acceleration: `METRE_PER_SECOND_SQUARED`, `STANDARD_GRAVITY`. Its symbol is `gₙ`, not the gram's `g`
 - Density: `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT`, `GRAM_PER_LITRE`
 - Volume flow: `CUBIC_METRE_PER_SECOND`, `LITRE_PER_SECOND`, `LITRE_PER_MINUTE`, `CUBIC_FOOT_PER_MINUTE`

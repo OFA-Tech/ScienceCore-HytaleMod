@@ -35,9 +35,9 @@ import org.junit.jupiter.api.Test;
 class DocsTest extends RuntimeTestBase {
 
     /** How the code names a source: a publisher or author with a title in quotes, or one of these by name. */
-    private static final Pattern SOURCE =
-            Pattern.compile("(?:NASA|USGS|OSHA|CDC|DOE|Millikan and Gale|Millikan)[^\".]*\"([^\"]+)\""
-                    + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
+    private static final Pattern SOURCE = Pattern.compile(
+            "(?:NASA|USGS|OSHA|CDC|DOE|Millikan and Gale|Millikan|Einstein)[^\".]*\"([^\"]+)\""
+                    + "|NIST Special Publication \\d+|NIST Technical Note \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
 
     private static final Path CODE = Path.of("src/main/java/net/ofatech/sciencecore");
     private static final Path HYTALE = CODE.resolve("infrastructure/platforms/hytale");
@@ -140,7 +140,10 @@ class DocsTest extends RuntimeTestBase {
                         "The Rotating Earth",
                         "Accelerated Frames of Reference: Inertial Forces",
                         "Artificial Gravity in Mars Orbit for Crew Acclimation",
-                        "Mechanics, Molecular Physics and Heat");
+                        "Mechanics, Molecular Physics and Heat",
+                        "Relativity: The Special and General Theory",
+                        "NIST Technical Note 1385",
+                        "Speed of Sound Interactive");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 

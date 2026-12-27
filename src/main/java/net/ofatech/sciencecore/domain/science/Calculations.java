@@ -23,6 +23,7 @@ public final class Calculations {
     private final Force force = new Force();
     private final Energy energy = new Energy();
     private final Turning turning = new Turning();
+    private final Relativity relativity = new Relativity();
 
     private Calculations() {}
 
@@ -80,5 +81,9 @@ public final class Calculations {
 
     public Turning turning() {
         return turning;
+    }
+
+    public Relativity relativity() {
+        return relativity;
     }
 }

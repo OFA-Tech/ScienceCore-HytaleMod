@@ -173,7 +173,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 ```
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
-`acidity()`, `fluids()`, `motion()`, `force()`, `energy()` and `turning()` hold the formulas. Each
+`acidity()`, `fluids()`, `motion()`, `force()`, `energy()`, `turning()` and `relativity()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -186,7 +186,7 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Pressure | `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY`, `INCH_OF_MERCURY` |
 | Energy | `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`, `MEGAJOULE`, `ELECTRONVOLT` |
 | Power | `WATT`, `KILOWATT`, `HORSEPOWER`, `MEGAWATT`, `METRIC_HORSEPOWER` |
-| Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC` |
+| Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `LIGHT_SECOND`, `LIGHT_MINUTE`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC` |
 | Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON` |
 | Time | `SECOND`, `MINUTE`, `HOUR`, `DAY`, `MILLISECOND`, `YEAR` (365 days) |
 | Radiation | `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate |
@@ -202,7 +202,7 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Heat per kilogram | `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND` — J/kg, like the gray, but never the same as one |
 | Area | `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT` |
 | Volume | `CUBIC_METRE`, `LITRE`, `MILLILITRE`, `US_GALLON`, `UK_GALLON`, `CUBIC_FOOT`, `BARREL` |
-| Speed | `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT` |
+| Speed | `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT`, `LIGHT_SPEED` |
 | Acceleration | `METRE_PER_SECOND_SQUARED`, `STANDARD_GRAVITY`; its symbol is `gₙ`, not the gram's `g` |
 | Density | `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT`, `GRAM_PER_LITRE` |
 | Volume flow | `CUBIC_METRE_PER_SECOND`, `LITRE_PER_SECOND`, `LITRE_PER_MINUTE`, `CUBIC_FOOT_PER_MINUTE` |
@@ -389,6 +389,27 @@ separate centrifugal call because it would be the same number twice. The two cen
 
 Nothing in these calls changes the game.
 
+#### Relativity
+
+Relativistic effects in SI units. Light speed is always `Constants.LIGHT_SPEED`, exactly
+299 792 458 m/s. `Unit` has it as `LIGHT_SPEED`, with `LIGHT_SECOND` and `LIGHT_MINUTE`; the symbols `ls` and `lmin` are ours.
+Inputs are sizes unless a speed is on one line, where it may be negative. Speeds at or above light speed are refused
+except `relativity().addSpeeds`, which may take and return light speed exactly. These calls do not change the game.
+
+| Relativity call | Result |
+|---|---|
+| `relativity().lightTime(distance)` | Light's travel time in s across the distance in empty space. |
+| `relativity().shareOfLight(speed)` | Share of light speed, from 0 up to but not including 1. |
+| `relativity().timeFactor(speed)` | Time factor 1 / sqrt(1 - share squared), 1 at rest, growing towards infinity near light speed. |
+| `relativity().gravityTimeShift(gravity, height)` | Share by which a clock higher up runs faster, for weak and steady gravity such as near a planet's ground, never black holes. |
+| `relativity().shorterLength(length, speed)` | Length in m along the movement, at most the length at rest. |
+| `relativity().kineticEnergy(mass, speed)` | Kinetic energy in J near light speed, with the energy at rest left out. `energy().kinetic` stays the one for ordinary speeds. |
+| `relativity().addSpeeds(firstSpeed, secondSpeed)` | Combined speed in m/s on one line, never beyond light speed. Light speed plus its exact opposite is refused: 0 / 0 has no answer. |
+
+`relativity().kineticEnergy` agrees with `energy().kinetic` at tiny speeds such as 7 m/s, because the formula is
+worked out as mass times speed squared times factor squared divided by (factor plus 1). Subtracting 1 from the factor
+instead gives a badly rounded answer at such speeds. ScienceCore wrote the implementation.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -493,6 +514,9 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
+| NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |
+| Relativity: The Special and General Theory, Albert Einstein, translated by Robert W. Lawson (Henry Holt and Company, copyright 1920, printed 1921) | https://archive.org/details/cu31924011804774 | 2026-12-27 |
+| Speed of Sound Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/ | 2026-12-27 |
 | Motion in a Circle, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Scircul.htm | 2026-12-27 |
 | The Rotating Earth, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm | 2026-12-27 |
 | Accelerated Frames of Reference: Inertial Forces, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sframes2.htm | 2026-12-27 |

@@ -44,6 +44,13 @@
   stopping forces, head-on collisions, friction and simple machines.
 - SI turning calculations in `turning()`: rim speed, centripetal acceleration and force, Coriolis force, spin for
   gravity, torque and turning energy. Nothing in them changes the game.
+- Light speed units in `Unit`: `LIGHT_SPEED`, `LIGHT_SECOND` and `LIGHT_MINUTE`, exactly from
+  `Constants.LIGHT_SPEED` (299 792 458 m/s). The symbols `ls` and `lmin` are ours.
+- SI relativity calculations in `relativity()`: light's travel time, share of light speed, the time-dilation factor,
+  the weak-gravity clock shift, length contraction, kinetic energy near light speed and adding speeds on one line.
+  `energy().kinetic` stays the one for ordinary speeds. Nothing in them changes the game.
+- Speed of sound in an ideal gas (`sound().speedInGas`) from the heat ratio, the molar gas constant, the temperature
+  and the molar mass. Nothing in it changes the game.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the

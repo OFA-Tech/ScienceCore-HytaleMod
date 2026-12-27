@@ -89,4 +89,28 @@ public final class Sound {
         Guard.aboveZero(distance, "distance");
         return level + 20 * (Math.log10(measuredAt) - Math.log10(distance));
     }
+
+    /**
+     * Speed of sound in an ideal gas: the square root of the heat ratio times the molar gas constant times the
+     * temperature divided by the molar mass. NASA Glenn prints the speed of sound as the square root of gamma times
+     * the gas constant times the temperature, where that gas constant is the universal gas constant divided by the
+     * molecular weight, so the molar form divides by the molar mass.
+     * Source: NASA Glenn Research Center, "Speed of Sound Interactive".
+     *
+     * @param heatRatio ratio of specific heats, 1 or more
+     * @param molarMass kg/mol, above 0
+     * @param temperature K, above 0
+     * @return m/s
+     */
+    public double speedInGas(double heatRatio, double molarMass, double temperature) {
+        Guard.finite(heatRatio, "heat ratio");
+        if (heatRatio < 1) {
+            throw new DomainException("heat ratio must be 1 or more, not " + heatRatio);
+        }
+        Guard.aboveZero(molarMass, "molar mass");
+        Guard.aboveZero(temperature, "temperature");
+        return Guard.finite(
+                Math.sqrt(heatRatio) * Math.sqrt(Constants.GAS) * (Math.sqrt(temperature) / Math.sqrt(molarMass)),
+                "speed of sound");
+    }
 }

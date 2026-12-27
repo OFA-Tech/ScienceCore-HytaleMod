@@ -1,11 +1,14 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.offset;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.Arrays;
 import net.ofatech.sciencecore.domain.guard.DomainException;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 class SoundAndAcidityTest {
@@ -59,6 +62,60 @@ class SoundAndAcidityTest {
         double[] levels = new double[10];
         Arrays.fill(levels, 50);
         assertThat(sound.sum(levels)).isCloseTo(60, within(1e-9));
+    }
+
+    @Test
+    void speedInGasIsSqrtHeatRatioTimesGasConstantTimesTemperatureOverMolarMass() {
+        // gamma = 1, R = GAS, T = GAS, M = 1 kg/mol gives sqrt(GAS * GAS) = GAS
+        assertThat(sound.speedInGas(1, 1, Constants.GAS)).isCloseTo(Constants.GAS, offset(1e-12));
+        // gamma = 1, R = GAS, T = 1, M = 1 gives sqrt(GAS)
+        assertThat(sound.speedInGas(1, 1, 1)).isCloseTo(Math.sqrt(Constants.GAS), offset(1e-12));
+    }
+
+    @Test
+    void speedInGasFollowsHeatRatioMolarMassAndTemperature() {
+        assertThat(sound.speedInGas(1.4, 0.029, 300)).isCloseTo(347.010598051, within(1e-6));
+        assertThat(sound.speedInGas(1.4, 0.116, 300)).isCloseTo(173.505299025, within(1e-6));
+        assertThat(sound.speedInGas(1.4, 0.029, 1200)).isCloseTo(694.021196101, within(1e-6));
+        assertThat(sound.speedInGas(5.6, 0.029, 300)).isCloseTo(694.021196101, within(1e-6));
+    }
+
+    @Test
+    void speedInGasDoesNotOverflowOnTheWay() {
+        assertThatCode(() -> {
+                    assertThat(sound.speedInGas(1, 1e308, 1e308)).isCloseTo(Math.sqrt(Constants.GAS), within(1e-12));
+                    assertThat(sound.speedInGas(1e308, 1e308, 1)).isCloseTo(Math.sqrt(Constants.GAS), within(1e-12));
+                })
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void speedInGasRefusesAnInfiniteResult() {
+        refuses("speed of sound", () -> sound.speedInGas(Double.MAX_VALUE, 1, Double.MAX_VALUE));
+    }
+
+    @Test
+    void speedInGasRefusesBadInputs() {
+        for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> sound.speedInGas(bad, 1, 1))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("heat ratio ");
+            assertThatThrownBy(() -> sound.speedInGas(1, bad, 1))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("molar mass ");
+            assertThatThrownBy(() -> sound.speedInGas(1, 1, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("temperature ");
+        }
+        assertThatThrownBy(() -> sound.speedInGas(0.5, 1, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("heat ratio ");
+        assertThatThrownBy(() -> sound.speedInGas(1, 0, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("molar mass ");
+        assertThatThrownBy(() -> sound.speedInGas(1, 1, 0))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("temperature ");
     }
 
     @Test
@@ -272,5 +329,9 @@ class SoundAndAcidityTest {
         assertThatThrownBy(() -> acidity.ph(Double.MIN_VALUE)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> acidity.concentration(1e6)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> acidity.concentration(-1e6)).isInstanceOf(DomainException.class);
+    }
+
+    private static void refuses(String name, ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(name + " ");
     }
 }

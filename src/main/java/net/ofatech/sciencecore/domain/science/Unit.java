@@ -46,6 +46,10 @@ public enum Unit {
     MILE(Quantity.LENGTH, "mi", 1_609.344),
     ASTRONOMICAL_UNIT(Quantity.LENGTH, "au", 149_597_870_700.0),
     LIGHT_YEAR(Quantity.LENGTH, "ly", 9.46073e15),
+    /** Distance light travels in one second: exactly 299 792 458 m. NIST Special Publication 330, section 2. Our symbol. */
+    LIGHT_SECOND(Quantity.LENGTH, "ls", Constants.LIGHT_SPEED),
+    /** Distance light travels in one minute: exactly 17 987 547 480 m. NIST Special Publication 330, section 2. Our symbol. */
+    LIGHT_MINUTE(Quantity.LENGTH, "lmin", Constants.LIGHT_SPEED * 60),
 
     KILOGRAM(Quantity.MASS, "kg", 1),
     GRAM(Quantity.MASS, "g", 1e-3),
@@ -153,6 +157,8 @@ public enum Unit {
     KILOMETRE_PER_HOUR(Quantity.SPEED, "km/h", 1.0 / 3.6),
     MILE_PER_HOUR(Quantity.SPEED, "mi/h", 0.44704),
     KNOT(Quantity.SPEED, "kn", 0.5144444),
+    /** The speed of light in vacuum: exactly 299 792 458 m/s. NIST Special Publication 330, section 2. */
+    LIGHT_SPEED(Quantity.SPEED, "c", Constants.LIGHT_SPEED),
 
     METRE_PER_SECOND_SQUARED(Quantity.ACCELERATION, "m/s²", 1),
     /** Symbol gₙ, so it does not look like the gram. */
