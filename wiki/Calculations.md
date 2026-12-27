@@ -37,6 +37,10 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `light().sunlight` | Sunlight at a distance from a star |
 | `light().apparentRadius` | How big a ball looks in the sky |
 | `light().covered` | Share of one disc that another covers, as in an eclipse |
+| `light().speedIn` | Light's speed in a material, in m/s |
+| `light().imageDistance` | Image distance behind a thin converging lens, in m; empty when there is no image |
+| `light().imageSize` | Image size in m, 0 or more; the sign of the image distance gives the orientation |
+| `light().mirrorFocalLength` | Focal length of a curved mirror in m |
 | `radiation().atDistance` | Radiation at another distance from a small source |
 | `radiation().left` | What is left of a radioactive material after some time |
 | `radiation().behindShield` | Radiation behind a shield, for a narrow beam |

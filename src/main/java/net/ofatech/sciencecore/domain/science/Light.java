@@ -1,10 +1,11 @@
 package net.ofatech.sciencecore.domain.science;
 
+import java.util.Optional;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
- * Sunlight, and how discs in the sky look and cover each other.
+ * Sunlight, how thin lenses and curved mirrors form images, and how discs in the sky look and cover each other.
  *
  * @since API 1.0.0
  */
@@ -68,5 +69,68 @@ public final class Light {
     /** Rounding can push the cosine just past 1 when the discs barely touch. */
     private static double angle(double own, double other, double apart) {
         return Math.acos(Math.clamp((apart * apart + own * own - other * other) / (2 * apart * own), -1.0, 1.0));
+    }
+
+    /**
+     * Light's speed in a material: light speed divided by the refractive index. Source: Millikan and Gale,
+     * "A First Course in Physics", page 365. The book compares with air and this with empty space, about 0.03% apart.
+     *
+     * @param index refractive index, 1 or more; 1 is empty space
+     * @return m/s
+     */
+    public double speedIn(double index) {
+        Guard.finite(index, "index");
+        if (index < 1) {
+            throw new DomainException("index must be 1 or more, not " + index);
+        }
+        return Constants.LIGHT_SPEED / index;
+    }
+
+    /**
+     * Where a thin converging lens forms the image, for light near its middle: f o / (o - f). Source: Millikan and
+     * Gale, "A First Course in Physics", page 373, equation 1, 1/i = 1/f - 1/o, solved for i.
+     *
+     * @param focalLength m, above 0
+     * @param objectDistance m from the lens, above 0
+     * @return m from the lens; below 0 when the object is closer than the focal length, so the image is seen through
+     *     the lens and not on a screen; empty when it is exactly at the focal length, because there is no image
+     */
+    public Optional<Double> imageDistance(double focalLength, double objectDistance) {
+        Guard.aboveZero(focalLength, "focal length");
+        Guard.aboveZero(objectDistance, "object distance");
+        if (objectDistance == focalLength) {
+            return Optional.empty();
+        }
+        double result = Calculations.ratio(focalLength, objectDistance, 1, objectDistance - focalLength, 1);
+        return Optional.of(Guard.finite(result, "image distance"));
+    }
+
+    /**
+     * Size of the image a thin lens forms: object size times image distance divided by object distance.
+     * Source: Millikan and Gale, "A First Course in Physics", page 374, equation 2.
+     *
+     * @param objectSize m, 0 or more
+     * @param objectDistance m from the lens, above 0
+     * @param imageDistance m from the lens; above 0 the image is upside down on a screen, below 0 it is upright and
+     *     seen through the lens
+     * @return m, 0 or more
+     */
+    public double imageSize(double objectSize, double objectDistance, double imageDistance) {
+        Guard.zeroOrMore(objectSize, "object size");
+        Guard.aboveZero(objectDistance, "object distance");
+        Guard.finite(imageDistance, "image distance");
+        double result = Calculations.ratio(objectSize, Math.abs(imageDistance), 1, objectDistance, 1);
+        return result == 0 ? 0 : Guard.finite(result, "image size");
+    }
+
+    /**
+     * Focal length of a shallow curved mirror, for light near its middle: half its radius. Source: Millikan and Gale,
+     * "A First Course in Physics", page 378.
+     *
+     * @param radius m, of the ball the mirror is a piece of, above 0
+     * @return m
+     */
+    public double mirrorFocalLength(double radius) {
+        return Guard.aboveZero(radius, "radius") / 2;
     }
 }

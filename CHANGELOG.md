@@ -134,6 +134,9 @@
   voltage from a changing flux or from a changing current. The permeability of empty space is
   `Constants.VACUUM_PERMEABILITY`, from NIST CODATA 2022. All in SI units, plain Java, from DOE "Electrical Science",
   and nothing in the game changes.
+- Optics calculations in `calculations().light()`: light's speed in a material from the refractive index, the image
+  distance and image size behind a thin converging lens, and the focal length of a curved mirror. From Millikan and
+  Gale, "A First Course in Physics", pages 365, 373, 374 and 378, and nothing in the game changes.
 
 ### Fixed
 

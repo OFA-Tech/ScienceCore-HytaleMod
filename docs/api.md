@@ -545,6 +545,24 @@ Source: DOE, "Electrical Science", PDF page 38, equation 1-9 (`voltageFromCurren
 (`fieldFromFlux`), page 55, equation 1-14 (`coilStrength`), page 61, equation 1-18 with 1-14 (`coilField`) and
 page 63, equation 1-20 (`voltageFromFlux`).
 
+#### Lenses and mirrors
+
+Distances and sizes are in m. A bad input or a result that is too large is refused.
+
+| Light call | Result |
+|---|---|
+| `light().speedIn(index)` | Light's speed in a material in m/s, from its refractive index, 1 or more. |
+| `light().imageDistance(focalLength, objectDistance)` | Where a thin converging lens forms the image, both inputs above 0. Below 0 when the object is closer than the focal length: the image is seen through the lens, not on a screen. Empty when the object is exactly at the focal length: there is no image. |
+| `light().imageSize(objectSize, objectDistance, imageDistance)` | Size of that image, 0 or more. An image distance above 0 means upside down on a screen, below 0 upright through the lens. |
+| `light().mirrorFocalLength(radius)` | Focal length of a shallow curved mirror: half its radius, which is above 0. |
+
+These hold for thin lenses and light near the middle. Lenses that spread light and the bending of light at a surface are
+not covered.
+
+Source: Millikan and Gale, "A First Course in Physics", page 365 (`speedIn`), page 373, equation 1 (`imageDistance`),
+page 374, equation 2 (`imageSize`) and page 378 (`mirrorFocalLength`). The book compares the speed with air, ScienceCore
+with empty space: about 0.03% apart.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
