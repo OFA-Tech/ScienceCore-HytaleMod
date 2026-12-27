@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
@@ -207,6 +208,25 @@ class ForceTest {
         refuses("rocket thrust", () -> force.rocketThrust(huge, 2, 3, 4, 5));
         refuses("lift", () -> force.lift(1, 1, huge, 1));
         refuses("lever load", () -> force.lever(huge, 3, 1));
+    }
+
+    @Test
+    void springForceIsStiffnessTimesStretch() {
+        assertThat(force.spring(250, 0.12)).isCloseTo(30, within(1e-13));
+        assertThatCode(() -> assertThat(force.spring(250, 0)).isZero()).doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void badSpringInputIsNamed(double bad) {
+        refuses("stiffness must", () -> force.spring(bad, 0.12));
+        refuses("stretch must", () -> force.spring(250, bad));
+    }
+
+    @Test
+    void springNeedsStiffnessAndAnAnswerThatFits() {
+        refuses("stiffness must", () -> force.spring(0, 0.12));
+        refuses("spring force must", () -> force.spring(1e200, 1e200));
     }
 
     private static void refuses(String name, ThrowingCallable call) {

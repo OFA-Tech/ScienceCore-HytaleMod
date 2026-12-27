@@ -68,6 +68,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `force().rocketThrust` | Rocket thrust including the pressure difference |
 | `force().lift` | Lift from the supplied coefficient |
 | `force().lever` | Load an ideal lever can balance |
+| `force().spring` | Force of a stretched straight spring that is not overstretched |
 | `force().pulley` | Effort needed to hold a load on an ideal pulley |
 | `energy().kinetic` | Kinetic energy far below light speed |
 | `energy().height` | Energy above a reference level in steady gravity |
@@ -96,6 +97,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `swinging().springPeriod` | Period of a mass on a straight spring |
 | `swinging().turningSpringPeriod` | Period of a turning spring |
 | `waves().lightDoppler` | Received frequency from the light Doppler shift in a straight line |
+| `waves().soundDoppler` | Received frequency from a moving sound source, slower than sound, to a listener standing still |
 | `waves().wavelength` | Wavelength: speed divided by frequency |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only

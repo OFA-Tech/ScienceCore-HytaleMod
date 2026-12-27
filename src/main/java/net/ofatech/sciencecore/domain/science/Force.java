@@ -270,6 +270,22 @@ public final class Force {
         return Guard.finite(load / supportingRopes, "pulley effort");
     }
 
+    /**
+     * Force of a stretched straight spring: stiffness times stretch. The spring must not be overstretched: past that,
+     * the force no longer grows in step with the stretch.
+     * Source: Millikan, "Mechanics, Molecular Physics and Heat", pages 89 and 90, where the force constant is force
+     * divided by stretch.
+     *
+     * @param stiffness N/m, above 0
+     * @param stretch m from the resting length, 0 or more
+     * @return N, pulling back towards the resting length
+     */
+    public double spring(double stiffness, double stretch) {
+        Guard.aboveZero(stiffness, "stiffness");
+        Guard.zeroOrMore(stretch, "stretch");
+        return Guard.finite(stiffness * stretch, "spring force");
+    }
+
     /** The signed speeds in m/s after a head-on elastic collision, in the order the bodies were passed. */
     public record CollisionSpeeds(double first, double second) {}
 

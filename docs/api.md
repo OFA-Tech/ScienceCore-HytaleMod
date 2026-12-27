@@ -349,6 +349,7 @@ height, use `throwPosition` and `throwHeight`.
 | `force().rocketThrust(flow, exhaustSpeed, exitArea, exitPressure, outsidePressure)` | Thrust in N. Use kg/s for mass flow, m2 for area and Pa for pressure. Higher outside pressure reduces thrust and can make it negative. |
 | `force().lift(liftNumber, density, speed, area)` | Lift in N. Supply the lift coefficient, density in kg/m3 and the area in m2 used to define the coefficient. |
 | `force().lever(effort, effortArm, loadArm)` | Load in N balanced by an ideal lever. Use N for effort and positive perpendicular arms in m. |
+| `force().spring(stiffness, stretch)` | Force in N of a stretched straight spring, stiffness in N/m and stretch in m. The spring must not be overstretched. |
 | `force().pulley(load, supportingRopes)` | Effort in N to hold a load in N on an ideal pulley. Count only the rope strands supporting the load. |
 
 Stopping forces are averages, and the two agree for steady slowing. Collision speeds can be negative along the shared
@@ -437,17 +438,19 @@ equation 8 (large swing), a series cut after the angle squared term.
 
 #### Waves
 
-Wavelength and the Doppler shift for light in a straight line. These are calculations only: nothing in the game
-changes.
+Wavelength and the Doppler shift for light and sound in a straight line. These are calculations only: nothing in
+the game changes.
 
 | Waves call | Result |
 |---|---|
 | `waves().wavelength(speed, frequency)` | Wavelength in m: speed divided by frequency. |
 | `waves().lightDoppler(frequency, closingSpeed)` | Received frequency in Hz; a closing speed above 0 means coming closer, below 0 means moving apart, and its magnitude must stay below light speed. |
+| `waves().soundDoppler(frequency, soundSpeed, sourceSpeed)` | Received frequency in Hz from a moving source to a listener standing still; a source speed above 0 means coming closer, below 0 means moving away. A source as fast as sound or faster is refused. It does not cover a moving listener. |
 
 Source: Millikan and Gale, "A First Course in Physics", page 318, equation 1 (wavelength). Source: NIST Technical
 Note 1385, PDF page 14, equations 1 and 2 (light Doppler). With the receiver at rest and the transmitter moving
-straight at it at v, f / F = 1 / (gamma (1 - v/c)) = sqrt((1 + v/c) / (1 - v/c)).
+straight at it at v, f / F = 1 / (gamma (1 - v/c)) = sqrt((1 + v/c) / (1 - v/c)). Source: NASA Glenn Research
+Center, "Doppler Effect" (sound). `sound().speedInGas` gives the speed of sound.
 
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
@@ -556,6 +559,7 @@ are game rules, and the code says so.
 | NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |
 | NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |
 | Relativity: The Special and General Theory, Albert Einstein, translated by Robert W. Lawson (Henry Holt and Company, copyright 1920, printed 1921) | https://archive.org/details/cu31924011804774 | 2026-12-27 |
+| Doppler Effect, NASA Glenn Research Center | https://www.grc.nasa.gov/www/k-12/airplane/doppler.html | 2026-12-27 |
 | Speed of Sound Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/ | 2026-12-27 |
 | Motion in a Circle, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Scircul.htm | 2026-12-27 |
 | The Rotating Earth, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm | 2026-12-27 |

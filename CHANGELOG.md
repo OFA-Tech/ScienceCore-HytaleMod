@@ -120,6 +120,8 @@
   and a large swing, the length for a period, the period of a real body and of a mass on a straight or turning
   spring, and wavelength and the light Doppler shift. All in SI units, plain Java, each formula with its source, and
   nothing in the game changes.
+- Doppler shift for sound from a moving source to a listener standing still (`waves().soundDoppler`), and the force of a
+  stretched spring (`force().spring`).
 
 ### Fixed
 

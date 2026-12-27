@@ -69,6 +69,53 @@ class WavesTest {
         refuses("received frequency", () -> waves.lightDoppler(1e308, 0.999 * LIGHT_SPEED));
     }
 
+    @Test
+    void soundHasAHigherFrequencyComingAndALowerOneGoingAway() {
+        gives(482.1455938697318, () -> waves.soundDoppler(440, 343.2, 30));
+        gives(404.63022508038586, () -> waves.soundDoppler(440, 343.2, -30));
+        gives(440, () -> waves.soundDoppler(440, 343.2, 0));
+    }
+
+    @Test
+    void soundDopplerMatchesTheExactAnswerJustBelowTheSpeedOfSound() {
+        double most = Math.nextDown(343.2);
+        for (double speed : new double[] {most, -most, 343, -343, 1e-9}) {
+            BigDecimal sound = new BigDecimal(343.2);
+            double exact = sound.multiply(new BigDecimal(440))
+                    .divide(sound.subtract(new BigDecimal(speed)), new MathContext(60))
+                    .doubleValue();
+            gives(exact, () -> waves.soundDoppler(440, 343.2, speed));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {343.2, -343.2, 343.20000000000005, -343.20000000000005, 1e300, -1e300})
+    void aSourceAtTheSpeedOfSoundOrAboveIsRefusedWithItsReason(double speed) {
+        refuses(
+                "source speed must be below the speed of sound, coming or",
+                () -> waves.soundDoppler(440, 343.2, speed));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void badSoundDopplerInputIsNamed(double bad) {
+        refuses("frequency must", () -> waves.soundDoppler(bad, 343.2, 30));
+        refuses("speed of sound must", () -> waves.soundDoppler(440, bad, 30));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void sourceSpeedMustBeANumber(double bad) {
+        refuses("source speed must be a finite", () -> waves.soundDoppler(440, 343.2, bad));
+    }
+
+    @Test
+    void soundDopplerAnswersThatDoNotFitAreNamed() {
+        refuses("received frequency must be a finite", () -> waves.soundDoppler(1e308, 340, 339));
+        refuses("received frequency must be above", () -> waves.soundDoppler(440, 1.7e308, -1.6e308));
+        gives(2e300, () -> waves.soundDoppler(1e300, 1e300, 5e299));
+    }
+
     private static double exactDoppler(double frequency, double speed) {
         BigDecimal light = new BigDecimal(LIGHT_SPEED);
         BigDecimal v = new BigDecimal(speed);

@@ -4,7 +4,7 @@ import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
- * Waves and the Doppler effect for light, in SI units.
+ * Waves and the Doppler effect for light and sound, in SI units.
  *
  * <p>Source: Millikan and Gale, "A First Course in Physics", page 318, equation 1 (wavelength). Source: NIST
  * Technical Note 1385, PDF page 14, equations 1 and 2 (light Doppler). With the receiver at rest and the
@@ -52,5 +52,29 @@ public final class Waves {
         return Guard.finite(
                 frequency * Math.sqrt((Constants.LIGHT_SPEED + closingSpeed) / (Constants.LIGHT_SPEED - closingSpeed)),
                 "received frequency");
+    }
+
+    /**
+     * Doppler shift for sound from a moving source to a listener standing still, on a straight line: frequency times
+     * the speed of sound, divided by (speed of sound minus source speed). Only for a source slower than sound, in air
+     * that is not moving. It does not cover a moving listener.
+     * Source: NASA Glenn Research Center, "Doppler Effect". The page prints one formula for a source coming closer and
+     * one for a source moving away; the sign of the source speed joins them here.
+     *
+     * @param frequency Hz at the source, above 0
+     * @param soundSpeed m/s, above 0
+     * @param sourceSpeed m/s, above 0 means coming closer, below 0 means moving away, magnitude below soundSpeed
+     * @return received frequency in Hz
+     * @throws DomainException if an input is not finite, frequency or soundSpeed is 0 or less, the source is as fast as
+     *     sound or faster, or the result does not fit a number
+     */
+    public double soundDoppler(double frequency, double soundSpeed, double sourceSpeed) {
+        Guard.aboveZero(frequency, "frequency");
+        Guard.aboveZero(soundSpeed, "speed of sound");
+        if (Math.abs(Guard.finite(sourceSpeed, "source speed")) >= soundSpeed) {
+            throw new DomainException(
+                    "source speed must be below the speed of sound, coming or going, not " + sourceSpeed);
+        }
+        return Guard.aboveZero(frequency * (soundSpeed / (soundSpeed - sourceSpeed)), "received frequency");
     }
 }
