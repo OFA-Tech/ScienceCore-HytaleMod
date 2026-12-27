@@ -52,7 +52,7 @@ class WikiTest extends RuntimeTestBase {
 
     @Test
     void theHomePageSaysWhereTheModStandsAndNoPageNamesLosAlamos() throws IOException {
-        assertThat(page("Home")).contains("Not released, and not yet tested in game");
+        assertThat(page("Home")).contains("Beta, and not yet tested in game");
         for (Path file : pages()) {
             assertThat(Files.readString(file).toLowerCase(Locale.ROOT))
                     .as(file.toString())

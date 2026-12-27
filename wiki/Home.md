@@ -4,8 +4,8 @@
 mod is iron in all of them, and tested science calculations. It is built on
 [ControlCore](https://github.com/OFA-Tech/ControlCore-HytaleMod).
 
-> **In development. Not released, and not yet tested in game.** The rules are covered by automated tests, but nobody
-> has played with it. There is no download yet. Things may change or not work.
+> **Beta, and not yet tested in game.** The rules are covered by automated tests, but nobody has played with it. Things may
+> change or not work.
 
 ## Where to start
 

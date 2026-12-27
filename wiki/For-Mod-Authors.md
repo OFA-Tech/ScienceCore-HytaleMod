@@ -1,6 +1,6 @@
 # For mod authors
 
-ScienceCore is not released, so its API can still change. The full page is
+ScienceCore is in beta, so its API can still change. The full page is
 [docs/api.md](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/docs/api.md).
 
 ## Materials

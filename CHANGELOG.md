@@ -1,12 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-27
+
+**Beta, and the first release.** For Hytale `>=0.8.0 <0.9.0`. The server also needs
+[ControlCore 0.29.0](https://github.com/OFA-Tech/ControlCore-HytaleMod/releases/tag/v0.29.0) or newer.
+
+**Not yet tried in game.** Everything is built and unit tested, but has not been checked on a running game.
+[docs/in-game-checks.md](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/v0.2.0/docs/in-game-checks.md) lists what
+is open.
+
+**Back up your world and the server's `mods` folder before you install it.**
+
+**Hytale's thorium ores and thorium bar now make players sick, and can kill**, when they are carried, on the ground nearby or
+in a container nearby. ScienceCore has no medicine of its own; TechnicalCore has one. Without it you can switch off
+**Radiation from items and blocks** or **Radiation can kill** in ControlCore's settings.
+
+For mod authors: the API can still change before 1.0.0.
+[docs/api.md](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/v0.2.0/docs/api.md) says how to use it. Require
+`OFATech:ScienceCore=>=0.2.0`.
 
 ### Added
 
-- Version 0.2.0. It is the first with the radiation API, so mods that use that API require `OFATech:ScienceCore=>=0.2.0`.
 - The base of ScienceCore: mod identity, runtime, public API entry point (`ScienceCoreApi`), build and release workflows.
-- ControlCore 0.29.0 or newer is required.
 - The materials that all mods share, moved here from ControlCore: 118 elements, 7 isotopes and 56 more materials with their
   values, items and liquids. In the API (`ScienceCoreApi.materials()`), on a page in ControlCore's hub and as `/sc-material`
   commands, in English, Portuguese and Spanish.
@@ -71,9 +86,8 @@
 - Mods hear when a player takes medicine against radiation sickness (`RadiationTreated`) and can read whether the present
   sickness was treated (`Dose.treated()`), also after a restart. Mods can add a line to a player's dose screen (`RadiationNote`).
 - Mods can read whether a player's radiation sickness is on hold because nothing can hurt them (`onHold`).
-- **Release it together with TechnicalCore's radiation medicine.** Hytale's thorium ores and thorium bar now make players
-  sick, and can kill, when they are carried, on the ground nearby or in a container nearby. ScienceCore has no medicine of
-  its own. Thorium armor, tools and weapons give off nothing unless an admin switches it on.
+- Hytale's thorium ores and thorium bar give off radiation. Thorium armor, tools and weapons give off nothing unless an
+  admin switches it on.
 - Mods can say that a block or a machine gives off radiation (`placeSource`). It gets weaker with distance and behind blocks.
 - Admins can switch off the radiation of all items and blocks at once. Mods can say how much a block lets through
   (`registerShield`), and hear when a player's dose starts and ends.
@@ -168,7 +182,4 @@
 - `swinging().angleAt` and `swinging().speedAt`: where a small swing is at a time and how fast it moves, from Millikan
   (1903).
 - `swinging().dyingSize` and `swinging().dyingPeriod`: swings that die out, from NBS Research Paper 946.
-
-### Fixed
-
-- Unit conversions from SI now refuse overflow with an error that names the kind of measure.
+- Unit conversions from SI refuse overflow with an error that names the kind of measure.
