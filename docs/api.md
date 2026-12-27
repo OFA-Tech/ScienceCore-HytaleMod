@@ -172,8 +172,8 @@ double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
 GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
 ```
 
-`heat()`, `gas()`, `gravity()`, `orbits()`, `light()` and `radiation()` hold the formulas. Each names its source in its javadoc:
-a published one, or plain geometry for `apparentRadius` and `covered`.
+`heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()` and `acidity()` hold the formulas. Each
+names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
 `Constants` has the constants of nature.
@@ -182,12 +182,12 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 |---|---|
 | Temperature | `KELVIN`, `CELSIUS`, `FAHRENHEIT` |
 | Temperature difference | `KELVIN_DIFFERENCE`, `CELSIUS_DIFFERENCE`, `FAHRENHEIT_DIFFERENCE` — no zero is moved, and it never converts to a temperature |
-| Pressure | `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY` |
-| Energy | `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU` |
-| Power | `WATT`, `KILOWATT`, `HORSEPOWER` |
-| Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR` |
-| Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND` |
-| Time | `SECOND`, `MINUTE`, `HOUR`, `DAY` |
+| Pressure | `PASCAL`, `KILOPASCAL`, `BAR`, `ATMOSPHERE`, `PSI`, `MILLIMETRE_OF_MERCURY`, `INCH_OF_MERCURY` |
+| Energy | `JOULE`, `KILOJOULE`, `KILOWATT_HOUR`, `CALORIE`, `BTU`, `MEGAJOULE`, `ELECTRONVOLT` |
+| Power | `WATT`, `KILOWATT`, `HORSEPOWER`, `MEGAWATT`, `METRIC_HORSEPOWER` |
+| Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`, `MILLIMETRE`, `YARD`, `NAUTICAL_MILE`, `PARSEC` |
+| Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND`, `MILLIGRAM`, `OUNCE`, `CARAT`, `SHORT_TON` |
+| Time | `SECOND`, `MINUTE`, `HOUR`, `DAY`, `MILLISECOND`, `YEAR` (365 days) |
 | Radiation | `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate |
 | Absorbed dose rate | `GRAY_PER_SECOND`, `GRAY_PER_HOUR` |
 | Dose equivalent rate | `SIEVERT_PER_SECOND`, `MILLISIEVERT_PER_DAY` |
@@ -203,7 +203,7 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Volume | `CUBIC_METRE`, `LITRE`, `MILLILITRE`, `US_GALLON`, `UK_GALLON`, `CUBIC_FOOT`, `BARREL` |
 | Speed | `METRE_PER_SECOND`, `KILOMETRE_PER_HOUR`, `MILE_PER_HOUR`, `KNOT` |
 | Acceleration | `METRE_PER_SECOND_SQUARED`, `STANDARD_GRAVITY`; its symbol is `gₙ`, not the gram's `g` |
-| Density | `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT` |
+| Density | `KILOGRAM_PER_CUBIC_METRE`, `GRAM_PER_CUBIC_CENTIMETRE`, `POUND_PER_CUBIC_FOOT`, `GRAM_PER_LITRE` |
 | Volume flow | `CUBIC_METRE_PER_SECOND`, `LITRE_PER_SECOND`, `LITRE_PER_MINUTE`, `CUBIC_FOOT_PER_MINUTE` |
 | Mass flow | `KILOGRAM_PER_SECOND`, `TONNE_PER_HOUR` |
 | Force | `NEWTON`, `KILONEWTON`, `KILOGRAM_FORCE`, `POUND_FORCE` |
@@ -219,12 +219,29 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Magnetic flux | `WEBER` |
 | Magnetic field | `TESLA`, `GAUSS` |
 | Inductance | `HENRY` |
+| Amount of substance | `MOLE`, `KILOMOLE` |
+| Frequency | `HERTZ`, `KILOHERTZ`; hertz stays apart from activity and angular speed, although all three are "per second" |
+| Catalytic activity | `KATAL` |
+| Momentum | `KILOGRAM_METRE_PER_SECOND` |
+| Heat capacity | `JOULE_PER_KELVIN` |
+| Heat conduction | `WATT_PER_METRE_KELVIN` |
+| Insulation | `SQUARE_METRE_KELVIN_PER_WATT`, `CLO` |
+| Viscosity | `PASCAL_SECOND`, `POISE` |
+| Amount concentration | `MOLE_PER_CUBIC_METRE`, `MOLE_PER_LITRE` |
+| Fraction | `ONE`, `PERCENT`, `PART_PER_MILLION` |
+| Data size | `BIT`, `BYTE`, `KILOBYTE`, `KIBIBYTE`, `MEGABYTE`, `MEBIBYTE`; a kilobyte is 1,000 bytes and a kibibyte is 1,024 bytes |
 
 Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed, angle,
-electric current, electric charge, voltage, magnetic flux and magnetic field may be below 0. Every other kind stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do
-angular speed and activity. Gray kinds and sievert kinds never convert into each other, a dose never converts into its
-rate, watt per square metre never converts to any light unit or to power, and lux, lumen, candela and candela per square
-metre never convert into each other: lux counts only what the eye sees, so it depends on the colour of the light.
+momentum, electric current, electric charge, voltage, magnetic flux and magnetic field may be below 0. Every other kind
+stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do angular speed and activity. Gray
+kinds and sievert kinds never convert into each other, a dose never converts into its rate, watt per square metre never
+converts to any light unit or to power, and lux, lumen, candela and candela per square metre never convert into each
+other: lux counts only what the eye sees, so it depends on the colour of the light.
+
+`sound()` works in decibels with a reference of 20 µPa. That is not the `Volume` of Hytale's sound files: nobody has
+confirmed the unit of that number, so never pass it in. A pressure of 0 has no level and is refused; a level below 0 is
+fine. `acidity()` works in mol/m³, and `MOLE_PER_LITRE` converts it. pH counts the effective concentration of the acid,
+which is close to the real one only in thin solutions. Hytale uses neither measure: both scales are ours.
 
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays
@@ -316,3 +333,8 @@ The last three are for the radiation doses of players. The other numbers there a
 | CDC, Acute Radiation Syndrome: Information for Clinicians | https://www.cdc.gov/radiation-emergencies/hcp/clinical-guidance/ars.html | 2026-12-25 |
 | National Bureau of Standards, Circular 583 | https://doi.org/10.6028/NBS.CIRC.583 | 2026-12-25 |
 | NASA/JPL-Caltech, NASA Curiosity: First Mars Age Measurement and Human Exploration Help | https://www.jpl.nasa.gov/news/nasa-curiosity-first-mars-age-measurement-and-human-exploration-help/ | 2026-12-26 |
+| NIST Special Publication 330, section 5 | https://www.nist.gov/pml/special-publication-330/sp-330-section-5 | 2026-12-26 |
+| NIST Special Publication 811, chapter 7 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values | 2026-12-26 |
+| NIST, physics.nist.gov/cuu/Units/binary.html | https://physics.nist.gov/cuu/Units/binary.html | 2026-12-26 |
+| NIST Special Publication 811, chapter 8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8 | 2026-12-26 |
+| USGS, National Field Manual, TWRI Book 9 chapter A6 section 6.4 "pH" | https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf | 2026-12-26 |

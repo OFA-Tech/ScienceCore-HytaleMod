@@ -16,6 +16,8 @@ public final class Calculations {
     private final Orbits orbits = new Orbits();
     private final Light light = new Light();
     private final Radiation radiation = new Radiation();
+    private final Sound sound = new Sound();
+    private final Acidity acidity = new Acidity();
 
     private Calculations() {}
 
@@ -45,5 +47,13 @@ public final class Calculations {
 
     public Radiation radiation() {
         return radiation;
+    }
+
+    public Sound sound() {
+        return sound;
+    }
+
+    public Acidity acidity() {
+        return acidity;
     }
 }

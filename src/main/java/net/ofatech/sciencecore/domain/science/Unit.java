@@ -214,7 +214,103 @@ public enum Unit {
     /** One ten-thousandth of a tesla; the symbol is G. NIST Special Publication 811, appendix B.9, for the gauss (Gs, G). */
     GAUSS(Quantity.MAGNETIC_FIELD, "G", 1e-4),
     /** Inductance: one weber per ampere. NIST Special Publication 330, section 2, table 4, for the henry. */
-    HENRY(Quantity.INDUCTANCE, "H", 1);
+    HENRY(Quantity.INDUCTANCE, "H", 1),
+
+    /** A thousandth of a metre. NIST Special Publication 330, section 2, for the metre. */
+    MILLIMETRE(Quantity.LENGTH, "mm", 1e-3),
+    /** A yard: 0.9144 metre. NIST Special Publication 811, appendix B.9, for the yard (yd). */
+    YARD(Quantity.LENGTH, "yd", 0.9144),
+    /** A nautical mile: 1,852 metres. NIST Special Publication 811, appendix B.9, for the nautical mile. */
+    NAUTICAL_MILE(Quantity.LENGTH, "nmi", 1852),
+    /** A parsec: 3.085678e16 metres. NIST Special Publication 811, appendix B.9, for the parsec (pc). */
+    PARSEC(Quantity.LENGTH, "pc", 3.085678e16),
+
+    /** A thousandth of a gram. NIST Special Publication 330, section 2, for the kilogram. */
+    MILLIGRAM(Quantity.MASS, "mg", 1e-6),
+    /** An avoirdupois ounce: 0.02834952 kilogram. NIST Special Publication 811, appendix B.9, for the ounce (oz). */
+    OUNCE(Quantity.MASS, "oz", 0.02834952),
+    /** A metric carat: 0.2 gram. NIST Special Publication 811, appendix B.9, for the metric carat. */
+    CARAT(Quantity.MASS, "ct", 2e-4),
+    /** A short ton: 907.1847 kilogram. NIST Special Publication 811, appendix B.9, for the short ton. */
+    SHORT_TON(Quantity.MASS, "short ton", 907.1847),
+
+    /** A thousandth of a second. NIST Special Publication 330, section 2, for the second. */
+    MILLISECOND(Quantity.TIME, "ms", 1e-3),
+    /** A year of 365 days: 365 times 86,400 seconds. NIST Special Publication 811, appendix B.9, prints 3.1536e7 s for the year (365 days). */
+    YEAR(Quantity.TIME, "yr", 365 * 86400.0),
+
+    /** An inch of mercury, conventional: 3,386.389 pascal. NIST Special Publication 811, appendix B.9, for the inch of mercury, conventional (inHg). */
+    INCH_OF_MERCURY(Quantity.PRESSURE, "inHg", 3386.389),
+
+    /** A megajoule: 1,000,000 joule. NIST Special Publication 330, section 2, for the joule. */
+    MEGAJOULE(Quantity.ENERGY, "MJ", 1e6),
+    /** An electronvolt: 1.602176634e-19 joule, exact since 2019. NIST, CODATA 2022, physics.nist.gov/cuu/Constants/Table/allascii.txt; appendix B.9 prints an older rounded value. */
+    ELECTRONVOLT(Quantity.ENERGY, "eV", 1.602176634e-19),
+
+    /** A megawatt: 1,000,000 watt. NIST Special Publication 330, section 2, for the watt. */
+    MEGAWATT(Quantity.POWER, "MW", 1e6),
+    /** A metric horsepower: 735.4988 watt. NIST Special Publication 811, appendix B.9, for the metric horsepower. */
+    METRIC_HORSEPOWER(Quantity.POWER, "hp (metric)", 735.4988),
+
+    /** A gram per litre: the mass of a substance in each litre; the same kind as density, one kilogram per cubic metre. NIST Special Publication 811, appendix B.9, for the gram and the litre. */
+    GRAM_PER_LITRE(Quantity.DENSITY, "g/L", 1),
+
+    /** The SI base unit of amount of substance. NIST Special Publication 330, section 2, table 2, for the mole. */
+    MOLE(Quantity.AMOUNT_OF_SUBSTANCE, "mol", 1),
+    /** A thousand moles. NIST Special Publication 330, section 2, for the mole. */
+    KILOMOLE(Quantity.AMOUNT_OF_SUBSTANCE, "kmol", 1e3),
+
+    /** The SI unit of frequency: one cycle per second. NIST Special Publication 330, section 2, table 4, for the hertz. */
+    HERTZ(Quantity.FREQUENCY, "Hz", 1),
+    /** A thousand hertz. NIST Special Publication 330, section 2, for the hertz. */
+    KILOHERTZ(Quantity.FREQUENCY, "kHz", 1e3),
+
+    /** The SI unit of catalytic activity: one mole per second. NIST Special Publication 330, section 2, table 4, for the katal. */
+    KATAL(Quantity.CATALYTIC_ACTIVITY, "kat", 1),
+
+    /** Kilogram metre per second: momentum is mass times speed. NIST Special Publication 330, section 2, for the kilogram, metre and second. */
+    KILOGRAM_METRE_PER_SECOND(Quantity.MOMENTUM, "kg·m/s", 1),
+
+    /** Joule per kelvin: the SI unit of heat capacity of a thing. NIST Special Publication 330, section 2, table 6, for heat capacity. */
+    JOULE_PER_KELVIN(Quantity.HEAT_CAPACITY, "J/K", 1),
+
+    /** Watt per metre kelvin: the SI unit of thermal conductivity. NIST Special Publication 330, section 2, table 6, for thermal conductivity. */
+    WATT_PER_METRE_KELVIN(Quantity.HEAT_CONDUCTION, "W/(m·K)", 1),
+
+    /** Square metre kelvin per watt: the SI unit of thermal resistance. NIST Special Publication 811, appendix B.9, for the clo. */
+    SQUARE_METRE_KELVIN_PER_WATT(Quantity.INSULATION, "m²·K/W", 1),
+    /** A clo: 0.155 square metre kelvin per watt. NIST Special Publication 811, appendix B.9, prints 1.55E-01 m²·K/W for the clo. */
+    CLO(Quantity.INSULATION, "clo", 0.155),
+
+    /** Pascal second: the SI unit of dynamic viscosity. NIST Special Publication 330, section 2, table 6, for dynamic viscosity. */
+    PASCAL_SECOND(Quantity.VISCOSITY, "Pa·s", 1),
+    /** A poise: 0.1 pascal second. NIST Special Publication 811, appendix B.9, prints 1.0E-01 Pa·s for the poise (P). */
+    POISE(Quantity.VISCOSITY, "P", 0.1),
+
+    /** Mole per cubic metre: the SI unit of amount-of-substance concentration. NIST Special Publication 330, section 2, table 5. */
+    MOLE_PER_CUBIC_METRE(Quantity.AMOUNT_CONCENTRATION, "mol/m³", 1),
+    /** Mole per litre: 1,000 mole per cubic metre. NIST Special Publication 330, section 2, for the mole per cubic metre. */
+    MOLE_PER_LITRE(Quantity.AMOUNT_CONCENTRATION, "mol/L", 1e3),
+
+    /** The unit one: a share expressed as the number 1. NIST Special Publication 811, chapter 7, section 7.10. */
+    ONE(Quantity.FRACTION, "1", 1),
+    /** Percent: the symbol % means 0.01. NIST Special Publication 811, chapter 7, section 7.10.2. */
+    PERCENT(Quantity.FRACTION, "%", 0.01),
+    /** Part per million: 1e-6. NIST Special Publication 330, section 5. */
+    PART_PER_MILLION(Quantity.FRACTION, "ppm", 1e-6),
+
+    /** A bit. NIST, physics.nist.gov/cuu/Units/binary.html, for the byte and the binary prefixes. */
+    BIT(Quantity.DATA_SIZE, "bit", 1),
+    /** A byte: 8 bits. NIST, physics.nist.gov/cuu/Units/binary.html. */
+    BYTE(Quantity.DATA_SIZE, "B", 8),
+    /** A kilobyte: 1,000 bytes, not 1,024. NIST, physics.nist.gov/cuu/Units/binary.html. */
+    KILOBYTE(Quantity.DATA_SIZE, "kB", 8e3),
+    /** A kibibyte: 1,024 bytes. NIST, physics.nist.gov/cuu/Units/binary.html. */
+    KIBIBYTE(Quantity.DATA_SIZE, "KiB", 8 * 1024),
+    /** A megabyte: 1,000,000 bytes. NIST, physics.nist.gov/cuu/Units/binary.html. */
+    MEGABYTE(Quantity.DATA_SIZE, "MB", 8e6),
+    /** A mebibyte: 1,048,576 bytes. NIST, physics.nist.gov/cuu/Units/binary.html. */
+    MEBIBYTE(Quantity.DATA_SIZE, "MiB", 8 * 1048576);
 
     /** What a unit measures. */
     public enum Quantity {
@@ -270,7 +366,19 @@ public enum Unit {
         MAGNETIC_FLUX,
         /** May be below 0: the direction of the field. */
         MAGNETIC_FIELD,
-        INDUCTANCE
+        INDUCTANCE,
+        AMOUNT_OF_SUBSTANCE,
+        FREQUENCY,
+        CATALYTIC_ACTIVITY,
+        /** May be below 0: movement the other way. */
+        MOMENTUM,
+        HEAT_CAPACITY,
+        HEAT_CONDUCTION,
+        INSULATION,
+        VISCOSITY,
+        AMOUNT_CONCENTRATION,
+        FRACTION,
+        DATA_SIZE
     }
 
     /** Kinds that may be below 0. Every other kind stops at 0. */
@@ -290,7 +398,8 @@ public enum Unit {
             Quantity.ELECTRIC_CHARGE,
             Quantity.VOLTAGE,
             Quantity.MAGNETIC_FLUX,
-            Quantity.MAGNETIC_FIELD);
+            Quantity.MAGNETIC_FIELD,
+            Quantity.MOMENTUM);
 
     private final Quantity quantity;
     private final String symbol;

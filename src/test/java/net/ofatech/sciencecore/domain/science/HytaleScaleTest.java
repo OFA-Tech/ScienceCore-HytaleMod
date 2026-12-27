@@ -47,7 +47,45 @@ class HytaleScaleTest {
                 Arguments.of(Unit.WEBER, 0.5, 0.5),
                 Arguments.of(Unit.TESLA, 0.5, 0.5),
                 Arguments.of(Unit.GAUSS, 5000, 0.5),
-                Arguments.of(Unit.HENRY, 0.1, 0.1));
+                Arguments.of(Unit.HENRY, 0.1, 0.1),
+                Arguments.of(Unit.NAUTICAL_MILE, 1, 1852.0),
+                Arguments.of(Unit.YARD, 1, 0.9144),
+                Arguments.of(Unit.PARSEC, 1, 3.085678e16),
+                Arguments.of(Unit.OUNCE, 1, 0.02834952),
+                Arguments.of(Unit.CARAT, 1, 0.0002),
+                Arguments.of(Unit.SHORT_TON, 1, 907.1847),
+                Arguments.of(Unit.MILLIGRAM, 1, 1e-6),
+                Arguments.of(Unit.MILLISECOND, 1, 1e-3),
+                Arguments.of(Unit.YEAR, 1, 31536000.0),
+                Arguments.of(Unit.INCH_OF_MERCURY, 1, 3386.389),
+                Arguments.of(Unit.MEGAJOULE, 1, 1e6),
+                Arguments.of(Unit.ELECTRONVOLT, 1, 1.602176634e-19),
+                Arguments.of(Unit.MEGAWATT, 1, 1e6),
+                Arguments.of(Unit.METRIC_HORSEPOWER, 1, 735.4988),
+                Arguments.of(Unit.GRAM_PER_LITRE, 1, 1.0),
+                Arguments.of(Unit.MOLE, 1, 1.0),
+                Arguments.of(Unit.KILOMOLE, 1, 1e3),
+                Arguments.of(Unit.HERTZ, 1, 1.0),
+                Arguments.of(Unit.KILOHERTZ, 1, 1e3),
+                Arguments.of(Unit.KATAL, 1, 1.0),
+                Arguments.of(Unit.KILOGRAM_METRE_PER_SECOND, 1, 1.0),
+                Arguments.of(Unit.JOULE_PER_KELVIN, 1, 1.0),
+                Arguments.of(Unit.WATT_PER_METRE_KELVIN, 1, 1.0),
+                Arguments.of(Unit.SQUARE_METRE_KELVIN_PER_WATT, 1, 1.0),
+                Arguments.of(Unit.CLO, 1, 0.155),
+                Arguments.of(Unit.PASCAL_SECOND, 1, 1.0),
+                Arguments.of(Unit.POISE, 1, 0.1),
+                Arguments.of(Unit.MOLE_PER_CUBIC_METRE, 1, 1.0),
+                Arguments.of(Unit.MOLE_PER_LITRE, 1, 1e3),
+                Arguments.of(Unit.ONE, 1, 1.0),
+                Arguments.of(Unit.PERCENT, 1, 0.01),
+                Arguments.of(Unit.PART_PER_MILLION, 1, 1e-6),
+                Arguments.of(Unit.BIT, 1, 1.0),
+                Arguments.of(Unit.BYTE, 1, 8.0),
+                Arguments.of(Unit.KILOBYTE, 1, 8e3),
+                Arguments.of(Unit.KIBIBYTE, 1, 8192.0),
+                Arguments.of(Unit.MEGABYTE, 1, 8e6),
+                Arguments.of(Unit.MEBIBYTE, 1, 8388608.0));
     }
 
     @ParameterizedTest
@@ -70,7 +108,8 @@ class HytaleScaleTest {
                     ELECTRIC_CHARGE,
                     VOLTAGE,
                     MAGNETIC_FLUX,
-                    MAGNETIC_FIELD -> -3;
+                    MAGNETIC_FIELD,
+                    MOMENTUM -> -3;
             default -> 2;
         };
         double game = HytaleScale.toGame(unit, real);
@@ -140,6 +179,7 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.MASS_FLOW, Basis.MODS),
                 Arguments.of(Quantity.TORQUE, Basis.MODS),
                 Arguments.of(Quantity.ANGULAR_SPEED, Basis.MODS),
+                Arguments.of(Quantity.HEAT_CAPACITY, Basis.MODS),
                 Arguments.of(Quantity.SPECIFIC_HEAT, Basis.PROPOSED),
                 Arguments.of(Quantity.AREA, Basis.PROPOSED),
                 Arguments.of(Quantity.FORCE, Basis.PROPOSED),
@@ -156,7 +196,17 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.CONDUCTANCE, Basis.PROPOSED),
                 Arguments.of(Quantity.MAGNETIC_FLUX, Basis.PROPOSED),
                 Arguments.of(Quantity.MAGNETIC_FIELD, Basis.PROPOSED),
-                Arguments.of(Quantity.INDUCTANCE, Basis.PROPOSED));
+                Arguments.of(Quantity.INDUCTANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.AMOUNT_OF_SUBSTANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.FREQUENCY, Basis.PROPOSED),
+                Arguments.of(Quantity.CATALYTIC_ACTIVITY, Basis.PROPOSED),
+                Arguments.of(Quantity.MOMENTUM, Basis.PROPOSED),
+                Arguments.of(Quantity.HEAT_CONDUCTION, Basis.PROPOSED),
+                Arguments.of(Quantity.INSULATION, Basis.PROPOSED),
+                Arguments.of(Quantity.VISCOSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.AMOUNT_CONCENTRATION, Basis.PROPOSED),
+                Arguments.of(Quantity.FRACTION, Basis.PROPOSED),
+                Arguments.of(Quantity.DATA_SIZE, Basis.PROPOSED));
     }
 
     @Test

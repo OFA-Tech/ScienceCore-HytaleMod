@@ -81,6 +81,7 @@ public final class HytaleScale {
                     DOSE_EQUIVALENT_RATE,
                     IRRADIANCE,
                     HEAT_PER_MASS,
+                    HEAT_CAPACITY,
                     VOLUME,
                     VOLUME_FLOW,
                     MASS_FLOW,
@@ -102,7 +103,17 @@ public final class HytaleScale {
                     CONDUCTANCE,
                     MAGNETIC_FLUX,
                     MAGNETIC_FIELD,
-                    INDUCTANCE -> Basis.PROPOSED;
+                    INDUCTANCE,
+                    AMOUNT_OF_SUBSTANCE,
+                    FREQUENCY,
+                    CATALYTIC_ACTIVITY,
+                    MOMENTUM,
+                    HEAT_CONDUCTION,
+                    INSULATION,
+                    VISCOSITY,
+                    AMOUNT_CONCENTRATION,
+                    FRACTION,
+                    DATA_SIZE -> Basis.PROPOSED;
         };
     }
 

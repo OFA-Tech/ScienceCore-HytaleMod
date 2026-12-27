@@ -82,3 +82,14 @@
   (siemens `S`), magnetic flux (weber `Wb`), magnetic field (tesla `T`, gauss `G`) and inductance (henry `H`), with factors
   from NIST Special Publication 330, section 2 and NIST Special Publication 811, appendix B.9. Electric current, electric
   charge, voltage, magnetic flux and magnetic field may be below 0.
+- Units for length (millimetre `mm`, yard `yd`, nautical mile `nmi`, parsec `pc`), mass (milligram `mg`, ounce `oz`,
+  carat `ct`, short ton), time (millisecond `ms`, year `yr` of 365 days), pressure (inch of mercury `inHg`), energy
+  (megajoule `MJ`, electronvolt `eV`), power (megawatt `MW`, metric horsepower `hp (metric)`) and density (gram per
+  litre `g/L`), plus new kinds amount of substance (mole `mol`, kilomole `kmol`), frequency (hertz `Hz`, kilohertz
+  `kHz`), catalytic activity (katal `kat`), momentum (kilogram metre per second `kg·m/s`), heat capacity (joule per
+  kelvin `J/K`), heat conduction (watt per metre kelvin `W/(m·K)`), insulation (square metre kelvin per watt, clo
+  `clo`), viscosity (pascal second `Pa·s`, poise `P`), amount concentration (mole per cubic metre `mol/m³`, mole per
+  litre `mol/L`), fraction (one `1`, percent `%`, part per million `ppm`) and data size (bit `bit`, byte `B`, kilobyte
+  `kB`, kibibyte `KiB`, megabyte `MB`, mebibyte `MiB`), with factors from NIST Special Publication 811, appendix B.9
+  and NIST Special Publication 330, section 2. Only momentum may be below 0. Sound pressure level and acidity as pH
+  join the calculations, from NIST Special Publication 811, chapter 8 and the U.S. Geological Survey.

@@ -248,7 +248,46 @@ class UnitTest {
         "WEBER, MAGNETIC_FLUX, Wb, 1",
         "TESLA, MAGNETIC_FIELD, T, 1",
         "GAUSS, MAGNETIC_FIELD, G, 0.0001",
-        "HENRY, INDUCTANCE, H, 1"
+        "HENRY, INDUCTANCE, H, 1",
+        "MILLIMETRE, LENGTH, mm, 0.001",
+        "YARD, LENGTH, yd, 0.9144",
+        "NAUTICAL_MILE, LENGTH, nmi, 1852",
+        "PARSEC, LENGTH, pc, 3.085678e16",
+        "MILLIGRAM, MASS, mg, 0.000001",
+        "OUNCE, MASS, oz, 0.02834952",
+        "CARAT, MASS, ct, 0.0002",
+        "SHORT_TON, MASS, short ton, 907.1847",
+        "MILLISECOND, TIME, ms, 0.001",
+        "YEAR, TIME, yr, 31536000.0",
+        "INCH_OF_MERCURY, PRESSURE, inHg, 3386.389",
+        "MEGAJOULE, ENERGY, MJ, 1000000.0",
+        "ELECTRONVOLT, ENERGY, eV, 1.602176634e-19",
+        "MEGAWATT, POWER, MW, 1000000.0",
+        "METRIC_HORSEPOWER, POWER, hp (metric), 735.4988",
+        "GRAM_PER_LITRE, DENSITY, g/L, 1",
+        "MOLE, AMOUNT_OF_SUBSTANCE, mol, 1",
+        "KILOMOLE, AMOUNT_OF_SUBSTANCE, kmol, 1000.0",
+        "HERTZ, FREQUENCY, Hz, 1",
+        "KILOHERTZ, FREQUENCY, kHz, 1000.0",
+        "KATAL, CATALYTIC_ACTIVITY, kat, 1",
+        "KILOGRAM_METRE_PER_SECOND, MOMENTUM, kg·m/s, 1",
+        "JOULE_PER_KELVIN, HEAT_CAPACITY, J/K, 1",
+        "WATT_PER_METRE_KELVIN, HEAT_CONDUCTION, W/(m·K), 1",
+        "SQUARE_METRE_KELVIN_PER_WATT, INSULATION, m²·K/W, 1",
+        "CLO, INSULATION, clo, 0.155",
+        "PASCAL_SECOND, VISCOSITY, Pa·s, 1",
+        "POISE, VISCOSITY, P, 0.1",
+        "MOLE_PER_CUBIC_METRE, AMOUNT_CONCENTRATION, mol/m³, 1",
+        "MOLE_PER_LITRE, AMOUNT_CONCENTRATION, mol/L, 1000.0",
+        "ONE, FRACTION, 1, 1",
+        "PERCENT, FRACTION, %, 0.01",
+        "PART_PER_MILLION, FRACTION, ppm, 0.000001",
+        "BIT, DATA_SIZE, bit, 1",
+        "BYTE, DATA_SIZE, B, 8",
+        "KILOBYTE, DATA_SIZE, kB, 8000.0",
+        "KIBIBYTE, DATA_SIZE, KiB, 8192.0",
+        "MEGABYTE, DATA_SIZE, MB, 8000000.0",
+        "MEBIBYTE, DATA_SIZE, MiB, 8388608.0"
     })
     void newUnitsHaveTheirQuantitySymbolAndFactor(Unit unit, Quantity quantity, String symbol, double factor) {
         assertThat(unit.quantity()).isEqualTo(quantity);
@@ -275,7 +314,8 @@ class UnitTest {
                 Quantity.ELECTRIC_CHARGE,
                 Quantity.VOLTAGE,
                 Quantity.MAGNETIC_FLUX,
-                Quantity.MAGNETIC_FIELD);
+                Quantity.MAGNETIC_FIELD,
+                Quantity.MOMENTUM);
         var nonnegative = EnumSet.of(
                 Quantity.TEMPERATURE,
                 Quantity.PRESSURE,
@@ -301,7 +341,17 @@ class UnitTest {
                 Quantity.CAPACITANCE,
                 Quantity.RESISTANCE,
                 Quantity.CONDUCTANCE,
-                Quantity.INDUCTANCE);
+                Quantity.INDUCTANCE,
+                Quantity.AMOUNT_OF_SUBSTANCE,
+                Quantity.FREQUENCY,
+                Quantity.CATALYTIC_ACTIVITY,
+                Quantity.HEAT_CAPACITY,
+                Quantity.HEAT_CONDUCTION,
+                Quantity.INSULATION,
+                Quantity.VISCOSITY,
+                Quantity.AMOUNT_CONCENTRATION,
+                Quantity.FRACTION,
+                Quantity.DATA_SIZE);
         assertThat(signed.contains(quantity) ^ nonnegative.contains(quantity))
                 .as("%s belongs in exactly one sign list", quantity)
                 .isTrue();
@@ -485,6 +535,47 @@ class UnitTest {
     void oneHundredVoltTenAmpereThreeThousandSixHundredSecondsIsOneKilowattHour() {
         assertThat(Unit.KILOWATT_HOUR.fromSi(Unit.VOLT.toSi(100) * Unit.AMPERE.toSi(10) * Unit.SECOND.toSi(3600)))
                 .isCloseTo(1, within(1e-9));
+    }
+
+    /** Worked examples through toSi/fromSi or to, hand-typed from the unit definitions. */
+    @Test
+    void workedUnitConversions() {
+        assertThat(Unit.NAUTICAL_MILE.to(Unit.KILOMETRE, 1)).isCloseTo(1.852, within(1e-9));
+        assertThat(Unit.YARD.to(Unit.FOOT, 1)).isEqualTo(3);
+        assertThat(Unit.POUND.to(Unit.OUNCE, 1)).isCloseTo(16, within(16e-6));
+        assertThat(Unit.CARAT.to(Unit.GRAM, 5)).isCloseTo(1, within(1e-9));
+        assertThat(Unit.SHORT_TON.to(Unit.POUND, 1)).isCloseTo(2000, within(2000e-6));
+        assertThat(Unit.YEAR.to(Unit.DAY, 1)).isEqualTo(365);
+        assertThat(Unit.INCH_OF_MERCURY.to(Unit.ATMOSPHERE, 29.92)).isCloseTo(1, within(1e-4));
+        assertThat(Unit.MEGAJOULE.to(Unit.KILOWATT_HOUR, 3.6)).isCloseTo(1, within(1e-9));
+        assertThat(Unit.MEGAWATT.to(Unit.KILOWATT, 1)).isCloseTo(1000, within(1e-9));
+        assertThat(Unit.GRAM_PER_LITRE.to(Unit.GRAM_PER_CUBIC_CENTIMETRE, 1)).isCloseTo(0.001, within(1e-12));
+        assertThat(Unit.MOLE_PER_LITRE.to(Unit.MOLE_PER_CUBIC_METRE, 1)).isCloseTo(1000, within(1e-9));
+        assertThat(Unit.POISE.to(Unit.PASCAL_SECOND, 10)).isCloseTo(1, within(1e-9));
+        assertThat(Unit.PERCENT.to(Unit.ONE, 50)).isCloseTo(0.5, within(1e-12));
+        assertThat(Unit.PERCENT.to(Unit.PART_PER_MILLION, 1)).isCloseTo(10000, within(1e-9));
+        assertThat(Unit.MEBIBYTE.to(Unit.BYTE, 1)).isEqualTo(1048576);
+        assertThat(Unit.KIBIBYTE.to(Unit.KILOBYTE, 1)).isCloseTo(1.024, within(1e-9));
+        assertThat(Unit.PARSEC.to(Unit.LIGHT_YEAR, 1)).isCloseTo(3.26, within(0.01));
+    }
+
+    /** Worked examples of quantities built from units, hand-typed from the unit definitions. */
+    @Test
+    void workedQuantityExamples() {
+        assertThat(Unit.KILOGRAM.toSi(68) * Unit.METRE_PER_SECOND.toSi(7)).isEqualTo(476);
+        assertThat(Unit.KILOGRAM_METRE_PER_SECOND.toSi(476)).isEqualTo(476);
+        assertThat(Unit.JOULE_PER_KELVIN.toSi(200) * Unit.KELVIN_DIFFERENCE.toSi(10))
+                .isEqualTo(2000);
+        assertThat(Unit.WATT_PER_METRE_KELVIN.toSi(1)
+                        * Unit.SQUARE_METRE.toSi(1)
+                        * Unit.KELVIN_DIFFERENCE.toSi(10)
+                        / Unit.METRE.toSi(1))
+                .isEqualTo(10);
+        assertThat(Unit.KELVIN_DIFFERENCE.toSi(10) / Unit.CLO.toSi(1)).isCloseTo(64.5, within(0.1));
+        assertThat(Unit.MOLE.fromSi(Unit.MOLE_PER_LITRE.toSi(1) * Unit.CUBIC_METRE.toSi(1)))
+                .isEqualTo(1000);
+        assertThat(Unit.KATAL.fromSi(Unit.MOLE.toSi(1) / Unit.SECOND.toSi(1))).isEqualTo(1);
+        assertThat(Unit.HERTZ.toSi(30)).isEqualTo(30);
     }
 
     @Test

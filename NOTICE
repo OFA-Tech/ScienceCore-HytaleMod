@@ -234,3 +234,19 @@ Technology (NIST), the National Aeronautics and Space Administration (NASA), the
 Occupational Safety and Health Administration (OSHA) of the U.S. Department of Labor. Each page, with its address and the
 day it was read, is in https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/docs/api.md. None of them endorses
 ScienceCore.
+
+National Institute of Standards and Technology: sound level
+-----------------------------------------------------------
+
+Source: NIST Special Publication 811, chapter 8, "Logarithmic quantities and units: level, neper, bel",
+https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8. Read on 2026-12-26.
+It defines the sound-pressure level as `LF = 20 lg(F/F0) dB` with a reference pressure `p0` of 20 microPascal.
+The U.S. National Institute of Standards and Technology does not endorse ScienceCore.
+
+U.S. Geological Survey: acidity as pH
+-------------------------------------
+
+Source: U.S. Geological Survey, National Field Manual, Book 9, chapter A6, section 6.4 "pH", version 1.3 (2006),
+page 3, https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf. Read on 2026-12-26.
+It defines `pH = -log10 [H]` and `H+ = 10^-pH` in moles per liter, for the effective concentration (activity).
+The U.S. Geological Survey does not endorse ScienceCore.
