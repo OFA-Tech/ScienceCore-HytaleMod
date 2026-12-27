@@ -478,6 +478,15 @@ nothing in the game changes.
 | `swinging().bodyPeriod(inertia, mass, gravity, distance)` | Period of a real body in s; inertia about the axis it hangs from, distance from that axis to the centre of gravity; empty with no gravity. |
 | `swinging().springPeriod(mass, stiffness)` | Period of a mass on a straight spring in s, stiffness in N/m. The spring must not be overstretched. |
 | `swinging().turningSpringPeriod(inertia, turningStiffness)` | Period of a turning spring in s, turning stiffness in N m/rad. The spring must not be overtwisted. |
+| `swinging().exactPeriod(length, gravity, angle)` | Exact period in s for any angle below 180 degrees, without friction; a negative angle counts as its size; empty with no gravity. |
+| `swinging().angleAt(startAngle, length, gravity, time)` | Angle in radians at a time after it is let go from rest; below 0 is the other side. Small swings only. Empty with no gravity. |
+| `swinging().speedAt(startAngle, length, gravity, time)` | Speed along the arc in m/s at that time; below 0 moves towards smaller angles. Small swings only. Empty with no gravity. |
+| `swinging().dyingSize(startAngle, damping, time)` | Furthest angle in radians of a swing that dies out, damping in 1/s, time in s. |
+| `swinging().dyingPeriod(length, gravity, damping)` | Period in s of a small swing that dies out; empty with no gravity, or when the damping is so strong that it creeps back without swinging. |
+
+`angleAt` and `speedAt` do not refuse a large start angle, but hold only for small swings, as `period` does. Use
+`exactPeriod` for the period of a larger one. After very many swings the rounding of the time adds up, so pass the time
+since the start of the current swing. Damping stands for friction that grows with speed, and its value comes from you.
 
 The period follows from force equals mass times acceleration along the arc: the pull back is mass times gravity
 times sin(angle), so length times angular acceleration equals minus gravity times sin(angle). For a small angle in
@@ -487,7 +496,11 @@ times angle, repeating with period 2 pi times the square root of length divided 
 Source: Millikan, "Mechanics, Molecular Physics and Heat", page 96, equation 108 (simple pendulum) and page 96,
 equation 106 (real body), page 89, equation 98 (straight spring) and page 90, equation 100 (turning spring). That
 book's t is half a swing, so it prints pi where we use 2 pi. Source: NBS Research Paper 946 (1936), page 828,
-equation 8 (large swing), a series cut after the angle squared term.
+equation 8 (large swing), a series cut after the angle squared term, and page 825, equation 7 (`dyingPeriod`) and the
+heading of its table (`dyingSize`). Source: Hancock, "Elliptic Integrals", page 91 (`exactPeriod`) and page 78 (the
+repeated average it uses). Both count half a swing, so we double it. `angleAt` is Millikan's pages 88 and 89, equations
+92 to 94: the shadow of a point that goes around a circle at a steady speed, which for a small swing is the square root
+of gravity divided by length. `speedAt` is how fast that angle changes, times the length.
 
 #### Waves
 
@@ -721,6 +734,7 @@ are game rules, and the code says so.
 | The Rotating Earth, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm | 2026-12-27 |
 | Accelerated Frames of Reference: Inertial Forces, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sframes2.htm | 2026-12-27 |
 | Artificial Gravity in Mars Orbit for Crew Acclimation, NASA Marshall Space Flight Center | https://ntrs.nasa.gov/api/citations/20200002331/downloads/20200002331.pdf | 2026-12-27 |
+| Elliptic Integrals, Harris Hancock, Mathematical Monographs 18 (Wiley, 1917) | https://archive.org/details/ellipticintegral00hancuoft | 2026-12-27 |
 | Mechanics, Molecular Physics and Heat, Robert A. Millikan (Ginn and Company, 1903) | https://archive.org/details/mechanicsmolecul00millrich | 2026-12-27 |
 | From Stargazers to Starships, section 21, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
 | Introduction to On-Orbit Thermal Environments, 2014, NASA Engineering and Safety Center | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |

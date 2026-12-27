@@ -113,10 +113,15 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `relativity().shorterLength` | Length contraction at speed |
 | `relativity().kineticEnergy` | Kinetic energy near light speed, energy at rest left out |
 | `relativity().addSpeeds` | Combined speed on one line, up to and including light speed |
+| `swinging().angleAt` | Angle of a small swing at a time |
 | `swinging().bodyPeriod` | Period of a real body swinging about the axis it hangs from |
+| `swinging().dyingPeriod` | Period of a small swing that dies out |
+| `swinging().dyingSize` | Size of a swing that dies out, after a time |
+| `swinging().exactPeriod` | Exact period of a swing, below 180 degrees |
 | `swinging().largeSwingPeriod` | Period of a large swing, up to 60 degrees |
 | `swinging().lengthForPeriod` | Length for a wanted period |
 | `swinging().period` | Period of a small swing |
+| `swinging().speedAt` | Speed of a small swing at a time |
 | `swinging().springPeriod` | Period of a mass on a straight spring |
 | `swinging().turningSpringPeriod` | Period of a turning spring |
 | `waves().lightDoppler` | Received frequency from the light Doppler shift in a straight line |

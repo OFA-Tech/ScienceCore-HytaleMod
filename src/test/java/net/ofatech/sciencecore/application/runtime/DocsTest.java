@@ -36,7 +36,7 @@ class DocsTest extends RuntimeTestBase {
 
     /** How the code names a source: a publisher or author with a title in quotes, or one of these by name. */
     private static final Pattern SOURCE = Pattern.compile(
-            "(?:NASA|USGS|OSHA|CDC|DOE|US Army|Millikan and Gale|Millikan|Rosa|Einstein)[^\".]*\"([^\"]+)\""
+            "(?:NASA|USGS|OSHA|CDC|DOE|US Army|Millikan and Gale|Millikan|Rosa|Hancock|Einstein)[^\".]*\"([^\"]+)\""
                     + "|NIST Special Publication \\d+|NIST Technical Note \\d+|NBS Research Paper \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
 
     private static final Path CODE = Path.of("src/main/java/net/ofatech/sciencecore");

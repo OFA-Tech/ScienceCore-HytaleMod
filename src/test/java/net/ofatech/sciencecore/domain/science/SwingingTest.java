@@ -161,9 +161,155 @@ class SwingingTest {
 
     @Test
     void springAgreesWithSteppedMotion() {
-        double stepped = steppedPeriod(0.5, stretch -> -(250 / 3.7) * stretch);
+        double stepped = steppedPeriod(0.5, 0, stretch -> -(250 / 3.7) * stretch);
         assertThat(swinging.springPeriod(3.7, 250)).isCloseTo(stepped, offset(1e-8));
         assertThat(swinging.turningSpringPeriod(3.7, 250)).isCloseTo(stepped, offset(1e-8));
+    }
+
+    @Test
+    void exactPeriodHoldsAtEveryAngle() {
+        gives(2.3682463462860100, () -> swinging.exactPeriod(1, EARTH, Math.toRadians(90)));
+        gives(2.0866121798349587, () -> swinging.exactPeriod(1, EARTH, Math.toRadians(45)));
+        gives(6.3068959501903447, () -> swinging.exactPeriod(2.5, 12.4, 2.9));
+        gives(6.3068959501903447, () -> swinging.exactPeriod(2.5, 12.4, -2.9));
+        gives(47.498927312103727, () -> swinging.exactPeriod(1, EARTH, Math.nextDown(Math.PI)));
+        for (int degrees = -179; degrees < 180; degrees++) {
+            double angle = Math.toRadians(degrees);
+            assertThat(answer(() -> swinging.exactPeriod(1, EARTH, angle))).isBetween(2.0064, 7.8272);
+        }
+        for (double none : new double[] {0, -0.0}) {
+            gives(answer(() -> swinging.period(1.7, EARTH)), () -> swinging.exactPeriod(1.7, EARTH, none));
+        }
+        for (double angle : new double[] {SIXTY, Math.toRadians(170)}) {
+            assertThat(shortBy(answer(() -> swinging.exactPeriod(2.5, 12.4, angle)), angle))
+                    .isCloseTo(0, offset(1e-7));
+        }
+    }
+
+    @Test
+    void aSwingThatWouldBalanceOnTopHasNoExactPeriod() {
+        for (double angle : new double[] {Math.PI, -Math.PI, 4, -4}) {
+            assertThatThrownBy(() -> swinging.exactPeriod(1, EARTH, angle))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("angle must be below 180 degrees")
+                    .hasMessageContaining("balance on top");
+        }
+    }
+
+    @Test
+    void angleAndSpeedFollowTheSwing() {
+        double ten = Math.toRadians(10);
+        gives(0.12372265605886370, () -> swinging.angleAt(ten, 1, EARTH, 0.25));
+        gives(-0.38550531949779586, () -> swinging.speedAt(ten, 1, EARTH, 0.25));
+        gives(-0.23982240258277934, () -> swinging.angleAt(0.3, 2.5, 12.4, 1.7));
+        gives(1.0035146594854121, () -> swinging.speedAt(0.3, 2.5, 12.4, 1.7));
+        gives(0.23982240258277934, () -> swinging.angleAt(-0.3, 2.5, 12.4, 1.7));
+        gives(-1.0035146594854121, () -> swinging.speedAt(-0.3, 2.5, 12.4, 1.7));
+        gives(0.3, () -> swinging.angleAt(0.3, 2.5, 12.4, 0));
+        isPlainZero(() -> swinging.speedAt(0.3, 2.5, 12.4, 0));
+        for (double none : new double[] {0, -0.0}) {
+            isPlainZero(() -> swinging.angleAt(none, 2.5, 12.4, 1.7));
+            isPlainZero(() -> swinging.speedAt(none, 2.5, 12.4, 1.7));
+        }
+        // no limit on the start angle, only a note in the docs
+        gives(4, () -> swinging.angleAt(4, 2.5, 12.4, 0));
+        gives(-0.3, () -> swinging.angleAt(0.3, 2.5, 12.4, answer(() -> swinging.period(2.5, 12.4)) / 2));
+    }
+
+    @Test
+    void aDyingSwingShrinksAndSlowsDown() {
+        double ten = Math.toRadians(10);
+        gives(0.064207074988384536, () -> Optional.of(swinging.dyingSize(ten, 0.1, 10)));
+        gives(0.21353109682878290, () -> Optional.of(swinging.dyingSize(0.3, 0.2, 1.7)));
+        gives(0.21353109682878290, () -> Optional.of(swinging.dyingSize(-0.3, 0.2, 1.7)));
+        gives(0.3, () -> Optional.of(swinging.dyingSize(0.3, 0, 1.7)));
+        gives(0.3, () -> Optional.of(swinging.dyingSize(0.3, 0.2, 0)));
+        isPlainZero(() -> Optional.of(swinging.dyingSize(-0.0, 0.2, 1.7)));
+        isPlainZero(() -> Optional.of(swinging.dyingSize(0.3, 1e200, 1e200)));
+        gives(2.0074330596622814, () -> swinging.dyingPeriod(1, EARTH, 0.1));
+        gives(3.4746094143618940, () -> swinging.dyingPeriod(2.5, 12.4, 1.3));
+        assertThat(answer(() -> swinging.dyingPeriod(2.5, 12.4, 1.3)))
+                .isCloseTo(steppedPeriod(0.5, 1.3, angle -> -(12.4 / 2.5) * angle), offset(1e-7));
+        for (double none : new double[] {0, -0.0}) {
+            gives(answer(() -> swinging.period(2.5, 12.4)), () -> swinging.dyingPeriod(2.5, 12.4, none));
+        }
+    }
+
+    @Test
+    void tooMuchDampingLeavesNoSwing() {
+        isEmpty(() -> swinging.dyingPeriod(2.5, 10, 2));
+        isEmpty(() -> swinging.dyingPeriod(2.5, 10, Math.nextUp(2.0)));
+        isEmpty(() -> swinging.dyingPeriod(2.5, 10, 1e300));
+        assertThat(answer(() -> swinging.dyingPeriod(2.5, 10, Math.nextDown(2.0))))
+                .isGreaterThan(1e8);
+    }
+
+    @Test
+    void theNewSwingCallsAreEmptyWithoutGravityButStillCheckInput() {
+        isEmpty(() -> swinging.exactPeriod(2, 0, 0.5));
+        isEmpty(() -> swinging.angleAt(0.5, 2, 0, 1));
+        isEmpty(() -> swinging.speedAt(0.5, 2, 0, 1));
+        isEmpty(() -> swinging.dyingPeriod(2, 0, 0.1));
+        isEmpty(() -> swinging.dyingPeriod(2, 0, 0));
+        refuses("angle", () -> swinging.exactPeriod(2, 0, 4));
+        refuses("time", () -> swinging.angleAt(0.5, 2, 0, -1));
+        refuses("time", () -> swinging.speedAt(0.5, 2, 0, -1));
+        refuses("damping", () -> swinging.dyingPeriod(2, 0, -1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void theNewSwingCallsNameABadLength(double bad) {
+        refuses("length", () -> swinging.exactPeriod(bad, EARTH, 0.5));
+        refuses("length", () -> swinging.angleAt(0.5, bad, EARTH, 1));
+        refuses("length", () -> swinging.speedAt(0.5, bad, EARTH, 1));
+        refuses("length", () -> swinging.dyingPeriod(bad, EARTH, 0.1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void theNewSwingCallsNameBadGravityTimeAndDamping(double bad) {
+        refuses("gravity", () -> swinging.exactPeriod(2, bad, 0.5));
+        refuses("gravity", () -> swinging.angleAt(0.5, 2, bad, 1));
+        refuses("gravity", () -> swinging.speedAt(0.5, 2, bad, 1));
+        refuses("gravity", () -> swinging.dyingPeriod(2, bad, 0.1));
+        refuses("time", () -> swinging.angleAt(0.5, 2, EARTH, bad));
+        refuses("time", () -> swinging.speedAt(0.5, 2, EARTH, bad));
+        refuses("time", () -> swinging.dyingSize(0.5, 0.1, bad));
+        refuses("damping", () -> swinging.dyingSize(0.5, bad, 1));
+        refuses("damping", () -> swinging.dyingPeriod(2, EARTH, bad));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void theNewSwingCallsNameABadAngle(double bad) {
+        refuses("angle must be a finite number", () -> swinging.exactPeriod(2, EARTH, bad));
+        refuses("start angle", () -> swinging.angleAt(bad, 2, EARTH, 1));
+        refuses("start angle", () -> swinging.speedAt(bad, 2, EARTH, 1));
+        refuses("start angle", () -> swinging.dyingSize(bad, 0.1, 1));
+    }
+
+    @Test
+    void theNewSwingCallsWorkAtTheEdgesOfADouble() {
+        double turn = 2 * Math.PI;
+        for (double huge : new double[] {1e300, 1e-300}) {
+            gives(turn, () -> swinging.exactPeriod(huge, huge, 0));
+            gives(Math.cos(1), () -> swinging.angleAt(1, huge, huge, 1));
+            gives(turn, () -> swinging.dyingPeriod(huge, huge, 1e-20));
+        }
+        gives(turn * 1e200, () -> swinging.exactPeriod(1e200, 1e-200, 0));
+        gives(turn * 1e200, () -> swinging.dyingPeriod(1e200, 1e-200, 0));
+        gives(-1e-100, () -> swinging.speedAt(1e-200, 1e300, 1e300, 1e-200));
+        gives(3.6678745841776874e-48, () -> Optional.of(swinging.dyingSize(1e300, 800, 1)));
+        refuses("exact period", () -> swinging.exactPeriod(1e308, Double.MIN_VALUE, 0.5));
+        refuses("dying period", () -> swinging.dyingPeriod(1e308, Double.MIN_VALUE, 0));
+        refuses("speed at a time", () -> swinging.speedAt(1e300, 1e300, 1e300, 1));
+        refuses("time in the swing", () -> swinging.angleAt(1, 1e-300, 1e300, 1e300));
+        refuses("time in the swing", () -> swinging.speedAt(1, 1e-300, 1e300, 1e300));
+    }
+
+    private static void isPlainZero(Supplier<Optional<Double>> call) {
+        assertThat(Double.doubleToRawLongBits(answer(call))).isZero();
     }
 
     private double largeSwing(double angle) {
@@ -171,24 +317,24 @@ class SwingingTest {
     }
 
     private static double shortBy(double period, double start) {
-        return 1 - period / steppedPeriod(start, angle -> -(12.4 / 2.5) * Math.sin(angle));
+        return 1 - period / steppedPeriod(start, 0, angle -> -(12.4 / 2.5) * Math.sin(angle));
     }
 
     /** Runge-Kutta steps from rest at start; the time between two crossings of the middle in the same direction. */
-    private static double steppedPeriod(double start, DoubleUnaryOperator pull) {
+    private static double steppedPeriod(double start, double damping, DoubleUnaryOperator pull) {
         double step = 1e-4;
         double place = start;
         double speed = 0;
         double first = Double.NaN;
         for (int i = 0; i < 1_000_000; i++) {
             double before = place;
-            double a1 = pull.applyAsDouble(place);
+            double a1 = pull.applyAsDouble(place) - 2 * damping * speed;
             double v2 = speed + step / 2 * a1;
-            double a2 = pull.applyAsDouble(place + step / 2 * speed);
+            double a2 = pull.applyAsDouble(place + step / 2 * speed) - 2 * damping * v2;
             double v3 = speed + step / 2 * a2;
-            double a3 = pull.applyAsDouble(place + step / 2 * v2);
+            double a3 = pull.applyAsDouble(place + step / 2 * v2) - 2 * damping * v3;
             double v4 = speed + step * a3;
-            double a4 = pull.applyAsDouble(place + step * v3);
+            double a4 = pull.applyAsDouble(place + step * v3) - 2 * damping * v4;
             place += step / 6 * (speed + 2 * v2 + 2 * v3 + v4);
             speed += step / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
             if (before > 0 && place <= 0) {
@@ -209,7 +355,7 @@ class SwingingTest {
     }
 
     private static void gives(double expected, Supplier<Optional<Double>> call) {
-        assertThat(answer(call)).isCloseTo(expected, offset(expected * 2e-15));
+        assertThat(answer(call)).isCloseTo(expected, offset(Math.abs(expected) * 2e-15));
     }
 
     private static void isEmpty(Supplier<Optional<Double>> call) {
@@ -217,6 +363,8 @@ class SwingingTest {
     }
 
     private static void refuses(String name, ThrowingCallable call) {
-        assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(name + " must ");
+        assertThatThrownBy(call)
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith(name.contains(" must ") ? name : name + " must ");
     }
 }

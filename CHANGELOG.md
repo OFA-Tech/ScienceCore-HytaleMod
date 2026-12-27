@@ -155,6 +155,10 @@
   second check for the time constants.
 - `force().rollingFriction`: rolling friction as coefficient times normal force from the US Army and Marine Corps
   manual "Earthmoving Operations" (TM 3-34.62/MCRP 3-40D.9).
+- `swinging().exactPeriod`: the exact period of a swing below 180 degrees, from Hancock, "Elliptic Integrals" (1917).
+- `swinging().angleAt` and `swinging().speedAt`: where a small swing is at a time and how fast it moves, from Millikan
+  (1903).
+- `swinging().dyingSize` and `swinging().dyingPeriod`: swings that die out, from NBS Research Paper 946.
 
 ### Fixed
 
