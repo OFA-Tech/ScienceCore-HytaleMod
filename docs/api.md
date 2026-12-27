@@ -210,9 +210,18 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Torque | `NEWTON_METRE`, `POUND_FORCE_FOOT`; N·m as torque, never energy (J) |
 | Angular speed | `RADIAN_PER_SECOND`, `REVOLUTION_PER_MINUTE`; rad/s, never activity (Bq) |
 | Angle | `RADIAN`, `DEGREE`, `REVOLUTION` |
+| Electric current | `AMPERE`, `MILLIAMPERE` |
+| Electric charge | `COULOMB`, `AMPERE_HOUR` |
+| Voltage | `VOLT`, `KILOVOLT` |
+| Capacitance | `FARAD`, `MICROFARAD` |
+| Resistance | `OHM`, `KILOHM` |
+| Conductance | `SIEMENS` |
+| Magnetic flux | `WEBER` |
+| Magnetic field | `TESLA`, `GAUSS` |
+| Inductance | `HENRY` |
 
-Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
-may be below 0. Every other kind stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do
+Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed, angle,
+electric current, electric charge, voltage, magnetic flux and magnetic field may be below 0. Every other kind stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do
 angular speed and activity. Gray kinds and sievert kinds never convert into each other, a dose never converts into its
 rate, watt per square metre never converts to any light unit or to power, and lux, lumen, candela and candela per square
 metre never convert into each other: lux counts only what the eye sees, so it depends on the colour of the light.

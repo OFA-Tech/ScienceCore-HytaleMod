@@ -233,7 +233,22 @@ class UnitTest {
         "LUMEN, LUMINOUS_FLUX, lm, 1",
         "LUX, ILLUMINANCE, lx, 1",
         "FOOTCANDLE, ILLUMINANCE, fc, 10.76391",
-        "CANDELA_PER_SQUARE_METRE, LUMINANCE, cd/m², 1"
+        "CANDELA_PER_SQUARE_METRE, LUMINANCE, cd/m², 1",
+        "AMPERE, ELECTRIC_CURRENT, A, 1",
+        "MILLIAMPERE, ELECTRIC_CURRENT, mA, 0.001",
+        "COULOMB, ELECTRIC_CHARGE, C, 1",
+        "AMPERE_HOUR, ELECTRIC_CHARGE, A·h, 3600",
+        "VOLT, VOLTAGE, V, 1",
+        "KILOVOLT, VOLTAGE, kV, 1000",
+        "FARAD, CAPACITANCE, F, 1",
+        "MICROFARAD, CAPACITANCE, µF, 0.000001",
+        "OHM, RESISTANCE, Ω, 1",
+        "KILOHM, RESISTANCE, kΩ, 1000",
+        "SIEMENS, CONDUCTANCE, S, 1",
+        "WEBER, MAGNETIC_FLUX, Wb, 1",
+        "TESLA, MAGNETIC_FIELD, T, 1",
+        "GAUSS, MAGNETIC_FIELD, G, 0.0001",
+        "HENRY, INDUCTANCE, H, 1"
     })
     void newUnitsHaveTheirQuantitySymbolAndFactor(Unit unit, Quantity quantity, String symbol, double factor) {
         assertThat(unit.quantity()).isEqualTo(quantity);
@@ -255,7 +270,12 @@ class UnitTest {
                 Quantity.FORCE,
                 Quantity.TORQUE,
                 Quantity.ANGULAR_SPEED,
-                Quantity.ANGLE);
+                Quantity.ANGLE,
+                Quantity.ELECTRIC_CURRENT,
+                Quantity.ELECTRIC_CHARGE,
+                Quantity.VOLTAGE,
+                Quantity.MAGNETIC_FLUX,
+                Quantity.MAGNETIC_FIELD);
         var nonnegative = EnumSet.of(
                 Quantity.TEMPERATURE,
                 Quantity.PRESSURE,
@@ -277,7 +297,11 @@ class UnitTest {
                 Quantity.LUMINANCE,
                 Quantity.AREA,
                 Quantity.VOLUME,
-                Quantity.DENSITY);
+                Quantity.DENSITY,
+                Quantity.CAPACITANCE,
+                Quantity.RESISTANCE,
+                Quantity.CONDUCTANCE,
+                Quantity.INDUCTANCE);
         assertThat(signed.contains(quantity) ^ nonnegative.contains(quantity))
                 .as("%s belongs in exactly one sign list", quantity)
                 .isTrue();
@@ -406,6 +430,61 @@ class UnitTest {
     void onePointThreeSixOneKilowattPerSquareMetreIsSunlightAtEarth() {
         assertThat(Unit.KILOWATT_PER_SQUARE_METRE.to(Unit.WATT_PER_SQUARE_METRE, 1.361))
                 .isCloseTo(Constants.SUNLIGHT_AT_EARTH, within(1e-9));
+    }
+
+    @Test
+    void oneThousandWattAtOneHundredVoltIsTenAmpere() {
+        assertThat(Unit.AMPERE.fromSi(Unit.WATT.toSi(1000) / Unit.VOLT.toSi(100)))
+                .isCloseTo(10, within(1e-9));
+    }
+
+    @Test
+    void tenAmpereForSixtySecondsIsSixHundredCoulomb() {
+        assertThat(Unit.COULOMB.fromSi(Unit.AMPERE.toSi(10) * Unit.SECOND.toSi(60)))
+                .isCloseTo(600, within(1e-9));
+    }
+
+    @Test
+    void oneAmpereHourIsThreeThousandSixHundredCoulomb() {
+        assertThat(Unit.COULOMB.fromSi(Unit.AMPERE_HOUR.toSi(1))).isCloseTo(3600, within(1e-9));
+    }
+
+    @Test
+    void oneCoulombAtOneHundredVoltIsZeroPointZeroOneFarad() {
+        assertThat(Unit.FARAD.fromSi(Unit.COULOMB.toSi(1) / Unit.VOLT.toSi(100)))
+                .isCloseTo(0.01, within(1e-9));
+    }
+
+    @Test
+    void oneHundredVoltAtTenAmpereIsTenOhm() {
+        assertThat(Unit.OHM.fromSi(Unit.VOLT.toSi(100) / Unit.AMPERE.toSi(10))).isCloseTo(10, within(1e-9));
+    }
+
+    @Test
+    void tenOhmIsZeroPointOneSiemens() {
+        assertThat(Unit.SIEMENS.fromSi(1 / Unit.OHM.toSi(10))).isCloseTo(0.1, within(1e-9));
+    }
+
+    @Test
+    void zeroPointFiveTeslaThroughOneSquareMetreIsZeroPointFiveWeber() {
+        assertThat(Unit.WEBER.fromSi(Unit.TESLA.toSi(0.5) * Unit.SQUARE_METRE.toSi(1)))
+                .isCloseTo(0.5, within(1e-9));
+    }
+
+    @Test
+    void fiveThousandGaussIsZeroPointFiveTesla() {
+        assertThat(Unit.TESLA.fromSi(Unit.GAUSS.toSi(5000))).isCloseTo(0.5, within(1e-9));
+    }
+
+    @Test
+    void oneWeberAtTenAmpereIsZeroPointOneHenry() {
+        assertThat(Unit.HENRY.fromSi(Unit.WEBER.toSi(1) / Unit.AMPERE.toSi(10))).isCloseTo(0.1, within(1e-9));
+    }
+
+    @Test
+    void oneHundredVoltTenAmpereThreeThousandSixHundredSecondsIsOneKilowattHour() {
+        assertThat(Unit.KILOWATT_HOUR.fromSi(Unit.VOLT.toSi(100) * Unit.AMPERE.toSi(10) * Unit.SECOND.toSi(3600)))
+                .isCloseTo(1, within(1e-9));
     }
 
     @Test

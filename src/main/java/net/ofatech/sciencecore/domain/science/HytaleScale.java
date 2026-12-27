@@ -86,8 +86,23 @@ public final class HytaleScale {
                     MASS_FLOW,
                     TORQUE,
                     ANGULAR_SPEED -> Basis.MODS;
-            case SPECIFIC_HEAT, AREA, FORCE, SOLID_ANGLE, LUMINOUS_INTENSITY, LUMINOUS_FLUX, ILLUMINANCE, LUMINANCE ->
-                Basis.PROPOSED;
+            case SPECIFIC_HEAT,
+                    AREA,
+                    FORCE,
+                    SOLID_ANGLE,
+                    LUMINOUS_INTENSITY,
+                    LUMINOUS_FLUX,
+                    ILLUMINANCE,
+                    LUMINANCE,
+                    ELECTRIC_CURRENT,
+                    ELECTRIC_CHARGE,
+                    VOLTAGE,
+                    CAPACITANCE,
+                    RESISTANCE,
+                    CONDUCTANCE,
+                    MAGNETIC_FLUX,
+                    MAGNETIC_FIELD,
+                    INDUCTANCE -> Basis.PROPOSED;
         };
     }
 

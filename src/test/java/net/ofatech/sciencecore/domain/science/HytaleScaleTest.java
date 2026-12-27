@@ -32,7 +32,22 @@ class HytaleScaleTest {
                 Arguments.of(Unit.CELSIUS, 20, 293.15),
                 Arguments.of(Unit.METRE_PER_SECOND, -5, -5),
                 Arguments.of(Unit.GRAY_PER_SECOND, 1, 1),
-                Arguments.of(Unit.KILOWATT_PER_SQUARE_METRE, 1.361, 1361.0));
+                Arguments.of(Unit.KILOWATT_PER_SQUARE_METRE, 1.361, 1361.0),
+                Arguments.of(Unit.AMPERE, 10, 10),
+                Arguments.of(Unit.MILLIAMPERE, 100000, 100),
+                Arguments.of(Unit.COULOMB, 600, 600),
+                Arguments.of(Unit.AMPERE_HOUR, 1, 3600),
+                Arguments.of(Unit.VOLT, 100, 100),
+                Arguments.of(Unit.KILOVOLT, 1, 1000),
+                Arguments.of(Unit.FARAD, 0.01, 0.01),
+                Arguments.of(Unit.MICROFARAD, 1000000, 1),
+                Arguments.of(Unit.OHM, 10, 10),
+                Arguments.of(Unit.KILOHM, 1, 1000),
+                Arguments.of(Unit.SIEMENS, 0.1, 0.1),
+                Arguments.of(Unit.WEBER, 0.5, 0.5),
+                Arguments.of(Unit.TESLA, 0.5, 0.5),
+                Arguments.of(Unit.GAUSS, 5000, 0.5),
+                Arguments.of(Unit.HENRY, 0.1, 0.1));
     }
 
     @ParameterizedTest
@@ -50,7 +65,12 @@ class HytaleScaleTest {
                     FORCE,
                     TORQUE,
                     ANGULAR_SPEED,
-                    ANGLE -> -3;
+                    ANGLE,
+                    ELECTRIC_CURRENT,
+                    ELECTRIC_CHARGE,
+                    VOLTAGE,
+                    MAGNETIC_FLUX,
+                    MAGNETIC_FIELD -> -3;
             default -> 2;
         };
         double game = HytaleScale.toGame(unit, real);
@@ -127,7 +147,16 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.LUMINOUS_INTENSITY, Basis.PROPOSED),
                 Arguments.of(Quantity.LUMINOUS_FLUX, Basis.PROPOSED),
                 Arguments.of(Quantity.ILLUMINANCE, Basis.PROPOSED),
-                Arguments.of(Quantity.LUMINANCE, Basis.PROPOSED));
+                Arguments.of(Quantity.LUMINANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.ELECTRIC_CURRENT, Basis.PROPOSED),
+                Arguments.of(Quantity.ELECTRIC_CHARGE, Basis.PROPOSED),
+                Arguments.of(Quantity.VOLTAGE, Basis.PROPOSED),
+                Arguments.of(Quantity.CAPACITANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.RESISTANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.CONDUCTANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.MAGNETIC_FLUX, Basis.PROPOSED),
+                Arguments.of(Quantity.MAGNETIC_FIELD, Basis.PROPOSED),
+                Arguments.of(Quantity.INDUCTANCE, Basis.PROPOSED));
     }
 
     @Test

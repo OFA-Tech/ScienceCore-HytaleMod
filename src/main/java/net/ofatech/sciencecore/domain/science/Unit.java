@@ -183,7 +183,38 @@ public enum Unit {
 
     RADIAN(Quantity.ANGLE, "rad", 1),
     DEGREE(Quantity.ANGLE, "°", Math.PI / 180),
-    REVOLUTION(Quantity.ANGLE, "rev", 2 * Math.PI);
+    REVOLUTION(Quantity.ANGLE, "rev", 2 * Math.PI),
+
+    /** The SI base unit of electric current. NIST Special Publication 330, section 2, table 2, for the ampere. */
+    AMPERE(Quantity.ELECTRIC_CURRENT, "A", 1),
+    /** A thousandth of an ampere. NIST Special Publication 330, section 2, for the ampere. */
+    MILLIAMPERE(Quantity.ELECTRIC_CURRENT, "mA", 1e-3),
+    /** Electric charge: one ampere for one second (C = A s). NIST Special Publication 330, section 2, table 4, for the coulomb. */
+    COULOMB(Quantity.ELECTRIC_CHARGE, "C", 1),
+    /** One ampere for one hour: 3,600 coulombs. NIST Special Publication 811, appendix B.9, for the ampere hour (A·h). */
+    AMPERE_HOUR(Quantity.ELECTRIC_CHARGE, "A·h", 3600),
+    /** Electric potential difference, also called voltage. NIST Special Publication 330, section 2, table 4, for the volt. */
+    VOLT(Quantity.VOLTAGE, "V", 1),
+    /** A thousand volts. NIST Special Publication 330, section 2, for the volt. */
+    KILOVOLT(Quantity.VOLTAGE, "kV", 1e3),
+    /** Electric capacitance: one coulomb per volt. NIST Special Publication 330, section 2, table 4, for the farad. */
+    FARAD(Quantity.CAPACITANCE, "F", 1),
+    /** A millionth of a farad. NIST Special Publication 330, section 2, for the farad. */
+    MICROFARAD(Quantity.CAPACITANCE, "µF", 1e-6),
+    /** Electric resistance: one volt per ampere. NIST Special Publication 330, section 2, table 4, for the ohm. */
+    OHM(Quantity.RESISTANCE, "Ω", 1),
+    /** A thousand ohms. NIST Special Publication 330, section 2, for the ohm. */
+    KILOHM(Quantity.RESISTANCE, "kΩ", 1e3),
+    /** Electric conductance: one ampere per volt. NIST Special Publication 330, section 2, table 4, for the siemens. */
+    SIEMENS(Quantity.CONDUCTANCE, "S", 1),
+    /** Magnetic flux: one tesla through one square metre. NIST Special Publication 330, section 2, table 4, for the weber. */
+    WEBER(Quantity.MAGNETIC_FLUX, "Wb", 1),
+    /** Magnetic flux density: one weber per square metre. NIST Special Publication 330, section 2, table 4, for the tesla. */
+    TESLA(Quantity.MAGNETIC_FIELD, "T", 1),
+    /** One ten-thousandth of a tesla; the symbol is G. NIST Special Publication 811, appendix B.9, for the gauss (Gs, G). */
+    GAUSS(Quantity.MAGNETIC_FIELD, "G", 1e-4),
+    /** Inductance: one weber per ampere. NIST Special Publication 330, section 2, table 4, for the henry. */
+    HENRY(Quantity.INDUCTANCE, "H", 1);
 
     /** What a unit measures. */
     public enum Quantity {
@@ -225,7 +256,21 @@ public enum Unit {
         FORCE,
         TORQUE,
         ANGULAR_SPEED,
-        ANGLE
+        ANGLE,
+        /** May be below 0: current that goes the other way. */
+        ELECTRIC_CURRENT,
+        /** May be below 0: the kind of charge. */
+        ELECTRIC_CHARGE,
+        /** May be below 0: the direction of the voltage. */
+        VOLTAGE,
+        CAPACITANCE,
+        RESISTANCE,
+        CONDUCTANCE,
+        /** May be below 0: the direction of the flux. */
+        MAGNETIC_FLUX,
+        /** May be below 0: the direction of the field. */
+        MAGNETIC_FIELD,
+        INDUCTANCE
     }
 
     /** Kinds that may be below 0. Every other kind stops at 0. */
@@ -240,7 +285,12 @@ public enum Unit {
             Quantity.FORCE,
             Quantity.TORQUE,
             Quantity.ANGULAR_SPEED,
-            Quantity.ANGLE);
+            Quantity.ANGLE,
+            Quantity.ELECTRIC_CURRENT,
+            Quantity.ELECTRIC_CHARGE,
+            Quantity.VOLTAGE,
+            Quantity.MAGNETIC_FLUX,
+            Quantity.MAGNETIC_FIELD);
 
     private final Quantity quantity;
     private final String symbol;

@@ -77,3 +77,8 @@
   flux, illuminance and luminance, with factors from NIST Special Publication 811, appendix B.8 and B.9 and NIST Special
   Publication 330, section 2. The rad's symbol is `rd`, because `rad` is the radian's. Gray kinds and sievert kinds
   never convert into each other, a dose never converts into its rate, and W/m² never converts into a light unit.
+- Units for electric current (ampere `A`, milliampere `mA`), electric charge (coulomb `C`, ampere hour `A·h`), voltage
+  (volt `V`, kilovolt `kV`), capacitance (farad `F`, microfarad `µF`), resistance (ohm `Ω`, kilohm `kΩ`), conductance
+  (siemens `S`), magnetic flux (weber `Wb`), magnetic field (tesla `T`, gauss `G`) and inductance (henry `H`), with factors
+  from NIST Special Publication 330, section 2 and NIST Special Publication 811, appendix B.9. Electric current, electric
+  charge, voltage, magnetic flux and magnetic field may be below 0.

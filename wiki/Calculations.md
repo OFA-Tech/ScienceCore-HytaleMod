@@ -71,9 +71,18 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Torque: `NEWTON_METRE`, `POUND_FORCE_FOOT`. N·m as torque, never energy (J)
 - Angular speed: `RADIAN_PER_SECOND`, `REVOLUTION_PER_MINUTE`. rad/s, never activity (Bq)
 - Angle: `RADIAN`, `DEGREE`, `REVOLUTION`
+- Electric current: `AMPERE`, `MILLIAMPERE`
+- Electric charge: `COULOMB`, `AMPERE_HOUR`
+- Voltage: `VOLT`, `KILOVOLT`
+- Capacitance: `FARAD`, `MICROFARAD`
+- Resistance: `OHM`, `KILOHM`
+- Conductance: `SIEMENS`
+- Magnetic flux: `WEBER`
+- Magnetic field: `TESLA`, `GAUSS`
+- Inductance: `HENRY`
 
-Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
-may be below 0. Every other kind stops at 0. Torque and energy stay apart, and so do angular speed and activity. Gray kinds
+Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed, angle,
+electric current, electric charge, voltage, magnetic flux and magnetic field may be below 0. Every other kind stops at 0. Torque and energy stay apart, and so do angular speed and activity. Gray kinds
 and sievert kinds never convert into each other, a dose never converts into its rate, watt per square metre never converts to
 any light unit or to power, and lux, lumen, candela and candela per square metre never convert into each other: lux counts
 only what the eye sees, so it depends on the colour of the light.
@@ -97,7 +106,7 @@ Hytale's own numbers, not something Hytale says. Temperatures come out in kelvin
 |---|---|---|
 | `HYTALE` | Hytale's own number | length, mass, time, speed, acceleration, density, angle |
 | `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, absorbed dose rate, dose equivalent rate, irradiance, heat per mass, volume, volume flow, mass flow, torque, angular speed |
-| `PROPOSED` | Proposed: our own scale, nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force, solid angle, luminous intensity, luminous flux, illuminance, luminance |
+| `PROPOSED` | Proposed: our own scale, nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force, solid angle, luminous intensity, luminous flux, illuminance, luminance, electric current, electric charge, voltage, capacitance, resistance, conductance, magnetic flux, magnetic field, inductance |
 
 Two things do not follow the plain rule:
 
