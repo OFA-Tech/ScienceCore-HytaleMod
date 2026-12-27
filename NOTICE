@@ -249,7 +249,7 @@ Motion in a Circle, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/
 The Rotating Earth, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm, read on 2026-12-27.
 Accelerated Frames of Reference: Inertial Forces, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Sframes2.htm, read on 2026-12-27.
 Artificial Gravity in Mars Orbit for Crew Acclimation, NASA Marshall Space Flight Center, https://ntrs.nasa.gov/api/citations/20200002331/downloads/20200002331.pdf, read on 2026-12-27.
-Mechanics, Molecular Physics and Heat, Robert A. Millikan (Ginn and Company, 1903), https://archive.org/details/mechanicsmolecul00millrich, read on 2026-12-27.
+Mechanics, Molecular Physics and Heat, Robert A. Millikan (Ginn and Company, 1903), https://archive.org/details/mechanicsmolecul00millrich, read on 2026-12-27. For the pendulum and the springs: equations 98, 100, 106 and 108 on pages 89, 90 and 96. The book counts half a swing, so it prints pi where ScienceCore uses 2 pi.
 
 National Institute of Standards and Technology: sound level
 -----------------------------------------------------------
@@ -283,13 +283,22 @@ page 3, https://pubs.usgs.gov/twri/twri9a6/twri9a64/twri9a_6.4_ver1.3.pdf. Read 
 It defines `pH = -log10 [H]` and `H+ = 10^-pH` in moles per liter, for the effective concentration (activity).
 The U.S. Geological Survey does not endorse ScienceCore.
 
+National Bureau of Standards: period of a large swing
+-----------------------------------------------------
+
+Source: Paul R. Heyl and Guy S. Cook, The Value of Gravity at Washington, National Bureau of Standards Research Paper 946,
+Journal of Research, volume 17, December 1936, https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf.
+Read on 2026-12-27. Page 828, equation 8. Formula only. The bureau is now the National Institute of Standards and
+Technology (NIST), which does not endorse ScienceCore.
+
 NIST: light speed and clocks
 ----------------------------
 
 Source: Neil Ashby and Marc Weiss, Global Position System Receivers and Relativity, NIST Technical Note 1385,
 National Institute of Standards and Technology, March 1999,
 https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf. Read on 2026-12-27.
-PDF page 9 for the constant speed of light; PDF page 14 for the slowing of a moving clock (equation 2); PDF page 50 for the
+PDF page 9 for the constant speed of light; PDF page 14 for the slowing of a moving clock (equation 2)
+and the Doppler shift of light (equation 1); PDF page 50 for the
 effect of gravity on a clock (equation D.14). Formulas only. NIST does not endorse ScienceCore.
 
 Albert Einstein: relativity

@@ -89,6 +89,14 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `relativity().shorterLength` | Length contraction at speed |
 | `relativity().kineticEnergy` | Kinetic energy near light speed, energy at rest left out |
 | `relativity().addSpeeds` | Combined speed on one line, up to and including light speed |
+| `swinging().bodyPeriod` | Period of a real body swinging about the axis it hangs from |
+| `swinging().largeSwingPeriod` | Period of a large swing, up to 60 degrees |
+| `swinging().lengthForPeriod` | Length for a wanted period |
+| `swinging().period` | Period of a small swing |
+| `swinging().springPeriod` | Period of a mass on a straight spring |
+| `swinging().turningSpringPeriod` | Period of a turning spring |
+| `waves().lightDoppler` | Received frequency from the light Doppler shift in a straight line |
+| `waves().wavelength` | Wavelength: speed divided by frequency |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
 apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.

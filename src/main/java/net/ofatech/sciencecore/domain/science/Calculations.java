@@ -24,6 +24,8 @@ public final class Calculations {
     private final Energy energy = new Energy();
     private final Turning turning = new Turning();
     private final Relativity relativity = new Relativity();
+    private final Swinging swinging = new Swinging();
+    private final Waves waves = new Waves();
 
     private Calculations() {}
 
@@ -85,5 +87,13 @@ public final class Calculations {
 
     public Relativity relativity() {
         return relativity;
+    }
+
+    public Swinging swinging() {
+        return swinging;
+    }
+
+    public Waves waves() {
+        return waves;
     }
 }

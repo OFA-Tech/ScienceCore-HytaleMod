@@ -116,6 +116,10 @@
 - Sound level addition (`sound().sum`) and distance fading (`sound().atDistance`), from the OSHA Technical Manual,
   Section III, Chapter 5, appendix B.3 and B.6. Levels are added as powers, not decibels; fading holds for a small
   source in a free field without walls, and ignores loss in the air.
+- Swinging and wave calculations in `calculations().swinging()` and `calculations().waves()`: the period of a small
+  and a large swing, the length for a period, the period of a real body and of a mass on a straight or turning
+  spring, and wavelength and the light Doppler shift. All in SI units, plain Java, each formula with its source, and
+  nothing in the game changes.
 
 ### Fixed
 

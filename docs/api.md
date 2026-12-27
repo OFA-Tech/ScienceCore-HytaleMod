@@ -173,7 +173,8 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 ```
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
-`acidity()`, `fluids()`, `motion()`, `force()`, `energy()`, `turning()` and `relativity()` hold the formulas. Each
+`acidity()`, `fluids()`, `motion()`, `force()`, `energy()`, `turning()`, `relativity()`,
+`swinging()` and `waves()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -410,6 +411,44 @@ except `relativity().addSpeeds`, which may take and return light speed exactly. 
 worked out as mass times speed squared times factor squared divided by (factor plus 1). Subtracting 1 from the factor
 instead gives a badly rounded answer at such speeds. ScienceCore wrote the implementation.
 
+#### Swinging
+
+Angles are in radians, measured from hanging straight down to the furthest point. These are calculations only:
+nothing in the game changes.
+
+| Swinging call | Result |
+|---|---|
+| `swinging().period(length, gravity)` | Period of a small swing in s, 1% short at 23 degrees and 7% at 60; empty with no gravity (open space). |
+| `swinging().lengthForPeriod(period, gravity)` | Length in m for a wanted period; empty with no gravity. |
+| `swinging().largeSwingPeriod(length, gravity, angle)` | Period of a large swing in s, for angles from 0 to 60 degrees inclusive, 0.14% short at 45 degrees and 0.43% at 60; empty with no gravity. |
+| `swinging().bodyPeriod(inertia, mass, gravity, distance)` | Period of a real body in s; inertia about the axis it hangs from, distance from that axis to the centre of gravity; empty with no gravity. |
+| `swinging().springPeriod(mass, stiffness)` | Period of a mass on a straight spring in s, stiffness in N/m. The spring must not be overstretched. |
+| `swinging().turningSpringPeriod(inertia, turningStiffness)` | Period of a turning spring in s, turning stiffness in N m/rad. The spring must not be overtwisted. |
+
+The period follows from force equals mass times acceleration along the arc: the pull back is mass times gravity
+times sin(angle), so length times angular acceleration equals minus gravity times sin(angle). For a small angle in
+radians, sin(angle) is almost the angle, which gives angular acceleration equals minus (gravity divided by length)
+times angle, repeating with period 2 pi times the square root of length divided by gravity.
+
+Source: Millikan, "Mechanics, Molecular Physics and Heat", page 96, equation 108 (simple pendulum) and page 96,
+equation 106 (real body), page 89, equation 98 (straight spring) and page 90, equation 100 (turning spring). That
+book's t is half a swing, so it prints pi where we use 2 pi. Source: NBS Research Paper 946 (1936), page 828,
+equation 8 (large swing), a series cut after the angle squared term.
+
+#### Waves
+
+Wavelength and the Doppler shift for light in a straight line. These are calculations only: nothing in the game
+changes.
+
+| Waves call | Result |
+|---|---|
+| `waves().wavelength(speed, frequency)` | Wavelength in m: speed divided by frequency. |
+| `waves().lightDoppler(frequency, closingSpeed)` | Received frequency in Hz; a closing speed above 0 means coming closer, below 0 means moving apart, and its magnitude must stay below light speed. |
+
+Source: Millikan and Gale, "A First Course in Physics", page 318, equation 1 (wavelength). Source: NIST Technical
+Note 1385, PDF page 14, equations 1 and 2 (light Doppler). With the receiver at rest and the transmitter moving
+straight at it at v, f / F = 1 / (gamma (1 - v/c)) = sqrt((1 + v/c) / (1 - v/c)).
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -514,6 +553,7 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
+| NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |
 | NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |
 | Relativity: The Special and General Theory, Albert Einstein, translated by Robert W. Lawson (Henry Holt and Company, copyright 1920, printed 1921) | https://archive.org/details/cu31924011804774 | 2026-12-27 |
 | Speed of Sound Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/ | 2026-12-27 |
