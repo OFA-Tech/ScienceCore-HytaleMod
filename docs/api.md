@@ -172,7 +172,8 @@ double celsius = Unit.CELSIUS.fromSi(kelvin); // about 120
 GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: from 0 to 0.3, not 0
 ```
 
-`heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()` and `acidity()` hold the formulas. Each
+`heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
+`acidity()` and `fluids()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -297,6 +298,17 @@ over the same spot of the equator. It is an `Optional<Double>`: empty means that
 below the surface; it is never 0 or less. A rotation period below 0, for a body that turns backward, gives the same height, and 0
 is refused. Other bodies are left out, so for a slow one such as Venus or the Moon the height can be too far out to stay in orbit.
 
+`fluids().drag(density, speed, dragNumber, area)` gives drag in newtons. It gives 0 if any input is 0.
+`fluids().terminalSpeed(mass, gravity, density, area, dragNumber)` gives the speed at which drag balances weight, in
+m/s, as an `Optional<Double>`. It gives 0 if gravity is 0. Otherwise it is empty if density, area or drag number is 0,
+because there is no speed limit from drag. Use kg for mass, m/s2 for gravity, kg/m3 for density and m2 for area.
+The drag number has no unit. It depends on shape, and you need to know it and use the area it was measured with.
+
+The model is for a body falling straight down in still air of one density, with drag that grows with the square of
+speed. You pass gravity: Earth's standard 9.80665 gives the real terminal speed, and Hytale's 32 gives the speed in
+the game's scale, about 1.81 times the real speed. A player's own fall in the game has not been proven to follow this
+formula. ScienceCore wrote the implementation.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -373,7 +385,8 @@ only calculate and change nothing in the game.
 
 ### Sources of the formulas
 
-The last three are for the radiation doses of players. The other numbers there are game rules, and the code says so.
+The OSHA ionizing radiation, CDC and NASA/JPL-Caltech rows are for the radiation doses of players. The other numbers there
+are game rules, and the code says so.
 
 | Source | Address | Read on |
 |---|---|---|
@@ -383,16 +396,18 @@ The last three are for the radiation doses of players. The other numbers there a
 | NIST Special Publication 330, section 2 | https://www.nist.gov/pml/special-publication-330/sp-330-section-2 | 2026-12-25 |
 | NIST Special Publication 330, section 4 | https://www.nist.gov/pml/special-publication-330/sp-330-section-4 | 2026-12-25 |
 | NIST, CODATA 2022 | https://physics.nist.gov/cuu/Constants/Table/allascii.txt | 2026-12-25 |
-| NASA, planetary fact sheet notes | https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html | 2026-12-25 |
-| NASA, Earth Fact Sheet, row "Solar irradiance (W/m2)" | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-26 |
-| NASA Glenn, Equation of State (Ideal Gas) | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
-| NASA Glenn, Weight Equation | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
-| NASA Glenn, Free Falling Objects | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |
-| NASA Glenn, Motion of Free Falling Object | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/ | 2026-12-25 |
-| NASA Glenn, Flight To Orbit | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/ | 2026-12-25 |
-| NASA, From Stargazers to Starships, section 21 | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
-| NASA, Introduction to On-Orbit Thermal Environments, 2014 | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
-| NASA, The Inverse Square Law of Light | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |
+| Notes on the Fact Sheets (the planetary fact sheet notes), NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html | 2026-12-25 |
+| Earth Fact Sheet, row "Solar irradiance (W/m2)", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-26 |
+| Equation of State (Ideal Gas), NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
+| Weight Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
+| Free Falling Objects, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |
+| Motion of Free Falling Object, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/ | 2026-12-25 |
+| Flight To Orbit, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/ | 2026-12-25 |
+| Drag Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/ | 2026-12-27 |
+| Terminal Velocity Interactive, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/termvel/ | 2026-12-27 |
+| From Stargazers to Starships, section 21, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
+| Introduction to On-Orbit Thermal Environments, 2014, NASA Engineering and Safety Center | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
+| The Inverse Square Law of Light, NASA WISE mission education, University of California, Berkeley | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |
 | USGS, Specific Heat Capacity and Water | https://www.usgs.gov/special-topics/water-science-school/science/specific-heat-capacity-and-water | 2026-12-25 |
 | OSHA, Ionizing Radiation Equations | https://www.osha.gov/ionizing-radiation/introduction/ionizing-radiation-equations | 2026-12-25 |
 | CDC, Acute Radiation Syndrome: Information for Clinicians | https://www.cdc.gov/radiation-emergencies/hcp/clinical-guidance/ars.html | 2026-12-25 |

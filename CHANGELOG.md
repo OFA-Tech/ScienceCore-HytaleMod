@@ -38,6 +38,8 @@
 - More of Hytale's clocks in `HytaleScale`: seconds to whole server steps and back (`ticks`, `tickSeconds`), waiting times
   when day and night run at different paces (`playedSeconds`, `timeAfter`), and the ways back from the calendar and from
   ground gravity (`realSeconds`, `realGravity`).
+- Drag force and terminal speed in `calculations().fluids()`. Pass gravity to get the terminal speed in the real or
+  Hytale scale. The formula models a body falling through still air.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the

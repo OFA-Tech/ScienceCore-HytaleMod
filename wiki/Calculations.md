@@ -42,6 +42,14 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `sound().atDistance` | Sound level at another distance from a small source |
 | `acidity().concentration` | Hydrogen-ion concentration for a pH |
 | `acidity().ph` | pH of a hydrogen-ion concentration |
+| `fluids().drag` | Drag force in newtons; 0 if any input is 0 |
+| `fluids().terminalSpeed` | Speed in m/s at which drag balances weight; 0 with no gravity, otherwise empty if there is no drag |
+
+The `fluids()` model is for a body falling straight down in still air of one density. Drag grows with the square of
+speed. The drag number depends on shape. You need to know it and use the area it was measured with.
+You pass gravity: Earth's standard 9.80665 gives the real terminal speed, and Hytale's 32 gives the speed in the
+game's scale, about 1.81 times the real speed. A player's own fall in the game has not been proven to follow this
+formula. ScienceCore wrote the implementation.
 
 ## Units
 

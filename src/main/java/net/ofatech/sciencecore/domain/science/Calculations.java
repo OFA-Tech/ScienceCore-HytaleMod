@@ -18,6 +18,7 @@ public final class Calculations {
     private final Radiation radiation = new Radiation();
     private final Sound sound = new Sound();
     private final Acidity acidity = new Acidity();
+    private final Fluids fluids = new Fluids();
 
     private Calculations() {}
 
@@ -55,5 +56,9 @@ public final class Calculations {
 
     public Acidity acidity() {
         return acidity;
+    }
+
+    public Fluids fluids() {
+        return fluids;
     }
 }
