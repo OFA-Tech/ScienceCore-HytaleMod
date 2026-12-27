@@ -122,6 +122,10 @@
   nothing in the game changes.
 - Doppler shift for sound from a moving source to a listener standing still (`waves().soundDoppler`), and the force of a
   stretched spring (`force().spring`).
+- Electricity calculations in `calculations().electricity()`: voltage, current and resistance from Ohm's law, power,
+  wire heat, wire resistance, resistance after warming, resistances in a row and side by side, charge, and the force
+  between two charges. `gravity().attraction` gives the pull between two masses. All in SI units, plain Java, from two DOE
+  handbooks, and nothing in the game changes.
 
 ### Fixed
 

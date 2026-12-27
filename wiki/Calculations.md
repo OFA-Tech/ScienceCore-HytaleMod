@@ -27,6 +27,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `gravity().fallTime` | Time to fall from a height, without air |
 | `gravity().fallSpeed` | Speed at the end of that fall |
 | `gravity().escapeSpeed` | Speed needed to leave a planet |
+| `gravity().attraction` | Pull between two masses in newton |
 | `orbits().period` | Time of one orbit |
 | `orbits().circularSpeed` | Speed on a round orbit |
 | `orbits().synchronousAltitude` | Height at which a satellite stays above the same spot; empty if there is none |
@@ -99,6 +100,17 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `waves().lightDoppler` | Received frequency from the light Doppler shift in a straight line |
 | `waves().soundDoppler` | Received frequency from a moving sound source, slower than sound, to a listener standing still |
 | `waves().wavelength` | Wavelength: speed divided by frequency |
+| `electricity().voltage` | Voltage in volt: current times resistance |
+| `electricity().current` | Current in ampere: voltage divided by resistance |
+| `electricity().resistance` | Resistance in ohm: voltage divided by current |
+| `electricity().power` | Power in watt: voltage times current |
+| `electricity().wireHeat` | Heat from a wire in watt: current squared times resistance |
+| `electricity().wireResistance` | Resistance of a wire in ohm: resistivity times length divided by area |
+| `electricity().warmResistance` | Resistance after warming in ohm |
+| `electricity().inRow` | Resistances in a row in ohm: the sum |
+| `electricity().sideBySide` | Resistances side by side in ohm: one over the total is the sum of one over each |
+| `electricity().charge` | Charge in coulomb: capacitance times voltage |
+| `electricity().chargeForce` | Force between two small charged bodies in newton |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
 apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.

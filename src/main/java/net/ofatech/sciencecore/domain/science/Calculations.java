@@ -26,6 +26,7 @@ public final class Calculations {
     private final Relativity relativity = new Relativity();
     private final Swinging swinging = new Swinging();
     private final Waves waves = new Waves();
+    private final Electricity electricity = new Electricity();
 
     private Calculations() {}
 
@@ -95,5 +96,23 @@ public final class Calculations {
 
     public Waves waves() {
         return waves;
+    }
+
+    public Electricity electricity() {
+        return electricity;
+    }
+
+    /** a b c / (d e), with the powers of two kept apart so that no middle step overflows or is lost. */
+    static double ratio(double a, double b, double c, double d, double e) {
+        int power = Math.getExponent(a)
+                + Math.getExponent(b)
+                + Math.getExponent(c)
+                - Math.getExponent(d)
+                - Math.getExponent(e);
+        return Math.scalb(small(a) * small(b) * small(c) / (small(d) * small(e)), power);
+    }
+
+    private static double small(double value) {
+        return Math.scalb(value, -Math.getExponent(value));
     }
 }

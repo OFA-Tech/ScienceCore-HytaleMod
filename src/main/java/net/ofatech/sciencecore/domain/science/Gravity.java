@@ -84,4 +84,21 @@ public final class Gravity {
         return Math.sqrt(
                 2 * Constants.GRAVITATION * Guard.aboveZero(mass, "mass") / Guard.aboveZero(distance, "distance"));
     }
+
+    /**
+     * Pull between two masses: G times the first mass times the second mass divided by distance squared. Distance is
+     * between the centres. Source: DOE, "Classical Physics", equation 3-2, PDF page 84.
+     *
+     * @param firstMass kg, above 0
+     * @param secondMass kg, above 0
+     * @param distance m between the centres, above 0
+     * @return newton
+     */
+    public double attraction(double firstMass, double secondMass, double distance) {
+        Guard.aboveZero(firstMass, "first mass");
+        Guard.aboveZero(secondMass, "second mass");
+        Guard.aboveZero(distance, "distance");
+        double result = Calculations.ratio(Constants.GRAVITATION, firstMass, secondMass, distance, distance);
+        return Guard.finite(result, "attraction");
+    }
 }

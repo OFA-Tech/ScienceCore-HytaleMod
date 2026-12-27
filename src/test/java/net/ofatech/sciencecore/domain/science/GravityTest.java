@@ -1,7 +1,9 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.offset;
 import static org.assertj.core.api.Assertions.within;
 
 import net.ofatech.sciencecore.domain.guard.DomainException;
@@ -61,6 +63,74 @@ class GravityTest {
     void aKilogramWeighsOneKilogramForce() {
         assertThat(gravity.weight(1, Constants.STANDARD_GRAVITY)).isEqualTo(9.80665);
         assertThat(gravity.weight(80, 0)).isZero();
+    }
+
+    @Test
+    void attractionBetweenTwoMasses() {
+        assertThat(gravity.attraction(5.9722e24, 7.346e22, 3.844e8)).isCloseTo(1.9816375944832332e20, offset(1e6));
+        assertThat(gravity.attraction(1e24, 1e24, 1e8)).isCloseTo(6.6743e21, offset(1e15));
+    }
+
+    @Test
+    void attractionExtremeDistancesDoNotOverflow() {
+        assertThat(gravity.attraction(1e100, 1e100, 1e200)).isCloseTo(6.6743e-211, offset(1e-220));
+        assertThat(gravity.attraction(1e-200, 1e-200, 1e-200)).isCloseTo(6.6743e-11, offset(1e-20));
+    }
+
+    @Test
+    void attractionKeepsAnAnswerThatFits() {
+        pulls(1.853972222222222e-5, 1000, 2500, 3);
+        pulls(6.6743e189, 1e-300, 1e200, 1e-150);
+        pulls(6.6743e189, 1e200, 1e-300, 1e-150);
+        pulls(6.6743e-111, 1e-300, 1e300, 1e50);
+        pulls(6.6743e-111, 1e300, 1e-300, 1e50);
+    }
+
+    private void pulls(double expected, double firstMass, double secondMass, double distance) {
+        assertThatCode(() -> assertThat(gravity.attraction(firstMass, secondMass, distance))
+                        .isCloseTo(expected, offset(expected * 1e-12)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void attractionRefusesWhatIsNotANumber() {
+        for (double bad : new double[] {-1, 0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThatThrownBy(() -> gravity.attraction(bad, 2, 3))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("first mass ");
+            assertThatThrownBy(() -> gravity.attraction(2, bad, 3))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("second mass ");
+            assertThatThrownBy(() -> gravity.attraction(2, 3, bad))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageStartingWith("distance ");
+        }
+    }
+
+    @Test
+    void attractionRefusesInvalidInput() {
+        assertThatThrownBy(() -> gravity.attraction(0, 1, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("first mass ");
+        assertThatThrownBy(() -> gravity.attraction(1, 0, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("second mass ");
+        assertThatThrownBy(() -> gravity.attraction(1, 1, 0))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("distance ");
+        assertThatThrownBy(() -> gravity.attraction(-1, 1, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("first mass ");
+        assertThatThrownBy(() -> gravity.attraction(1, 1, Double.POSITIVE_INFINITY))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void attractionOverflowingResultIsRefused() {
+        double huge = Double.MAX_VALUE;
+        assertThatThrownBy(() -> gravity.attraction(huge, huge, 1))
+                .isInstanceOf(DomainException.class)
+                .hasMessageStartingWith("attraction ");
     }
 
     @Test

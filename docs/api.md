@@ -174,7 +174,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
 `acidity()`, `fluids()`, `motion()`, `force()`, `energy()`, `turning()`, `relativity()`,
-`swinging()` and `waves()` hold the formulas. Each
+`swinging()`, `waves()` and `electricity()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -452,6 +452,33 @@ Note 1385, PDF page 14, equations 1 and 2 (light Doppler). With the receiver at 
 straight at it at v, f / F = 1 / (gamma (1 - v/c)) = sqrt((1 + v/c) / (1 - v/c)). Source: NASA Glenn Research
 Center, "Doppler Effect" (sound). `sound().speedInGas` gives the speed of sound.
 
+#### Electricity
+
+Electric current, voltage, charge and resistance in SI units. These are calculations only: nothing in the game
+changes. Voltage, current, power, charge and force may be below 0. Resistance, capacitance, resistivity and length are 0 or more;
+area and distance are above 0.
+
+| Electricity call | Result |
+|---|---|
+| `electricity().voltage(current, resistance)` | Voltage in volt: current times resistance. Current may be negative for direction. |
+| `electricity().current(voltage, resistance)` | Current in ampere: voltage divided by resistance. Resistance 0 is refused, because nothing limits the current. |
+| `electricity().resistance(voltage, current)` | Resistance in ohm: voltage divided by current. Both may be negative. Opposite signs are refused, because the resistance would be below 0; current 0 is refused too. |
+| `electricity().power(voltage, current)` | Power in watt: voltage times current. Below 0 when the part gives power back. |
+| `electricity().wireHeat(current, resistance)` | Heat from a wire in watt: current squared times resistance. Never below 0. |
+| `electricity().wireResistance(resistivity, length, area)` | Resistance of a wire in ohm: resistivity times length divided by area. |
+| `electricity().warmResistance(resistance, coefficient, warming)` | Resistance after warming in ohm. Resistance is at 20 C, coefficient per kelvin, warming in degrees above 20 C; coefficient and warming may be negative. An approximation: an answer below 0 is refused. |
+| `electricity().inRow(resistances)` | Resistances in a row in ohm: the sum. |
+| `electricity().sideBySide(resistances)` | Resistances side by side in ohm: one over the total is the sum of one over each. A 0 in the list makes the total 0. |
+| `electricity().charge(capacitance, voltage)` | Charge in coulomb: capacitance times voltage. Voltage may be negative for direction. |
+| `electricity().chargeForce(firstCharge, secondCharge, distance)` | Force between two small charged bodies in empty space in newton: k times the product of the charges divided by distance squared. Above 0 pushes apart, below 0 pulls together. The charges are multiplied; the sign of the product gives the direction. |
+
+The charge constant is 1 / (4 pi times the vacuum permittivity), from NIST CODATA 2022. Source: DOE, "Electrical
+Science", PDF pages 26, 35-38, 107, 109, 114 and 124.
+
+`gravity().attraction(firstMass, secondMass, distance)` gives the pull between two masses in newton, from kg and the
+distance between their centres in m, all above 0. Hytale has no such pull. Source: DOE, "Classical Physics", PDF page
+84, equation 3-2.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -555,6 +582,7 @@ are game rules, and the code says so.
 | Lift Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/ | 2026-12-27 |
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Electrical Science, Volume 1 (DOE-HDBK-1011/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL1.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
 | NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |
 | NIST Technical Note 1385, Global Position System Receivers and Relativity, Ashby and Weiss (1999) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1385.pdf | 2026-12-27 |
