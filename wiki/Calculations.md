@@ -72,6 +72,18 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `energy().height` | Energy above a reference level in steady gravity |
 | `energy().work` | Work along the force |
 | `energy().power` | Average power from work and time |
+| `turning().rimSpeed` | Speed at the rim from turning speed in rad/s and radius |
+| `turning().centripetalAcceleration` | Acceleration towards the centre from speed along the circle |
+| `turning().centripetalAccelerationFromTurning` | The same acceleration from turning speed |
+| `turning().centripetalForce` | Force towards the centre from speed along the circle |
+| `turning().centripetalForceFromTurning` | The same force from turning speed |
+| `turning().coriolisForce` | Size of the apparent Coriolis force seen from inside the turning body |
+| `turning().spinForGravity` | Turning speed for the wanted acceleration at the rim, radius measured to the feet |
+| `turning().torque` | Moment of a force at right angles to its lever arm |
+| `turning().turningEnergy` | Energy of a turning body from its moment of inertia |
+
+The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
+apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.
 
 A level throw (angle 0) gives a flight time and range of 0, because both are for landing at launch height. To throw from a
 height, use `throwPosition` and `throwHeight`.

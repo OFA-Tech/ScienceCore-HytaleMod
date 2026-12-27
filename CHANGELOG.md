@@ -42,6 +42,8 @@
   Hytale scale. The formula models a body falling through still air.
 - SI calculations for motion, force and energy in `motion()`, `force()` and `energy()`, including throws without air,
   stopping forces, head-on collisions, friction and simple machines.
+- SI turning calculations in `turning()`: rim speed, centripetal acceleration and force, Coriolis force, spin for
+  gravity, torque and turning energy. Nothing in them changes the game.
 - Radiation in the calculations: how it gets weaker with distance, with time and behind a shield, and the units gray,
   sievert and becquerel. Nothing in it touches a player.
 - Radiation doses for players: a quick dose in Gy that makes sick in stages, and a slow dose in mSv from places. In the

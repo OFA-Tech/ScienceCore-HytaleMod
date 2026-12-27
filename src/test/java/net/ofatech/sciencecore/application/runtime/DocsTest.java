@@ -36,7 +36,7 @@ class DocsTest extends RuntimeTestBase {
 
     /** How the code names a source: a publisher or author with a title in quotes, or one of these by name. */
     private static final Pattern SOURCE =
-            Pattern.compile("(?:NASA|USGS|OSHA|CDC|DOE|Millikan and Gale)[^\".]*\"([^\"]+)\""
+            Pattern.compile("(?:NASA|USGS|OSHA|CDC|DOE|Millikan and Gale|Millikan)[^\".]*\"([^\"]+)\""
                     + "|NIST Special Publication \\d+|CODATA 2022|planetary fact sheet notes|Circular 583");
 
     private static final Path CODE = Path.of("src/main/java/net/ofatech/sciencecore");
@@ -133,7 +133,14 @@ class DocsTest extends RuntimeTestBase {
                 .hasSizeGreaterThan(12)
                 .contains("Circular 583", "Acute Radiation Syndrome: Information for Clinicians")
                 .contains("NASA Curiosity: First Mars Age Measurement and Human Exploration Help")
-                .contains("Classical Physics", "A First Course in Physics");
+                .contains(
+                        "Classical Physics",
+                        "A First Course in Physics",
+                        "Motion in a Circle",
+                        "The Rotating Earth",
+                        "Accelerated Frames of Reference: Inertial Forces",
+                        "Artificial Gravity in Mars Orbit for Crew Acclimation",
+                        "Mechanics, Molecular Physics and Heat");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
     }
 

@@ -173,7 +173,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 ```
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
-`acidity()`, `fluids()`, `motion()`, `force()` and `energy()` hold the formulas. Each
+`acidity()`, `fluids()`, `motion()`, `force()`, `energy()` and `turning()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -364,6 +364,31 @@ line, and both collision models assume no outside force. Slope angles include 0 
 Masses must be positive. The classical kinetic energy and speed addition calls refuse speeds at or above light speed,
 including the magnitude of a sum. ScienceCore wrote the implementation. These calls do not change how the game plays.
 
+#### Turning
+
+Turning speed is always in rad/s; `Unit.REVOLUTION` and `Unit.REVOLUTION_PER_MINUTE` convert turns. All inputs are
+sizes, so negative values are refused. These calculations use `double`: extreme finite inputs can overflow or lose
+precision on the way.
+
+| Turning call | Result |
+|---|---|
+| `turning().rimSpeed(turningSpeed, radius)` | Speed at the rim in m/s; turning speed in rad/s, radius in m. |
+| `turning().centripetalAcceleration(speed, radius)` | Acceleration towards the centre in m/s2 from speed along the circle. |
+| `turning().centripetalAccelerationFromTurning(turningSpeed, radius)` | The same acceleration in m/s2 from turning speed. |
+| `turning().centripetalForce(mass, speed, radius)` | Force towards the centre in N from speed along the circle. |
+| `turning().centripetalForceFromTurning(mass, turningSpeed, radius)` | The same force in N from turning speed. |
+| `turning().coriolisForce(mass, turningSpeed, speed)` | Size of the apparent Coriolis force in N seen from inside, for movement at right angles to the axis. The speed is the one measured inside. |
+| `turning().spinForGravity(gravity, radius)` | Turning speed in rad/s for the wanted acceleration at the rim. Radius is measured to the feet; gravity is weaker nearer the axis, so head and feet feel different amounts. |
+| `turning().torque(force, arm)` | Moment of a force at right angles to its lever arm, in N m; arm is perpendicular distance in m. |
+| `turning().turningEnergy(inertia, turningSpeed)` | Energy in J of a turning body from its moment of inertia in kg m2. |
+
+The centrifugal force seen from inside the turning body has the same size as the centripetal force and points outwards.
+It is only apparent: seen from outside, the body goes off along a tangent if the inward force stops. There is no
+separate centrifugal call because it would be the same number twice. The two centripetal forms agree when
+`speed = rimSpeed(turningSpeed, radius)`.
+
+Nothing in these calls changes the game.
+
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow
 beam of one energy, so a real wall lets more through. A half-life in `materials()` is in years:
@@ -468,6 +493,11 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
+| Motion in a Circle, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Scircul.htm | 2026-12-27 |
+| The Rotating Earth, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm | 2026-12-27 |
+| Accelerated Frames of Reference: Inertial Forces, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Sframes2.htm | 2026-12-27 |
+| Artificial Gravity in Mars Orbit for Crew Acclimation, NASA Marshall Space Flight Center | https://ntrs.nasa.gov/api/citations/20200002331/downloads/20200002331.pdf | 2026-12-27 |
+| Mechanics, Molecular Physics and Heat, Robert A. Millikan (Ginn and Company, 1903) | https://archive.org/details/mechanicsmolecul00millrich | 2026-12-27 |
 | From Stargazers to Starships, section 21, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
 | Introduction to On-Orbit Thermal Environments, 2014, NASA Engineering and Safety Center | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
 | The Inverse Square Law of Light, NASA WISE mission education, University of California, Berkeley | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |

@@ -22,6 +22,7 @@ public final class Calculations {
     private final Motion motion = new Motion();
     private final Force force = new Force();
     private final Energy energy = new Energy();
+    private final Turning turning = new Turning();
 
     private Calculations() {}
 
@@ -75,5 +76,9 @@ public final class Calculations {
 
     public Energy energy() {
         return energy;
+    }
+
+    public Turning turning() {
+        return turning;
     }
 }
