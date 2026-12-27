@@ -128,6 +128,8 @@
   handbooks, and nothing in the game changes.
 - Fluid calculations for liquid pressure at depth, buoyancy, volume and mass flow, speed after a change in area,
   and pressure after a change in speed. `force().pressure` gives pressure from force and area. All use SI units.
+- Heat through a flat wall, heat from a surface into air or liquid, and the best share of heat that an engine can turn
+  into work (`heat().throughWall`, `intoFluid` and `bestEngine`).
 
 ### Fixed
 

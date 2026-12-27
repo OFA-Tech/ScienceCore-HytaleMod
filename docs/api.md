@@ -334,6 +334,23 @@ Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 3, PDF page
 
 Source: NASA Glenn Research Center, "Bernoulli's Equation" (pressure after a change in speed).
 
+#### Heat flow and engines
+
+Temperatures are in K and 0 or more, except that both engine temperatures must be above 0. Areas are in m2, 0 or more.
+Overflow is refused.
+
+| Heat call | Result |
+|---|---|
+| `heat().throughWall(conductivity, area, thickness, from, to)` | Heat in W through a flat wall of one material, once the flow is steady. Conductivity is in W/(m K), 0 or more; thickness is in m, above 0. |
+| `heat().intoFluid(coefficient, area, surface, fluid)` | Heat in W from a surface into air or liquid. The coefficient is in W/(m2 K), 0 or more. |
+| `heat().bestEngine(hot, cold)` | Largest share of the heat, from 0 to 1, that an engine between two temperatures can turn into work. No real engine reaches it. `cold` may not be above `hot`. |
+
+Both heat flows are below 0 when heat goes the other way. `throughWall` takes the temperatures of the wall's two
+surfaces, not of the air beside them. `intoFluid` needs a coefficient from you: it depends on the fluid and on how it moves.
+
+Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 2, PDF page 28, equation 2-4 (`throughWall`) and
+PDF page 41, equation 2-9 (`intoFluid`); volume 1, PDF page 99, equation 1-23 (`bestEngine`).
+
 #### Motion, force and energy
 
 Mass is in kg, speeds in m/s, acceleration and gravity in m/s2, distance in m, and time in s. Angles are in radians.
@@ -611,6 +628,8 @@ are game rules, and the code says so.
 | Thrust Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-force/ | 2026-12-27 |
 | DOE Fundamentals Handbook: Classical Physics (DOE-HDBK-1010-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1010-92.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Electrical Science, Volume 1 (DOE-HDBK-1011/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL1.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 1 (DOE-HDBK-1012/1-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL1.pdf | 2026-12-27 |
+| DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 2 (DOE-HDBK-1012/2-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL2.pdf | 2026-12-27 |
 | DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 3 (DOE-HDBK-1012/3-92), U.S. Department of Energy | https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL3.pdf | 2026-12-27 |
 | A First Course in Physics, Millikan and Gale, revised edition (Ginn and Company, 1913) | https://archive.org/details/firstcourseinphy00millrich | 2026-12-27 |
 | NBS Research Paper 946, The Value of Gravity at Washington, Heyl and Cook, National Bureau of Standards (1936) | https://nvlpubs.nist.gov/nistpubs/jres/17/jresv17n6p805_A1b.pdf | 2026-12-27 |

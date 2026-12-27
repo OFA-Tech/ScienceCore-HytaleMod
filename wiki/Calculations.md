@@ -15,6 +15,9 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `heat().energyToWarm` | Energy to bring a mass from one temperature to another |
 | `heat().radiated` | Heat that a warm surface gives off |
 | `heat().sunlitTemperature` | Temperature of a surface in sunlight |
+| `heat().throughWall` | Steady heat in W through a flat wall, from the temperatures of its two surfaces |
+| `heat().intoFluid` | Heat in W from a surface into air or liquid, with a coefficient you give |
+| `heat().bestEngine` | Largest share of heat that any engine between two temperatures can turn into work |
 | `gas().pressure` | Pressure of an ideal gas |
 | `gas().volume` | Volume of an ideal gas |
 | `gas().temperature` | Temperature of an ideal gas |

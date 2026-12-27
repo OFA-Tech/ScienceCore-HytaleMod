@@ -1,11 +1,17 @@
 package net.ofatech.sciencecore.domain.science;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.function.DoubleSupplier;
 import net.ofatech.sciencecore.domain.guard.DomainException;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class HeatTest {
 
@@ -57,5 +63,147 @@ class HeatTest {
         assertThatThrownBy(() -> heat.radiated(1, 1, -300)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> heat.sunlitTemperature(-1)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> heat.sunlitTemperature(1361, 0, 0, 1)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void wallHeatFollowsTheDifferenceBetweenItsSurfaces() {
+        // The wall passes 24 W per kelvin, and its surfaces are 15 K apart.
+        answers(360, () -> heat.throughWall(0.75, 8, 0.25, 293, 278));
+        answers(-360, () -> heat.throughWall(0.75, 8, 0.25, 278, 293));
+        answers(360, () -> heat.throughWall(3, 2, 0.25, 293, 278));
+        plainZero(() -> heat.throughWall(Double.MAX_VALUE, 8, 0.25, 293, 293));
+    }
+
+    @Test
+    void fluidHeatFollowsTheDifferenceBetweenTheSurfaceAndTheFluid() {
+        // The surface passes 54 W per kelvin, and the fluid is 12 K away.
+        answers(648, () -> heat.intoFluid(13.5, 4, 305, 293));
+        answers(-648, () -> heat.intoFluid(13.5, 4, 293, 305));
+        answers(648, () -> heat.intoFluid(9, 6, 305, 293));
+        plainZero(() -> heat.intoFluid(Double.MAX_VALUE, 4, 293, 293));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0, -0.0})
+    void zeroHeatFactorsNeverGiveNegativeZero(double zero) {
+        plainZero(() -> heat.throughWall(zero, 8, 0.25, 278, 293));
+        plainZero(() -> heat.throughWall(0.75, zero, 0.25, 278, 293));
+        plainZero(() -> heat.intoFluid(zero, 4, 293, 305));
+        plainZero(() -> heat.intoFluid(13.5, zero, 293, 305));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0, -0.0})
+    void theTwoWallAndFluidTemperaturesMayEachBeAbsoluteZero(double zero) {
+        answers(32, () -> heat.throughWall(0.5, 2, 0.25, 8, zero));
+        answers(-32, () -> heat.throughWall(0.5, 2, 0.25, zero, 8));
+        answers(270, () -> heat.intoFluid(13.5, 4, 5, zero));
+        answers(-270, () -> heat.intoFluid(13.5, 4, zero, 5));
+        plainZero(() -> heat.throughWall(0.75, 8, 0.25, -0.0, 0.0));
+        plainZero(() -> heat.intoFluid(13.5, 4, -0.0, 0.0));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0, -0.0})
+    void aWallNeedsPositiveThicknessEvenWithoutFlow(double zero) {
+        refuses("thickness", () -> heat.throughWall(0.75, 8, zero, 293, 278));
+        refuses("thickness", () -> heat.throughWall(0.75, 8, zero, 293, 293));
+        refuses("thickness", () -> heat.throughWall(0.75, 0, zero, 293, 278));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void wallHeatNamesEveryBadInput(double bad) {
+        refuses("conductivity", () -> heat.throughWall(bad, 8, 0.25, 293, 278));
+        refuses("area", () -> heat.throughWall(0.75, bad, 0.25, 293, 278));
+        refuses("thickness", () -> heat.throughWall(0.75, 8, bad, 293, 278));
+        refuses("from temperature", () -> heat.throughWall(0.75, 8, 0.25, bad, 278));
+        refuses("to temperature", () -> heat.throughWall(0.75, 8, 0.25, 293, bad));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void fluidHeatNamesEveryBadInput(double bad) {
+        refuses("coefficient", () -> heat.intoFluid(bad, 4, 305, 293));
+        refuses("area", () -> heat.intoFluid(13.5, bad, 305, 293));
+        refuses("surface temperature", () -> heat.intoFluid(13.5, 4, bad, 293));
+        refuses("fluid temperature", () -> heat.intoFluid(13.5, 4, 305, bad));
+    }
+
+    @Test
+    void heatRejectsOverflowInEitherDirection() {
+        refuses("heat through wall", () -> heat.throughWall(Double.MAX_VALUE, 8, 0.25, 293, 278));
+        refuses("heat through wall", () -> heat.throughWall(Double.MAX_VALUE, 8, 0.25, 278, 293));
+        refuses("heat into fluid", () -> heat.intoFluid(Double.MAX_VALUE, 4, 305, 293));
+        refuses("heat into fluid", () -> heat.intoFluid(Double.MAX_VALUE, 4, 293, 305));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1e200, 1e200, 1e-200, 1e200", "1e200, 1e-200, 1e200, 1e200", "1e-200, 1e200, 1e200, 1e200",
+        "1e-200, 1e-200, 1e200, 1e-200", "1e-200, 1e200, 1e-200, 1e-200", "1e200, 1e-200, 1e-200, 1e-200"
+    })
+    void extremeFactorsKeepFiniteHeatInEveryOrder(double first, double area, double difference, double expected) {
+        answers(expected, () -> heat.throughWall(first, area, 1, difference, 0));
+        answers(-expected, () -> heat.throughWall(first, area, 1, 0, difference));
+        answers(expected, () -> heat.intoFluid(first, area, difference, 0));
+        answers(-expected, () -> heat.intoFluid(first, area, 0, difference));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1e200, 1e200, 1e-200, 1e200, 1",
+        "1e-200, 1e200, 1e200, 1e200, 1",
+        "1e200, 1e-200, 1e200, 1e200, 1",
+        "1e-200, 1e-200, 1e200, 1e-200, 1",
+        "1e200, 1e-200, 1e-200, 1e-200, 1",
+        "1e-200, 1e200, 1e-200, 1e-200, 1"
+    })
+    void extremeThicknessKeepsFiniteWallHeat(
+            double conductivity, double area, double difference, double thickness, double expected) {
+        answers(expected, () -> heat.throughWall(conductivity, area, thickness, difference, 0));
+        answers(-expected, () -> heat.throughWall(conductivity, area, thickness, 0, difference));
+    }
+
+    @Test
+    void bestEngineReturnsAnUpperBoundAsAShare() {
+        // The 360 K gap is three fifths of the hot temperature.
+        answers(0.6, () -> heat.bestEngine(600, 240));
+        plainZero(() -> heat.bestEngine(300, 300));
+    }
+
+    @Test
+    void nearlyEqualEngineTemperaturesKeepTheSmallShare() {
+        // For the exact double above 600 K, the gap is 1.1368683772161603e-13 K. High-precision ratio:
+        // 1.89478062869360013663696829295680636336e-16.
+        answers(1.8947806286936001e-16, () -> heat.bestEngine(Math.nextUp(600.0), 600.0));
+    }
+
+    @Test
+    void theColdSideMayNotBeWarmerEvenByOneStep() {
+        refuses("cold temperature", () -> heat.bestEngine(300, 500));
+        refuses("cold temperature", () -> heat.bestEngine(300, Math.nextUp(300.0)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-1, 0.0, -0.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void theEngineNamesEachInvalidTemperature(double bad) {
+        refuses("hot temperature", () -> heat.bestEngine(bad, 240));
+        refuses("cold temperature", () -> heat.bestEngine(600, bad));
+    }
+
+    private static void answers(double expected, DoubleSupplier call) {
+        assertThatCode(() -> assertThat(call.getAsDouble()).isCloseTo(expected, within(Math.abs(expected) * 1e-12)))
+                .doesNotThrowAnyException();
+    }
+
+    private static void plainZero(DoubleSupplier call) {
+        assertThatCode(() -> assertThat(Double.doubleToRawLongBits(call.getAsDouble()))
+                        .isZero())
+                .doesNotThrowAnyException();
+    }
+
+    private static void refuses(String name, ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOf(DomainException.class).hasMessageStartingWith(name + " must");
     }
 }

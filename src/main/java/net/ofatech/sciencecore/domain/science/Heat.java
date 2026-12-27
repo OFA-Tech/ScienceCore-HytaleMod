@@ -37,6 +37,64 @@ public final class Heat {
     }
 
     /**
+     * Steady heat flow through a flat wall of one material: conductivity times area times the difference between its
+     * two surface temperatures, divided by thickness. Below 0 when the "from" side is colder. Source: DOE,
+     * "Thermodynamics, Heat Transfer, and Fluid Flow", volume 2, PDF page 28, equation 2-4.
+     *
+     * @param conductivity W/(m K), 0 or more
+     * @param area m2, 0 or more
+     * @param thickness m, above 0
+     * @param from K at the "from" surface, 0 or more
+     * @param to K at the "to" surface, 0 or more
+     * @return W, below 0 when heat flows from the "to" side
+     */
+    public double throughWall(double conductivity, double area, double thickness, double from, double to) {
+        Guard.zeroOrMore(conductivity, "conductivity");
+        Guard.zeroOrMore(area, "area");
+        Guard.aboveZero(thickness, "thickness");
+        Guard.zeroOrMore(from, "from temperature");
+        Guard.zeroOrMore(to, "to temperature");
+        double result = Calculations.ratio(conductivity, area, from - to, thickness, 1);
+        return result == 0 ? 0 : Guard.finite(result, "heat through wall");
+    }
+
+    /**
+     * Steady heat from a surface into air or liquid: coefficient times area times the difference between the surface
+     * and fluid temperatures. Below 0 when the fluid is warmer. The caller must know the coefficient for the fluid
+     * and flow. Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 2, PDF page 41, equation 2-9.
+     *
+     * @param coefficient W/(m2 K), 0 or more, from the caller
+     * @param area m2, 0 or more
+     * @param surface K at the surface, 0 or more
+     * @param fluid K in the air or liquid away from the surface, 0 or more
+     * @return W, below 0 when the fluid is warmer
+     */
+    public double intoFluid(double coefficient, double area, double surface, double fluid) {
+        Guard.zeroOrMore(coefficient, "coefficient");
+        Guard.zeroOrMore(area, "area");
+        Guard.zeroOrMore(surface, "surface temperature");
+        Guard.zeroOrMore(fluid, "fluid temperature");
+        double result = Calculations.ratio(coefficient, area, surface - fluid, 1, 1);
+        return result == 0 ? 0 : Guard.finite(result, "heat into fluid");
+    }
+
+    /**
+     * Largest share of heat that any engine between two temperatures can turn into work; no real engine reaches it:
+     * (hot - cold) / hot. Source: DOE, "Thermodynamics, Heat Transfer, and Fluid Flow", volume 1, PDF page 99,
+     * equation 1-23.
+     *
+     * @param hot K of the hot reservoir, above 0
+     * @param cold K of the cold reservoir, above 0 and not above {@code hot}
+     * @return share from 0 to 1
+     */
+    public double bestEngine(double hot, double cold) {
+        Guard.aboveZero(hot, "hot temperature");
+        Guard.aboveZero(cold, "cold temperature");
+        Guard.atMost(cold, hot, "cold temperature");
+        return (hot - cold) / hot;
+    }
+
+    /**
      * Heat a surface radiates: e A sigma T^4. Source: NASA, "Introduction to On-Orbit Thermal Environments", 2014.
      *
      * @param area m2

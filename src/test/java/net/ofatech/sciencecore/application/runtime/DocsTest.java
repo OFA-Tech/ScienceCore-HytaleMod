@@ -150,6 +150,9 @@ class DocsTest extends RuntimeTestBase {
                         "Bernoulli's Equation",
                         "Thermodynamics, Heat Transfer, and Fluid Flow");
         assertThat(sources).allSatisfy(source -> assertThat(rows).as(source).anyMatch(row -> row.contains(source)));
+        assertThat(List.of(1, 2, 3))
+                .allSatisfy(
+                        volume -> assertThat(rows).anyMatch(row -> row.contains("Fluid Flow, Volume " + volume + " ")));
     }
 
     /** In its own javadoc or in that of its class. Plain geometry and arithmetic say so instead of a publisher. */
