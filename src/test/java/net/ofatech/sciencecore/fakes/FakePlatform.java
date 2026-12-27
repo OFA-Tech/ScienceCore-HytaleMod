@@ -80,6 +80,9 @@ public final class FakePlatform implements Platform {
     /** This mod's own permissions a player does not have. */
     public final Map<PlayerId, List<String>> deniedNodesFor = new ConcurrentHashMap<>();
 
+    /** What the mod records in; {@link #history} unless a test needs ControlCore's own. */
+    public ChangeHistory usedHistory = history;
+
     public Path materialFile = temporaryFolder().resolve("materials.json");
     public EventPublisher connectedPublisher;
 
@@ -111,7 +114,7 @@ public final class FakePlatform implements Platform {
         binder.bind(ClashesApi.class, clashes);
         binder.bind(SavesApi.class, saves);
         binder.bind(HubPagesApi.class, hub.api);
-        binder.bind(ChangeHistory.class, history);
+        binder.bind(ChangeHistory.class, usedHistory);
         binder.bind(Bodies.class, bodies);
         binder.bind(Worlds.class, worlds);
         binder.bind(Claims.class, claims);

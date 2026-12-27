@@ -11,9 +11,12 @@ import net.ofatech.controlcore.application.hub.HubPages;
 import net.ofatech.controlcore.application.settings.ModNames;
 import net.ofatech.controlcore.application.settings.SettingsRegistry;
 import net.ofatech.controlcore.domain.model.hub.HubPage;
+import net.ofatech.controlcore.domain.ports.config.SettingLayers;
 import net.ofatech.controlcore.domain.ports.config.SettingStore;
 import net.ofatech.controlcore.domain.ports.event.EventPublisher;
 import net.ofatech.controlcore.domain.ports.game.PlayerData;
+import net.ofatech.controlcore.domain.ports.game.PlayerWorlds;
+import net.ofatech.controlcore.domain.ports.game.Players;
 import net.ofatech.controlcore.domain.ports.system.Log;
 
 /** ControlCore's own list of hub pages, with no settings changed. Only drawing them needs a server. */
@@ -28,8 +31,11 @@ public final class FakeHub {
                 Empty.of(EventPublisher.class),
                 Empty.of(ControlCoreEvents.class),
                 log,
-                names);
-        api = new HubPages(clashes, settings, names, new HubExtensions(clashes, settings, names, log), log);
+                names,
+                Empty.of(PlayerWorlds.class),
+                Empty.of(Players.class),
+                Empty.of(SettingLayers.class));
+        api = new HubPages(clashes, settings, names, new HubExtensions(clashes, settings, names, log, null), log, null);
     }
 
     public Map<String, HubPage> pages() {

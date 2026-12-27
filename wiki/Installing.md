@@ -5,7 +5,7 @@ ScienceCore is **not released yet**. There is no jar to download. These are the 
 | You need | Version |
 |---|---|
 | Hytale server | 0.8.3 (0.8.0 or newer 0.8.x) |
-| ControlCore | 0.27.0 or newer |
+| ControlCore | 0.29.0 or newer |
 | Java | 25 |
 
 When it is released: put the ControlCore and ScienceCore jars in the server's `mods` folder and start the server. Then

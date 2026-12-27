@@ -150,7 +150,8 @@ public final class Doses {
                 Text.key("sciencecore.history.what.dose", "{player}: radiation dose")
                         .with("player", player.name()),
                 both(change.before()),
-                both(change.now()));
+                both(change.now()),
+                "");
         return null;
     }
 

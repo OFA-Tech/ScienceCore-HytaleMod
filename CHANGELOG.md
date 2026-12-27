@@ -6,7 +6,7 @@
 
 - Version 0.2.0. It is the first with the radiation API, so mods that use that API require `OFATech:ScienceCore=>=0.2.0`.
 - The base of ScienceCore: mod identity, runtime, public API entry point (`ScienceCoreApi`), build and release workflows.
-- ControlCore 0.27.0 or newer is required.
+- ControlCore 0.29.0 or newer is required.
 - The materials that all mods share, moved here from ControlCore: 118 elements, 7 isotopes and 56 more materials with their
   values, items and liquids. In the API (`ScienceCoreApi.materials()`), on a page in ControlCore's hub and as `/sc-material`
   commands, in English, Portuguese and Spanish.
@@ -29,7 +29,10 @@
   Guide to Chemical Hazards.
 - Methanol, acetone, glycerol, sulfuric acid, nitric acid, hydrogen peroxide and ammonia, with values from the same guide.
   What it does not give stays unknown.
-- Every change an admin makes to a material is in ControlCore's History. It cannot be undone from there yet.
+- Every change an admin makes to a material is in ControlCore's History and can be undone there. An undo is refused if the
+  value was changed again since, or if its material, kind of value or item is gone. It needs the right to undo in ControlCore
+  as well as admin rights in ScienceCore, so somebody who is admin only in ScienceCore cannot undo from History. Changes to
+  a player's dose cannot be undone there.
 - Science calculations for other mods (`ScienceCoreApi.calculations()`): constants, units, heat, gases, gravity, orbits
   and light. They work without a server, name the source of each formula (published, or plain geometry
   for how discs in the sky look and cover each other) and refuse impossible input.

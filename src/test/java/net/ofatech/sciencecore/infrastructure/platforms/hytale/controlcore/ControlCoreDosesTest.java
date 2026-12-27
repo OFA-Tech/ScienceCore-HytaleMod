@@ -10,9 +10,11 @@ import java.util.Optional;
 import java.util.UUID;
 import net.ofatech.controlcore.application.persistence.PlayerDataService;
 import net.ofatech.controlcore.domain.ports.game.PlayerData;
+import net.ofatech.controlcore.domain.ports.system.Log;
 import net.ofatech.sciencecore.domain.model.PlayerId;
 import net.ofatech.sciencecore.domain.model.radiation.Dose;
 import net.ofatech.sciencecore.domain.model.radiation.Stage;
+import net.ofatech.sciencecore.fakes.Empty;
 import net.ofatech.sciencecore.fakes.RecordingLog;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +29,8 @@ class ControlCoreDosesTest {
     private final PlayerId player = PlayerId.of(UUID.randomUUID());
     private final RecordingLog log = new RecordingLog();
     private final Map<String, String> saved = new HashMap<>();
-    private final ControlCoreDoses doses = new ControlCoreDoses(new PlayerDataService(file()), log);
+    private final ControlCoreDoses doses =
+            new ControlCoreDoses(new PlayerDataService(file(), Empty.of(Log.class)), log);
 
     @Test
     void aDoseComesBackAsItWas() {

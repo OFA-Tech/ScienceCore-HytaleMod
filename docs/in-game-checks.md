@@ -3,7 +3,7 @@
 **Nothing here has been checked in Hytale yet.** The rules behind it pass their unit tests, but no server or game has run
 with this mod. A check keeps its id; a new one gets the next free number.
 
-You need a server with ControlCore 0.27.0 or newer and ScienceCore, one admin and one player without rights. Do the
+You need a server with ControlCore 0.29.0 or newer and ScienceCore, one admin and one player without rights. Do the
 checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials** or
 **Radiation**.
 
@@ -20,7 +20,8 @@ checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials*
 | SC-08 | Stop and start the server, and open Iron again | It still says 9.5 | `materials.json` in the mod's data folder |
 | SC-09 | Press **Back to default** | The old number and its source are back, and the button is gone | `MaterialService.resetValue` |
 | SC-10 | On Iron, choose the bar in **Item machines make**, then "Default" | Each choice stays after the card is opened again | `MaterialsPage.choice` |
-| SC-11 | As the admin, open ControlCore's History | SC-06, SC-09 and SC-10 are there with the admin's name, the old and the new value. They cannot be undone from there yet | `ControlCoreHistory` |
+| SC-11 | As the admin, open ControlCore's History | SC-06, SC-09 and SC-10 are there with the admin's name, the old and the new value | `ControlCoreHistory` |
+| SC-43 | Set the density of Iron to 9.5, then to 9.6. In History undo the older change, then the newer one, then the older one again. Give a player only `ofatech.sciencecore.admin`, let them change a value and try to undo it | The first undo is refused. Then Iron goes to 9.5 and to its default, and each undo is in History with the admin's name. The player with only our permission cannot undo | `MaterialService.undo`, `ControlCoreHistory` |
 | SC-12 | Set the game to Portuguese, then to Spanish, and open the page | The names, labels and the refusal of SC-07 are in that language, with their accents | The `.lang` files, `Texts` |
 | SC-13 | Let the admin and the player search for different things at the same time | Each keeps their own search. It is empty after leaving and joining again | `MaterialsHubPage` |
 | SC-14 | As the admin, open ControlCore's Health tab | No clash that names ScienceCore | `HytaleMaterialIds` |

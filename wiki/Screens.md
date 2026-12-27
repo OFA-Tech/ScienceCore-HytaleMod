@@ -27,8 +27,9 @@ Only admins see these on a card:
 - **Item machines make** chooses which mod's item machines make, when several mods have the same one. **Default** takes
   the choice back.
 
-Each change is written in ControlCore's History with who did it. It cannot be undone from History yet: use the controls
-above.
+Each change is written in ControlCore's History with who did it, and can be undone there. ControlCore refuses if the value
+was changed again since, or if the material or the item is gone. Somebody who is admin only in ScienceCore cannot undo from
+History, because ControlCore asks for its own right to undo first. They can use the controls above.
 
 ## Radiation
 
@@ -47,4 +48,4 @@ A line on the screen says so while you take in radiation or are sick from it, an
 ControlCore's preferences, under HUD.
 
 Admins also choose a **Player** who is online, and can use **Set the quick dose**, **Set the slow dose** and
-**Clear both doses**. These changes are in ControlCore's History too.
+**Clear both doses**. These changes are in ControlCore's History too, but cannot be undone from there.

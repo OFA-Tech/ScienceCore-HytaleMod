@@ -98,8 +98,9 @@ public final class MaterialsHubPage implements FeatureModule {
 }
 ```
 
-ScienceCore has three modules. `MaterialsHubPage` and `RadiationHubPage` put their pages in ControlCore's hub, and
-`RadiationModule` gives every player their turn of radiation each second. Every hook is optional, `isEnabled` and `start`
+ScienceCore has four modules. `MaterialsHubPage` and `RadiationHubPage` put their pages in ControlCore's hub,
+`MaterialUndo` undoes changes to materials from ControlCore's History, and `RadiationModule` gives every player their turn
+of radiation each second. Every hook is optional, `isEnabled` and `start`
 too.
 
 Use a module when a feature needs lifecycle hooks or depends on another mod's capability (only

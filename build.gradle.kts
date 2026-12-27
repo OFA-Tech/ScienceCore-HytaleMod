@@ -43,6 +43,16 @@ hytaleTools {
 
 repositories {
     mavenCentral()
+    // GitHub Packages asks for a login even to read a public package (see README.md).
+    maven {
+        name = "ControlCoreReleases"
+        url = uri("https://maven.pkg.github.com/OFA-Tech/ControlCore-HytaleMod")
+        credentials {
+            username = System.getenv("GITHUB_ACTOR")
+            password = System.getenv("GITHUB_TOKEN")
+        }
+        content { includeModule("net.ofatech", "controlcore") }
+    }
 }
 
 spotless {

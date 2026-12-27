@@ -10,7 +10,9 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.ofatech.controlcore.api.AddonTable;
 import net.ofatech.controlcore.api.ClashesApi;
@@ -45,6 +47,10 @@ public final class MaterialService {
     // Ids cannot hold it, so it can join two of them.
     private static final String SEPARATOR = "/";
     private static final String OURS = "sciencecore";
+    // An undo is VALUE or ITEM, what it was before and what it became, with nothing for the default.
+    private static final String UNDO_SEPARATOR = "|";
+    private static final String VALUE = "value";
+    private static final String ITEM = "item";
 
     /** The tables fold ids, so an item or liquid id is kept as it was written. */
     private record ItemLink(String itemId, String modId, MaterialForm of) {}
@@ -281,10 +287,7 @@ public final class MaterialService {
             return unknown(materialId);
         }
         if (kind.isEmpty()) {
-            return Result.failure(Error.notFound(
-                    "Materials.UnknownKind",
-                    Text.key("sciencecore.errors.materials.unknown_kind", "There is no kind of value {id}.")
-                            .with("id", kindId)));
+            return unknownKind(kindId);
         }
         if (!MaterialValue.valid(number)) {
             return Result.failure(Error.validation(
@@ -313,14 +316,7 @@ public final class MaterialService {
                 .filter(one -> one.equalsIgnoreCase(itemId.strip()))
                 .findFirst();
         if (item.isEmpty()) {
-            return Result.failure(Error.validation(
-                    "Materials.NotThatItem",
-                    Text.key(
-                                    "sciencecore.errors.materials.not_that_item",
-                                    "{item} isn't linked to {material} as {form}.")
-                            .with("item", itemId)
-                            .with("material", materialId)
-                            .with("form", form)));
+            return notThatItem(itemId, materialId, form);
         }
         return changeItem(new MaterialForm(materialId, form), item, who);
     }
@@ -348,7 +344,8 @@ public final class MaterialService {
                 kind,
                 number,
                 Changes::values,
-                (now, values) -> new Changes(values, now.items()),
+                MaterialService::withValues,
+                VALUE,
                 what,
                 value -> (BigDecimal.valueOf(value).toPlainString() + " " + unit).strip(),
                 who);
@@ -363,10 +360,19 @@ public final class MaterialService {
                 of.form(),
                 item,
                 Changes::items,
-                (now, items) -> new Changes(now.values(), items),
+                MaterialService::withItems,
+                ITEM,
                 what,
                 Function.identity(),
                 who);
+    }
+
+    private static Changes withValues(Changes now, Map<String, Map<String, Double>> values) {
+        return new Changes(values, now.items());
+    }
+
+    private static Changes withItems(Changes now, Map<String, Map<String, String>> items) {
+        return new Changes(now.values(), items);
     }
 
     private String name(String materialId) {
@@ -382,10 +388,45 @@ public final class MaterialService {
             Optional<V> to,
             Function<Changes, Map<String, Map<String, V>>> part,
             BiFunction<Changes, Map<String, Map<String, V>>, Changes> with,
+            String undoAs,
             Text what,
             Function<V, String> shown,
             Optional<PlayerId> who) {
-        Optional<V> before;
+        Result<Optional<V>> written = write(material, key, to, part, with, before -> true);
+        if (written.isFailure()) {
+            return Result.failure(written.error());
+        }
+        Optional<V> before = written.value();
+        if (before.equals(to)) {
+            return Result.success();
+        }
+        // Outside the lock: both run other mods' code.
+        history.record(
+                who,
+                target(material, key),
+                what,
+                text(before.map(shown)),
+                text(to.map(shown)),
+                String.join(UNDO_SEPARATOR, undoAs, plain(before), plain(to)));
+        publisher.publish(new MaterialChanged(material));
+        return Result.success();
+    }
+
+    private static String plain(Optional<?> value) {
+        return value.map(Object::toString).orElse("");
+    }
+
+    /**
+     * @param expected refuses the change if what is there now is not this
+     * @return what was there before; the same as {@code to} if nothing had to change
+     */
+    private <V> Result<Optional<V>> write(
+            String material,
+            String key,
+            Optional<V> to,
+            Function<Changes, Map<String, Map<String, V>>> part,
+            BiFunction<Changes, Map<String, Map<String, V>>, Changes> with,
+            Predicate<Optional<V>> expected) {
         synchronized (this) {
             Changes now = server();
             if (unreadable) {
@@ -399,9 +440,16 @@ public final class MaterialService {
             Map<String, Map<String, V>> next = new TreeMap<>();
             part.apply(now).forEach((id, kept) -> next.put(id, new TreeMap<>(kept)));
             Map<String, V> mine = next.computeIfAbsent(material, id -> new TreeMap<>());
-            before = Optional.ofNullable(to.isPresent() ? mine.put(key, to.get()) : mine.remove(key));
+            Optional<V> before = Optional.ofNullable(to.isPresent() ? mine.put(key, to.get()) : mine.remove(key));
+            if (!expected.test(before)) {
+                return Result.failure(Error.conflict(
+                        "Materials.ChangedSince",
+                        Text.key(
+                                "sciencecore.errors.materials.changed_since",
+                                "This was changed again since, so it can't be undone.")));
+            }
             if (before.equals(to)) {
-                return Result.success();
+                return Result.success(before);
             }
             if (mine.isEmpty()) {
                 next.remove(material);
@@ -413,11 +461,69 @@ public final class MaterialService {
                         Error.unavailable(saved.error().code(), saved.error().message()));
             }
             server = changed;
+            return Result.success(before);
         }
-        // Outside the lock: both run other mods' code.
-        history.record(who, target(material, key), what, text(before.map(shown)), text(to.map(shown)));
-        publisher.publish(new MaterialChanged(material));
+    }
+
+    /** Does not record: ControlCore writes the undo in History itself. */
+    public Result<Void> undo(Optional<PlayerId> who, String target, String undo) {
+        if (!mayChange(who)) {
+            return Result.failure(forbidden());
+        }
+        String[] ids = target.split(SEPARATOR, -1);
+        String[] data = undo.split(Pattern.quote(UNDO_SEPARATOR), -1);
+        if (ids.length != 2 || data.length != 3) {
+            return cannotUndo();
+        }
+        if (materials.find(ids[0]).isEmpty()) {
+            return unknown(ids[0]);
+        }
+        Result<?> undone = switch (data[0]) {
+            case VALUE -> undoValue(ids[0], ids[1], data[1], data[2]);
+            case ITEM -> undoItem(ids[0], ids[1], data[1], data[2]);
+            default -> cannotUndo();
+        };
+        if (undone.isFailure()) {
+            return Result.failure(undone.error());
+        }
+        publisher.publish(new MaterialChanged(ids[0]));
         return Result.success();
+    }
+
+    private Result<?> undoValue(String material, String kind, String before, String after) {
+        if (kinds.find(kind).isEmpty()) {
+            return unknownKind(kind);
+        }
+        Optional<Double> to;
+        Optional<Double> from;
+        try {
+            to = present(before).map(Double::valueOf);
+            from = present(after).map(Double::valueOf);
+        } catch (NumberFormatException e) {
+            return cannotUndo();
+        }
+        if (to.isPresent() && !MaterialValue.valid(to.get())) {
+            return cannotUndo();
+        }
+        return write(material, kind, to, Changes::values, MaterialService::withValues, from::equals);
+    }
+
+    private Result<?> undoItem(String material, String form, String before, String after) {
+        Optional<String> to = present(before);
+        if (to.isPresent() && !items(material, form).contains(to.get())) {
+            return notThatItem(to.get(), material, form);
+        }
+        return write(material, form, to, Changes::items, MaterialService::withItems, present(after)::equals);
+    }
+
+    private static Optional<String> present(String text) {
+        return Optional.of(text).filter(some -> !some.isEmpty());
+    }
+
+    private static <T> Result<T> cannotUndo() {
+        return Result.failure(Error.validation(
+                "Materials.CannotUndo",
+                Text.key("sciencecore.errors.materials.cannot_undo", "This entry can't be undone.")));
     }
 
     public boolean mayChange(Optional<PlayerId> who) {
@@ -471,6 +577,22 @@ public final class MaterialService {
                 "Materials.Unknown",
                 Text.key("sciencecore.errors.materials.unknown", "There is no material {id}.")
                         .with("id", materialId)));
+    }
+
+    private static <T> Result<T> unknownKind(String kindId) {
+        return Result.failure(Error.notFound(
+                "Materials.UnknownKind",
+                Text.key("sciencecore.errors.materials.unknown_kind", "There is no kind of value {id}.")
+                        .with("id", kindId)));
+    }
+
+    private static <T> Result<T> notThatItem(String itemId, String materialId, String form) {
+        return Result.failure(Error.validation(
+                "Materials.NotThatItem",
+                Text.key("sciencecore.errors.materials.not_that_item", "{item} isn't linked to {material} as {form}.")
+                        .with("item", itemId)
+                        .with("material", materialId)
+                        .with("form", form)));
     }
 
     private static Error forbidden() {

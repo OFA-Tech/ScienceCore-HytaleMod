@@ -65,7 +65,8 @@ class ControlCoreHistoryTest {
     void controlCoreKeepsTheEntryUnderOurModAndTheAdmin() {
         PlayerId admin = PlayerId.of(UUID.randomUUID());
 
-        history.record(Optional.of(admin), "sciencecore:iron", Text.of("Iron: Density"), "7.874 g/cm3", "9.5 g/cm3");
+        history.record(
+                Optional.of(admin), "sciencecore:iron", Text.of("Iron: Density"), "7.874 g/cm3", "9.5 g/cm3", "");
 
         assertThat(log.lines).isEmpty();
         assertThat(stored.newestFirst()).singleElement().satisfies(entry -> {
@@ -82,7 +83,7 @@ class ControlCoreHistoryTest {
 
     @Test
     void anEntryControlCoreRefusesIsLogged() {
-        history.record(Optional.empty(), "sciencecore:iron", Text.of("Iron"), "1", "2".repeat(201));
+        history.record(Optional.empty(), "sciencecore:iron", Text.of("Iron"), "1", "2".repeat(201), "");
 
         assertThat(stored.newestFirst()).isEmpty();
         assertThat(log.contains("sciencecore:iron is not in History: That entry is too long"))

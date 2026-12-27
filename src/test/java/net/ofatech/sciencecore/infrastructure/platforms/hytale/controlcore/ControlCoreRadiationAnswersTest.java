@@ -15,9 +15,11 @@ import net.ofatech.controlcore.application.settings.ModNames;
 import net.ofatech.controlcore.application.settings.SettingsRegistry;
 import net.ofatech.controlcore.application.text.Texts;
 import net.ofatech.controlcore.domain.model.text.Text;
+import net.ofatech.controlcore.domain.ports.config.SettingLayers;
 import net.ofatech.controlcore.domain.ports.config.SettingStore;
 import net.ofatech.controlcore.domain.ports.event.EventPublisher;
 import net.ofatech.controlcore.domain.ports.game.PlayerData;
+import net.ofatech.controlcore.domain.ports.game.PlayerWorlds;
 import net.ofatech.controlcore.domain.ports.game.Players;
 import net.ofatech.controlcore.domain.ports.mods.ModCatalog;
 import net.ofatech.controlcore.domain.ports.system.Log;
@@ -46,7 +48,10 @@ class ControlCoreRadiationAnswersTest {
                     Empty.of(EventPublisher.class),
                     Empty.of(ControlCoreEvents.class),
                     Empty.of(Log.class),
-                    new ModNames()),
+                    new ModNames(),
+                    Empty.of(PlayerWorlds.class),
+                    Empty.of(Players.class),
+                    Empty.of(SettingLayers.class)),
             Empty.of(ModCatalog.class),
             Empty.of(ControlCoreEvents.class),
             null,

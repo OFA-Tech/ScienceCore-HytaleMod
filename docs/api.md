@@ -118,7 +118,9 @@ iron and titanium the two heats come from two bulletins, so a sum of them is you
 
 When you act because a player asked, use `actingFor(player)` first: then only players with the permission
 `ofatech.sciencecore.admin` may change this server's values, and History names the player. It does not limit what you
-add or link yourself. A recipe asks for a linked item with the tag `Material=sciencecore:iron/dust`.
+add or link yourself. An admin can undo a change to a value or to the item machines make in ControlCore's History, unless it
+was changed again since. ControlCore asks for its own right to undo first, so somebody who is admin only in ScienceCore
+cannot undo from History. A recipe asks for a linked item with the tag `Material=sciencecore:iron/dust`.
 `MaterialChanged` on the events bus says when a material, an item or a liquid changed.
 
 ## Radiation

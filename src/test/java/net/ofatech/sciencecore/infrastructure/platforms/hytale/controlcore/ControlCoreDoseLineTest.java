@@ -17,10 +17,12 @@ import net.ofatech.controlcore.application.settings.ModNames;
 import net.ofatech.controlcore.application.settings.SettingsRegistry;
 import net.ofatech.controlcore.domain.model.hud.HudElement;
 import net.ofatech.controlcore.domain.model.text.Text;
+import net.ofatech.controlcore.domain.ports.config.SettingLayers;
 import net.ofatech.controlcore.domain.ports.config.SettingStore;
 import net.ofatech.controlcore.domain.ports.event.EventPublisher;
 import net.ofatech.controlcore.domain.ports.game.PlayerContext;
 import net.ofatech.controlcore.domain.ports.game.PlayerData;
+import net.ofatech.controlcore.domain.ports.game.PlayerWorlds;
 import net.ofatech.controlcore.domain.ports.game.Players;
 import net.ofatech.controlcore.domain.ports.system.Log;
 import net.ofatech.sciencecore.domain.model.PlayerId;
@@ -41,12 +43,16 @@ class ControlCoreDoseLineTest {
                     Empty.of(EventPublisher.class),
                     Empty.of(ControlCoreEvents.class),
                     Empty.of(Log.class),
-                    new ModNames()),
+                    new ModNames(),
+                    Empty.of(PlayerWorlds.class),
+                    Empty.of(Players.class),
+                    Empty.of(SettingLayers.class)),
             (player, hide, show) -> CompletableFuture.completedFuture(true),
             connectedPlayers(),
             Empty.of(PlayerContext.class),
             Empty.of(Log.class),
-            Instant::now);
+            Instant::now,
+            null);
     private final FakeDoseLine drawn = new FakeDoseLine();
     private final ControlCoreDoseLine line = new ControlCoreDoseLine(huds, drawn);
 

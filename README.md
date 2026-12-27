@@ -11,12 +11,13 @@ and radiation. Radioactive items and blocks give players a dose that can make th
 
 - Hytale server **0.8.3** (`>=0.8.0 <0.9.0`), Java 25, Gradle 9.8.1 and
   [`com.azuredoom.hytale-tools`](https://github.com/AzureDoom/Hytale-Gradle-Plugin)
-- Needs ControlCore 0.27.0 or newer on the server
+- Needs ControlCore 0.29.0 or newer on the server
 
 ## Building
 
-The build takes ControlCore from a sibling checkout at `../ControlCore-HytaleMod` (tag `v0.27.0` or later). If
-`../ControlCore-HytaleMod-api-sc` or `../ControlCore-HytaleMod-api-0.27` exists, it takes that one instead, in this order.
+The build takes the released ControlCore (`controlcore_version` in `gradle.properties`) from GitHub Packages, which asks for
+a login even to read a public package. Set the environment variables `GITHUB_ACTOR` to your GitHub name and `GITHUB_TOKEN` to
+a token with the `read:packages` right.
 
 ```bash
 ./gradlew build -Pstrict         # what CI runs: compile, test, architecture rules, warnings as errors

@@ -15,20 +15,11 @@ permissions:
 jobs:
     release:
         runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: ScienceCore-HytaleMod
+        env:
+            # GitHub Packages, where ControlCore comes from, asks for a login even to read a public package.
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         steps:
             - uses: actions/checkout@v6
-              with:
-                  path: ScienceCore-HytaleMod
-
-            # settings.gradle.kts builds ControlCore from this sibling checkout: the released version we need.
-            - uses: actions/checkout@v6
-              with:
-                  repository: OFA-Tech/ControlCore-HytaleMod
-                  ref: v0.27.0
-                  path: ControlCore-HytaleMod
 
             - uses: actions/setup-java@v5
               with:
