@@ -4,7 +4,7 @@ A Hytale library of materials and real-world science for other mods. Built on
 [ControlCore](https://github.com/OFA-Tech/ControlCore-HytaleMod) and following its architecture.
 
 **Status: early development, not released.** It has the materials that all mods share: 118 elements, 7 isotopes
-and 53 more materials with their values, items and liquids, in the API, on a page in ControlCore's hub and as
+and 56 more materials with their values, items and liquids, in the API, on a page in ControlCore's hub and as
 `/sc-material` commands. It also has science calculations for other mods: units, heat, gases, gravity, orbits, light
 and radiation. Radioactive items and blocks give players a dose that can make them sick and kill, with a page, settings and
 `/sc-dose` commands. The medicine is in TechnicalCore.

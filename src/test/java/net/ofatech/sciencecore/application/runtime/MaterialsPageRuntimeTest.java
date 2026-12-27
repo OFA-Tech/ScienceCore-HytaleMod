@@ -87,7 +87,7 @@ class MaterialsPageRuntimeTest extends RuntimeTestBase {
         assertThat(cards(hub)).hasSize(30);
         assertThat(all(hub, Paragraph.class))
                 .extracting(line -> words(line.text()))
-                .containsExactly("Showing 30 of 178. Search to find the others.");
+                .containsExactly("Showing 30 of 181. Search to find the others.");
     }
 
     @Test

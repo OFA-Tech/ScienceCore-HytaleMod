@@ -18,6 +18,7 @@ final class BuiltInMaterials {
 
     private static final String USGS = "U.S. Geological Survey";
     private static final String EIA = "U.S. Energy Information Administration (Sep 2026)";
+    private static final String AFDC = "U.S. Department of Energy (AFDC)";
     private static final String NIOSH = "NIOSH Pocket Guide (CDC)";
 
     // EIA writes million Btu for a barrel, a short ton or a thousand cubic feet. 1 Btu is 1,055.05585262 J.
@@ -208,11 +209,30 @@ final class BuiltInMaterials {
                                 "sciencecore:density",
                                 MaterialValue.of(0.00059773, "National Bureau of Standards (1939)")
                                         .withConditions("saturated, 100 \u00b0C, 1 atm")),
+                Material.mixture(
+                                "sciencecore:sea-water",
+                                Text.key("sciencecore.material.sea_water", "Sea Water"),
+                                List.of())
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.of(1.025, USGS).withConditions("about, temperature not stated")),
+                Material.mixture(
+                                "sciencecore:brine-25",
+                                Text.key("sciencecore.material.brine_25", "Brine (25% Salt)"),
+                                List.of(Part.of("sciencecore:water", 0.75), Part.of("sciencecore:halite", 0.25)))
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.of(1.18509, USGS)
+                                        .withConditions("25 \u00b0C, at its own vapor pressure")),
                 // Its density depends on the bubbles in it, so this is the range of one flow.
                 Material.mixture("sciencecore:lava", Text.key("sciencecore.material.lava", "Lava"), List.of())
                         .withValue(
                                 "sciencecore:density",
-                                MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")),
+                                MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984"))
+                        .withValue(
+                                "sciencecore:melting-point",
+                                MaterialValue.range(1253, 1478, USGS)
+                                        .withConditions("Makaopuhi lava lake, 1965, upper end estimated")),
                 // No values: tar differs from kind to kind.
                 Material.mixture("sciencecore:tar", Text.key("sciencecore.material.tar", "Tar"), List.of()),
                 Material.fantasy("sciencecore:void-tar", Text.key("sciencecore.material.void_tar", "Void Tar")),
@@ -264,6 +284,15 @@ final class BuiltInMaterials {
                                 Part.of("sciencecore:tin", 0.0972),
                                 Part.of("sciencecore:lead", 0.205))
                         .withValue("sciencecore:density", bureau(9.028, 1934, "as cast")),
+                alloy(
+                                "tin-bronze",
+                                "Tin Bronze (90% Copper, 10% Tin)",
+                                Part.of("sciencecore:copper", 0.8965),
+                                Part.of("sciencecore:tin", 0.0975),
+                                Part.of("sciencecore:lead", 0.0015),
+                                Part.of("sciencecore:antimony", 0.001),
+                                Part.of("sciencecore:zinc"))
+                        .withValue("sciencecore:density", bureau(8.65, 1943, "as cast, temperature not stated")),
                 alloy(
                                 "ti-6al-4v",
                                 "Titanium Ti-6Al-4V",
@@ -377,7 +406,10 @@ final class BuiltInMaterials {
                                 .withConditions("calculated from X-ray data for the pure crystal, " + conditions));
     }
 
-    /** The higher heating value, for a volume or a mass, from EIA. NIOSH has more for three of them. The rest is unknown. */
+    /**
+     * The higher heating value, for a volume or a mass, from EIA. NIOSH has more for three of them, and the Department of
+     * Energy for biodiesel. The rest is unknown.
+     */
     private static List<Material> fuels() {
         return List.of(
                 // NIOSH has one boiling point for it, but a mixture boils over a range.
@@ -397,7 +429,13 @@ final class BuiltInMaterials {
                 perVolume(chemical("ethanol", "Ethanol", 159.3), 3.539, BARREL_LITRES, "undenatured")
                         .withValue("sciencecore:density", guide(0.79, "20 \u00b0C"))
                         .withValue("sciencecore:boiling-point", guide(351.5, "1 atm")),
-                perVolume(fuel("biodiesel", "Biodiesel"), 5.359, BARREL_LITRES, "average"),
+                perVolume(fuel("biodiesel", "Biodiesel"), 5.359, BARREL_LITRES, "average")
+                        .withValue(
+                                "sciencecore:density",
+                                MaterialValue.of(0.87, AFDC).withConditions("pure (B100), 15.5 \u00b0C"))
+                        .withValue(
+                                "sciencecore:boiling-point",
+                                MaterialValue.range(603, 630, AFDC).withConditions("pure (B100), pressure not stated")),
                 perVolume(
                         fuel("natural-gas", "Natural Gas"),
                         1.036,

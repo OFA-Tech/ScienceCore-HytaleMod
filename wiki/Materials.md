@@ -1,6 +1,6 @@
 # Materials
 
-ScienceCore knows 118 elements, 7 isotopes and 53 more materials. Other mods can add their own. You can look them all up on the
+ScienceCore knows 118 elements, 7 isotopes and 56 more materials. Other mods can add their own. You can look them all up on the
 [Materials page](Screens).
 
 ## The elements
@@ -30,6 +30,8 @@ U.S. Geological Survey. They do nothing to players.
 |---|---|---|
 | Water | `sciencecore:water` | Compound |
 | Steam | `sciencecore:steam` | Compound |
+| Sea Water | `sciencecore:sea-water` | Mixture |
+| Brine (25% Salt) | `sciencecore:brine-25` | Mixture |
 | Lava | `sciencecore:lava` | Mixture |
 | Tar | `sciencecore:tar` | Mixture |
 | Void Tar | `sciencecore:void-tar` | Only in the game |
@@ -46,6 +48,7 @@ U.S. Geological Survey. They do nothing to players.
 | Carbon Steel (0.28% Carbon) | `sciencecore:carbon-steel-0-28` | Mixture |
 | Carbon Steel (0.60% Carbon) | `sciencecore:carbon-steel-0-60` | Mixture |
 | Leaded Bronze (10% Tin, 20% Lead) | `sciencecore:leaded-bronze` | Mixture |
+| Tin Bronze (90% Copper, 10% Tin) | `sciencecore:tin-bronze` | Mixture |
 | Titanium Ti-6Al-4V | `sciencecore:ti-6al-4v` | Mixture |
 | Hematite | `sciencecore:hematite` | Compound |
 | Magnetite | `sciencecore:magnetite` | Compound |
@@ -99,9 +102,17 @@ U.S. Geological Survey. They do nothing to players.
 
 Heat to reach the melting point is counted from 25 °C.
 
-Water has a density, a melting point and a boiling point. Lava has only a density, as the range seen in one flow of Mauna
-Loa in 1984. Bronze has no values, because they depend on how much tin is in it. The numbers of water and
-lava come from the U.S. Geological Survey.
+Water has a density, a melting point and a boiling point. Bronze has no values, because they depend on how much tin is in
+it, and Hytale does not say. The numbers of water come from the U.S. Geological Survey, and so do the next three.
+
+Lava has two ranges, and each comes from one Hawaiian lava, so another lava differs. The density is from a flow of Mauna Loa in
+1984. The melting range, 1,253 to 1,478 K (980 to 1,205 °C, give or take 10), is from the Makaopuhi lava lake of 1965: at the lower
+end it is as good as solid, at the upper end all of it is liquid. The upper end is an estimate from what the lava is made
+of. The boiling point is unknown.
+
+Sea water has only a density, about 1.025 g/cm³. The source does not say at which temperature.
+
+Brine has only a density, for water with 25% salt by weight at 25 °C. With less salt it is lighter.
 
 Tar has no values, because they differ from one kind of tar to the next. Void tar, slime, red slime and poison exist only
 in the game, so they have none either.
@@ -109,9 +120,10 @@ in the game, so they have none either.
 Steam has only a density, for saturated steam at 100 °C and 1 atm. At another temperature or pressure it is different.
 The number comes from the National Bureau of Standards (1939), today called NIST.
 
-The six alloys each have one value, measured on a sample of that make-up. The two brasses, the two carbon steels and the
-leaded bronze have a density. Ti-6Al-4V has a melting point: the temperature where it starts to melt. The numbers come from
-the National Bureau of Standards (1921 to 1977). An alloy with another make-up or treatment differs.
+The seven alloys each have one value, for a sample of that make-up. The two brasses, the two carbon steels, the leaded
+bronze and the tin bronze have a density. The tin bronze also has a little lead, antimony and zinc in it, and its source does
+not say at which temperature. It is not the bronze of Hytale, and no item is linked to it. Ti-6Al-4V has a
+melting point: the temperature where it starts to melt. The numbers come from the National Bureau of Standards (1921 to 1977). An alloy with another make-up or treatment differs.
 
 Silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and zinc have a specific heat, the heat to reach
 the melting point and the heat to melt. The numbers come from the U.S. Geological Survey. For iron and titanium the two heats
@@ -157,6 +169,9 @@ strong the sulfuric and the nitric acid were for the boiling points.
 
 These numbers come from the NIOSH Pocket Guide to Chemical Hazards of the CDC. The densities are at 20 °C, but for nitric
 acid (25 °C) and gasoline (60 °F, which is 15.6 °C).
+
+Biodiesel has a density at 15.5 °C and a boiling range, both for pure biodiesel (B100). They come from the U.S. Department of
+Energy. The density and boiling point of diesel and crude oil are unknown.
 
 A value that is not known says "unknown". It is never shown as 0 or guessed. The source of the numbers is in the file
 [NOTICE](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/main/NOTICE).

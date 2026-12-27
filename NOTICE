@@ -44,6 +44,36 @@ Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-
 
 ScienceCore changed degrees Celsius to kelvins. The U.S. Geological Survey does not endorse ScienceCore.
 
+U.S. Geological Survey: melting range of lava, densities of sea water and brine
+-------------------------------------------------------------------------------
+
+Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-12-27.
+
+- Lava, melting: T. L. Wright and R. T. Okamura, "Cooling and crystallization of tholeiitic basalt, 1965 Makaopuhi Lava Lake,
+  Hawaii", U.S. Geological Survey Professional Paper 1004 (1977), table 15, page 35,
+  https://pubs.usgs.gov/pp/1004/report.pdf: 980 to 1,205 degrees Celsius, give or take 10. It is the range of one lava, not
+  of every lava. The paper estimates the upper end from what the lava is made of (page 35, figure 17).
+- Sea water, density: P. M. Barlow, "Ground water in freshwater-saltwater environments of the Atlantic coast", U.S. Geological
+  Survey Circular 1262 (2003), chapter 1, box B, https://pubs.usgs.gov/circ/2003/circ1262/: about 1.025 g/cm3. It gives
+  no temperature for it.
+- Brine, density: R. W. Potter II and D. L. Brown, "The volumetric properties of aqueous sodium chloride solutions from 0 to
+  500 C at pressures up to 2000 bars based on a regression of available data in the literature", U.S. Geological Survey Bulletin
+  1421-C (1977), table 2, page C9, https://pubs.usgs.gov/bul/1421c/report.pdf: 1.18509 g/cm3 for 25 percent sodium chloride by
+  weight at 25 degrees Celsius, at the pressure of its own vapor.
+
+ScienceCore changed degrees Celsius to kelvins, rounded to 1. The U.S. Geological Survey does not endorse ScienceCore.
+
+U.S. Department of Energy: density and boiling range of biodiesel
+-----------------------------------------------------------------
+
+Credit: U.S. Department of Energy, Alternative Fuels Data Center (AFDC). Read on 2026-12-27.
+
+- "Biodiesel Fuel Basics", https://afdc.energy.gov/fuels/biodiesel-basics, table for B100, which is pure biodiesel: density
+  7.3 lb/gal at 15.5 degrees Celsius, boiling point 330 to 357 degrees Celsius. The page takes them from the "Biodiesel
+  Handling and Use Guide" and gives no pressure for the boiling point.
+
+ScienceCore changed them to 0.87 g/cm3 and 603 to 630 K. The U.S. Department of Energy does not endorse ScienceCore.
+
 U.S. Energy Information Administration: heating values of fuels
 ---------------------------------------------------------------
 
@@ -177,13 +207,19 @@ Read on 2026-12-25. Each value was measured on a sample of the alloy with the ma
   carbon 0.28: 7.850 g/cm3; carbon 0.60: 7.838 g/cm3.
 - P. Hidnert, "Thermal expansion of bearing bronzes", Bureau of Standards Journal of Research 12, 391 (1934), Research
   Paper 665, page 395, https://doi.org/10.6028/jres.012.038. Density of cast bronze before it was heated: copper 69.82, tin 9.72, lead 20.50: 9.028 g/cm3.
+- J. L. Everhart, W. E. Lindlief, J. Kanegis, P. G. Weissler and F. Siegel, "Mechanical properties of metals and alloys",
+  National Bureau of Standards Circular 447 (1943), table 12, number 892, page 95,
+  https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular447.pdf. Read on 2026-12-27. Specific gravity of cast tin bronze:
+  copper 89.65, tin 9.75, lead 0.15, antimony 0.10, the rest zinc: 8.65. The circular takes it from W. B. George, Transactions
+  of the American Foundrymen's Association 48, 141 (1940), and gives no temperature.
 - A. Cezairliyan, J. L. McClure and R. Taylor, "Thermophysical measurements on 90Ti-6Al-4V alloy above 1450 K using a
   transient (subsecond) technique", Journal of Research of the National Bureau of Standards 81A, 251 (1977),
   https://doi.org/10.6028/jres.081A.014. Melting point, which is the solidus there: titanium 89.2, aluminum 6.1, vanadium 4.2: 1943 K, give or take 8 K.
 - G. White Grodstein, "X-ray attenuation coefficients from 10 keV to 100 MeV", National Bureau of Standards Circular 583
   (1957), https://doi.org/10.6028/NBS.CIRC.583. How gamma rays of 1 MeV get weaker: lead 0.0684, iron 0.0595, water 0.0706 cm2/g.
 
-ScienceCore did not change these numbers. NIST does not endorse ScienceCore.
+ScienceCore did not change these numbers. It gives the specific gravity of the tin bronze as a density in g/cm3: at this
+precision the number is the same. NIST does not endorse ScienceCore.
 
 Centers for Disease Control and Prevention: doses that make people sick
 ------------------------------------------------------------------------

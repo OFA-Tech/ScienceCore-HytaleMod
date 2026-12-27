@@ -55,13 +55,43 @@ class BuiltInMaterialsTest {
         assertThat(density.source()).isEqualTo("National Bureau of Standards (1939)");
     }
 
-    /** 330 to 2,600 kg/m3: USGS Professional Paper 1350, chapter 58, page 1570. */
+    /**
+     * Density, 330 to 2,600 kg/m3: USGS Professional Paper 1350, chapter 58, page 1570. Melting, 980 to 1,205 degrees
+     * Celsius, give or take 10: USGS Professional Paper 1004, table 15, page 35.
+     */
     @Test
-    void lavaHasOnlyTheDensityRangeOfTheFlowItWasSeenIn() {
+    void lavaHasTheRangesOfTheTwoHawaiianLavasTheyWereSeenIn() {
         assertThat(values("lava"))
+                .containsOnly(
+                        Map.entry(
+                                "sciencecore:density",
+                                MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")),
+                        Map.entry(
+                                "sciencecore:melting-point",
+                                MaterialValue.range(1253, 1478, USGS)
+                                        .withConditions("Makaopuhi lava lake, 1965, upper end estimated")));
+    }
+
+    /** About 1.025 g/cm3: USGS Circular 1262, chapter 1, box B. */
+    @Test
+    void seaWaterHasOnlyADensity() {
+        assertThat(material("sea-water").type()).isEqualTo(Material.Type.MIXTURE);
+        assertThat(values("sea-water"))
                 .containsOnly(Map.entry(
                         "sciencecore:density",
-                        MaterialValue.range(0.33, 2.6, USGS).withConditions("Mauna Loa, 1984")));
+                        MaterialValue.of(1.025, USGS).withConditions("about, temperature not stated")));
+    }
+
+    /** 25 weight percent NaCl at 25 degrees Celsius: USGS Bulletin 1421-C, table 2, page C9. */
+    @Test
+    void brineHasTheDensityOfItsShareOfSalt() {
+        assertThat(material("brine-25").madeOf())
+                .containsExactly(
+                        Material.Part.of("sciencecore:water", 0.75), Material.Part.of("sciencecore:halite", 0.25));
+        assertThat(values("brine-25"))
+                .containsOnly(Map.entry(
+                        "sciencecore:density",
+                        MaterialValue.of(1.18509, USGS).withConditions("25 \u00b0C, at its own vapor pressure")));
     }
 
     /** Tar differs from kind to kind, and Hytale does not say which it is. The others exist only in the game. */
@@ -80,6 +110,7 @@ class BuiltInMaterialsTest {
     /**
      * National Bureau of Standards. Brass: Scientific Paper 410, table 31, samples S315 and S320. Carbon steel: Scientific
      * Paper 562, table 2. Leaded bronze: Research Paper 665, page 395, sample 1476 A.
+     * Tin bronze: Circular 447, table 12, number 892, page 95.
      */
     @ParameterizedTest
     @CsvSource({
@@ -87,7 +118,8 @@ class BuiltInMaterialsTest {
         "brass-70, 8.528, 'cold-rolled, 15 \u00b0C', 1921",
         "carbon-steel-0-28, 7.850, 'hot-rolled, 20 \u00b0C', 1927",
         "carbon-steel-0-60, 7.838, 'hot-rolled, 20 \u00b0C', 1927",
-        "leaded-bronze, 9.028, as cast, 1934"
+        "leaded-bronze, 9.028, as cast, 1934",
+        "tin-bronze, 8.65, 'as cast, temperature not stated', 1943"
     })
     void anAlloyHasOnlyTheDensityMeasuredOnIt(String alloy, double density, String conditions, int year) {
         assertThat(values(alloy))
@@ -95,6 +127,22 @@ class BuiltInMaterialsTest {
                         "sciencecore:density",
                         MaterialValue.of(density, "National Bureau of Standards (" + year + ")")
                                 .withConditions(conditions)));
+    }
+
+    /** Copper 89.65, tin 9.75, lead 0.15, antimony 0.10, and zinc is the rest. */
+    @Test
+    void tinBronzeIsAnAlloyOfItsOwnBesideTheBronzeOfHytale() {
+        assertThat(material("tin-bronze").madeOf())
+                .containsExactly(
+                        Material.Part.of("sciencecore:copper", 0.8965),
+                        Material.Part.of("sciencecore:tin", 0.0975),
+                        Material.Part.of("sciencecore:lead", 0.0015),
+                        Material.Part.of("sciencecore:antimony", 0.001),
+                        Material.Part.of("sciencecore:zinc"));
+        assertThat(HytaleMaterialIds.items().values())
+                .extracting(MaterialForm::materialId)
+                .contains("sciencecore:bronze")
+                .doesNotContain("sciencecore:tin-bronze");
     }
 
     /** 1,943 K, where it starts to melt: Cezairliyan, McClure and Taylor, National Bureau of Standards, 1977, page 253. */
@@ -319,10 +367,30 @@ class BuiltInMaterialsTest {
     }
 
     @Test
-    void crudeOilDieselAndBiodieselHaveNothingButTheirHeatingValue() {
-        for (String fuel : List.of("crude-oil", "diesel", "biodiesel")) {
+    void crudeOilAndDieselHaveNothingButTheirHeatingValue() {
+        for (String fuel : List.of("crude-oil", "diesel")) {
             assertThat(values(fuel)).as(fuel).containsOnlyKeys("sciencecore:higher-heating-value-volume");
         }
+    }
+
+    /**
+     * U.S. Department of Energy, "Biodiesel Fuel Basics", for B100: 7.3 lb/gal at 15.5 degrees Celsius, and 330 to 357
+     * degrees Celsius. A pound is 0.45359237 kg and a gallon 3.785411784 L.
+     */
+    @Test
+    void biodieselHasTheDensityAndBoilingRangeOfTheDepartmentOfEnergy() {
+        String energy = "U.S. Department of Energy (AFDC)";
+        assertThat(values("biodiesel"))
+                .containsOnlyKeys(
+                        "sciencecore:higher-heating-value-volume", "sciencecore:density", "sciencecore:boiling-point")
+                .containsEntry(
+                        "sciencecore:density",
+                        MaterialValue.of(0.87, energy).withConditions("pure (B100), 15.5 \u00b0C"))
+                .containsEntry(
+                        "sciencecore:boiling-point",
+                        MaterialValue.range(603, 630, energy).withConditions("pure (B100), pressure not stated"));
+        assertThat(values("biodiesel").get("sciencecore:density").low())
+                .isCloseTo(7.3 * 0.45359237 / 3.785411784, within(0.005));
     }
 
     /** Worked out by hand from the numbers in NOTICE: J/(kg K), then kJ/kg twice. */
@@ -394,7 +462,12 @@ class BuiltInMaterialsTest {
         "carbon-steel-0-28",
         "carbon-steel-0-60",
         "leaded-bronze",
+        "tin-bronze",
         "ti-6al-4v",
+        "lava",
+        "sea-water",
+        "brine-25",
+        "biodiesel",
         "mithril",
         "adamantite",
         "onyxium",
