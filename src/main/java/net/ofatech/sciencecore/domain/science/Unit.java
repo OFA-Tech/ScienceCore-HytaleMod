@@ -57,12 +57,55 @@ public enum Unit {
     HOUR(Quantity.TIME, "h", 3_600),
     DAY(Quantity.TIME, "d", 86_400),
 
-    /** Energy of radiation taken in by each kilogram. NIST Special Publication 330, section 2, for all three. */
+    /** Energy of radiation taken in by each kilogram. NIST Special Publication 330, section 2, for the gray, the sievert and the becquerel. */
     GRAY(Quantity.ABSORBED_DOSE, "Gy", 1),
+    /** A thousandth of a gray. NIST Special Publication 330, section 2, for the gray. */
+    MILLIGRAY(Quantity.ABSORBED_DOSE, "mGy", 1e-3),
+    /**
+     * An absorbed dose of 0.01 gray. NIST Special Publication 811, appendix B.8. The symbol is "rd" because "rad" is the radian's: NIST Special
+     * Publication 811, chapter 5, table 9, allows it where the two could be confused.
+     */
+    RAD(Quantity.ABSORBED_DOSE, "rd", 0.01),
     /** A dose weighed by the harm it does. Also J/kg, but never the same as a gray. */
     SIEVERT(Quantity.DOSE_EQUIVALENT, "Sv", 1),
+    /** A thousandth of a sievert. NIST Special Publication 330, section 2, for the sievert. */
+    MILLISIEVERT(Quantity.DOSE_EQUIVALENT, "mSv", 1e-3),
+    /** A dose equivalent of 0.01 sievert. NIST Special Publication 811, appendix B.8. */
+    REM(Quantity.DOSE_EQUIVALENT, "rem", 0.01),
     /** One decay a second. */
     BECQUEREL(Quantity.ACTIVITY, "Bq", 1),
+    /** A thousand becquerels. NIST Special Publication 330, section 2, for the becquerel. */
+    KILOBECQUEREL(Quantity.ACTIVITY, "kBq", 1e3),
+    /** 3.7e10 decays a second. NIST Special Publication 811, appendix B.8. */
+    CURIE(Quantity.ACTIVITY, "Ci", 3.7e10),
+
+    /** An absorbed dose each second: gray per second. NIST Special Publication 330, section 2, for the gray. */
+    GRAY_PER_SECOND(Quantity.ABSORBED_DOSE_RATE, "Gy/s", 1),
+    /** An absorbed dose each hour. NIST Special Publication 811, appendix B.8, for the hour. */
+    GRAY_PER_HOUR(Quantity.ABSORBED_DOSE_RATE, "Gy/h", 1.0 / 3600),
+    /** A dose equivalent each second: sievert per second. NIST Special Publication 330, section 2, for the sievert. */
+    SIEVERT_PER_SECOND(Quantity.DOSE_EQUIVALENT_RATE, "Sv/s", 1),
+    /** A thousandth of a sievert each day. NIST Special Publication 811, appendix B.8, for the day. */
+    MILLISIEVERT_PER_DAY(Quantity.DOSE_EQUIVALENT_RATE, "mSv/d", 1e-3 / 86400),
+    /**
+     * Watt on each square metre: sunlight and heat on a surface. Never converts to lux, which counts only what the eye
+     * sees and so depends on the colour of the light. NIST Special Publication 330, section 2, for the watt.
+     */
+    WATT_PER_SQUARE_METRE(Quantity.IRRADIANCE, "W/m²", 1),
+    /** A thousand watt on each square metre. NIST Special Publication 330, section 2, for the watt. */
+    KILOWATT_PER_SQUARE_METRE(Quantity.IRRADIANCE, "kW/m²", 1e3),
+    /** Solid angle: a whole sphere is 4 pi steradians. NIST Special Publication 330, section 2, for the steradian. */
+    STERADIAN(Quantity.SOLID_ANGLE, "sr", 1),
+    /** Luminous intensity in a direction. NIST Special Publication 330, section 2, for the candela. */
+    CANDELA(Quantity.LUMINOUS_INTENSITY, "cd", 1),
+    /** Luminous flux: one candela through one steradian. NIST Special Publication 330, section 2, for the lumen. */
+    LUMEN(Quantity.LUMINOUS_FLUX, "lm", 1),
+    /** Lumen on each square metre. NIST Special Publication 330, section 2, for the lux. */
+    LUX(Quantity.ILLUMINANCE, "lx", 1),
+    /** A lumen on a square foot: 10.76391 lx. NIST Special Publication 811, appendix B.8, lumen per square foot. */
+    FOOTCANDLE(Quantity.ILLUMINANCE, "fc", 10.76391),
+    /** Candela on each square metre. NIST Special Publication 330, section 2, table 5, for luminance. */
+    CANDELA_PER_SQUARE_METRE(Quantity.LUMINANCE, "cd/m²", 1),
 
     /** A change of temperature, not a temperature: no zero is moved. NIST Special Publication 811, appendix B.8. */
     KELVIN_DIFFERENCE(Quantity.TEMPERATURE_DIFFERENCE, "K", 1),
@@ -156,6 +199,14 @@ public enum Unit {
         ABSORBED_DOSE,
         DOSE_EQUIVALENT,
         ACTIVITY,
+        ABSORBED_DOSE_RATE,
+        DOSE_EQUIVALENT_RATE,
+        IRRADIANCE,
+        SOLID_ANGLE,
+        LUMINOUS_INTENSITY,
+        LUMINOUS_FLUX,
+        ILLUMINANCE,
+        LUMINANCE,
         /** May be below 0: a change of temperature, not a temperature. */
         TEMPERATURE_DIFFERENCE,
         /** Not below 0: joule per kilogram and kelvin. */

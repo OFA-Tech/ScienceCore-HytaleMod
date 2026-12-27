@@ -49,7 +49,15 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Length: `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR`
 - Mass: `KILOGRAM`, `GRAM`, `TONNE`, `POUND`
 - Time: `SECOND`, `MINUTE`, `HOUR`, `DAY`
-- Radiation: `GRAY`, `SIEVERT`, `BECQUEREL`. They do not convert into each other
+- Radiation: `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate
+- Absorbed dose rate: `GRAY_PER_SECOND`, `GRAY_PER_HOUR`
+- Dose equivalent rate: `SIEVERT_PER_SECOND`, `MILLISIEVERT_PER_DAY`
+- Irradiance: `WATT_PER_SQUARE_METRE`, `KILOWATT_PER_SQUARE_METRE`, for sunlight and heat on a surface
+- Solid angle: `STERADIAN`
+- Luminous intensity: `CANDELA`
+- Luminous flux: `LUMEN`
+- Illuminance: `LUX`, `FOOTCANDLE`
+- Luminance: `CANDELA_PER_SQUARE_METRE`
 - Specific heat: `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT`
 - Heat to warm, melt or boil each kilogram: `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND`. J/kg, like the gray, but never the same as one
 - Area: `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT`
@@ -65,7 +73,10 @@ Everything goes in and comes out in SI units. `Unit` converts others:
 - Angle: `RADIAN`, `DEGREE`, `REVOLUTION`
 
 Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
-may be below 0. Every other kind stops at 0. Torque and energy stay apart, and so do angular speed and activity.
+may be below 0. Every other kind stops at 0. Torque and energy stay apart, and so do angular speed and activity. Gray kinds
+and sievert kinds never convert into each other, a dose never converts into its rate, watt per square metre never converts to
+any light unit or to power, and lux, lumen, candela and candela per square metre never convert into each other: lux counts
+only what the eye sees, so it depends on the colour of the light.
 
 Impossible input, such as a temperature below absolute zero, is refused with an error that names the value. When you do
 not know a value, skip the calculation. Never pass 0 for it. The
@@ -85,8 +96,8 @@ Hytale's own numbers, not something Hytale says. Temperatures come out in kelvin
 | Mark | Meaning | Measures |
 |---|---|---|
 | `HYTALE` | Hytale's own number | length, mass, time, speed, acceleration, density, angle |
-| `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, heat per mass, volume, volume flow, mass flow, torque, angular speed |
-| `PROPOSED` | Proposed: nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force |
+| `MODS` | A number our mods already use | temperature, temperature difference, pressure, energy, power, absorbed dose, dose equivalent, activity, absorbed dose rate, dose equivalent rate, irradiance, heat per mass, volume, volume flow, mass flow, torque, angular speed |
+| `PROPOSED` | Proposed: our own scale, nothing in the game uses it yet, never presented as something Hytale does | specific heat, area, force, solid angle, luminous intensity, luminous flux, illuminance, luminance |
 
 Two things do not follow the plain rule:
 

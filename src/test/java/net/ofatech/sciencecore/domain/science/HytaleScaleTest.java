@@ -30,7 +30,9 @@ class HytaleScaleTest {
                 Arguments.of(Unit.KILOGRAM, 1, 1),
                 Arguments.of(Unit.US_GALLON, 1, 3.785412e-3),
                 Arguments.of(Unit.CELSIUS, 20, 293.15),
-                Arguments.of(Unit.METRE_PER_SECOND, -5, -5));
+                Arguments.of(Unit.METRE_PER_SECOND, -5, -5),
+                Arguments.of(Unit.GRAY_PER_SECOND, 1, 1),
+                Arguments.of(Unit.KILOWATT_PER_SQUARE_METRE, 1.361, 1361.0));
     }
 
     @ParameterizedTest
@@ -109,6 +111,9 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.ABSORBED_DOSE, Basis.MODS),
                 Arguments.of(Quantity.DOSE_EQUIVALENT, Basis.MODS),
                 Arguments.of(Quantity.ACTIVITY, Basis.MODS),
+                Arguments.of(Quantity.ABSORBED_DOSE_RATE, Basis.MODS),
+                Arguments.of(Quantity.DOSE_EQUIVALENT_RATE, Basis.MODS),
+                Arguments.of(Quantity.IRRADIANCE, Basis.MODS),
                 Arguments.of(Quantity.HEAT_PER_MASS, Basis.MODS),
                 Arguments.of(Quantity.VOLUME, Basis.MODS),
                 Arguments.of(Quantity.VOLUME_FLOW, Basis.MODS),
@@ -117,7 +122,12 @@ class HytaleScaleTest {
                 Arguments.of(Quantity.ANGULAR_SPEED, Basis.MODS),
                 Arguments.of(Quantity.SPECIFIC_HEAT, Basis.PROPOSED),
                 Arguments.of(Quantity.AREA, Basis.PROPOSED),
-                Arguments.of(Quantity.FORCE, Basis.PROPOSED));
+                Arguments.of(Quantity.FORCE, Basis.PROPOSED),
+                Arguments.of(Quantity.SOLID_ANGLE, Basis.PROPOSED),
+                Arguments.of(Quantity.LUMINOUS_INTENSITY, Basis.PROPOSED),
+                Arguments.of(Quantity.LUMINOUS_FLUX, Basis.PROPOSED),
+                Arguments.of(Quantity.ILLUMINANCE, Basis.PROPOSED),
+                Arguments.of(Quantity.LUMINANCE, Basis.PROPOSED));
     }
 
     @Test

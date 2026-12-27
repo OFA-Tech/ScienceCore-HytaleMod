@@ -72,3 +72,8 @@
 - Everyday units for area, volume, speed, acceleration, density, volume flow, mass flow, force, torque, angular speed and
   angle, with factors from NIST Special Publication 811, appendix B.8. Standard gravity is `gₙ` so it does not look like
   the gram. Torque (N·m) never converts to energy (J), and angular speed (rad/s) never converts to activity (Bq).
+- Units for absorbed dose (milligray `mGy`, rad `rd`), dose equivalent (millisievert `mSv`, rem `rem`) and activity (kilobecquerel
+  `kBq`, curie `Ci`), plus absorbed dose rate, dose equivalent rate, irradiance, solid angle, luminous intensity, luminous
+  flux, illuminance and luminance, with factors from NIST Special Publication 811, appendix B.8 and B.9 and NIST Special
+  Publication 330, section 2. The rad's symbol is `rd`, because `rad` is the radian's. Gray kinds and sievert kinds
+  never convert into each other, a dose never converts into its rate, and W/m² never converts into a light unit.

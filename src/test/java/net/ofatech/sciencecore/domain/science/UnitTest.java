@@ -78,7 +78,9 @@ class UnitTest {
         assertThat(unit.toSi(1)).isEqualTo(1);
         assertThatThrownBy(() -> unit.toSi(-1)).isInstanceOf(DomainException.class);
         for (Unit other : Unit.values()) {
-            if (other != unit) {
+            if (other.quantity() == unit.quantity()) {
+                assertThatCode(() -> unit.to(other, 1)).as(other.name()).doesNotThrowAnyException();
+            } else {
                 assertThatThrownBy(() -> unit.to(other, 1)).as(other.name()).isInstanceOf(DomainException.class);
             }
         }
@@ -213,6 +215,33 @@ class UnitTest {
     }
 
     @ParameterizedTest
+    @CsvSource({
+        "MILLIGRAY, ABSORBED_DOSE, mGy, 0.001",
+        "RAD, ABSORBED_DOSE, rd, 0.01",
+        "MILLISIEVERT, DOSE_EQUIVALENT, mSv, 0.001",
+        "REM, DOSE_EQUIVALENT, rem, 0.01",
+        "KILOBECQUEREL, ACTIVITY, kBq, 1000",
+        "CURIE, ACTIVITY, Ci, 37000000000",
+        "GRAY_PER_SECOND, ABSORBED_DOSE_RATE, Gy/s, 1",
+        "GRAY_PER_HOUR, ABSORBED_DOSE_RATE, Gy/h, 0.0002777777777777778",
+        "SIEVERT_PER_SECOND, DOSE_EQUIVALENT_RATE, Sv/s, 1",
+        "MILLISIEVERT_PER_DAY, DOSE_EQUIVALENT_RATE, mSv/d, 0.000000011574074074074074",
+        "WATT_PER_SQUARE_METRE, IRRADIANCE, W/m², 1",
+        "KILOWATT_PER_SQUARE_METRE, IRRADIANCE, kW/m², 1000",
+        "STERADIAN, SOLID_ANGLE, sr, 1",
+        "CANDELA, LUMINOUS_INTENSITY, cd, 1",
+        "LUMEN, LUMINOUS_FLUX, lm, 1",
+        "LUX, ILLUMINANCE, lx, 1",
+        "FOOTCANDLE, ILLUMINANCE, fc, 10.76391",
+        "CANDELA_PER_SQUARE_METRE, LUMINANCE, cd/m², 1"
+    })
+    void newUnitsHaveTheirQuantitySymbolAndFactor(Unit unit, Quantity quantity, String symbol, double factor) {
+        assertThat(unit.quantity()).isEqualTo(quantity);
+        assertThat(unit.symbol()).isEqualTo(symbol);
+        assertThat(unit.toSi(1)).isCloseTo(factor, within(factor * 1e-12));
+    }
+
+    @ParameterizedTest
     @EnumSource(Quantity.class)
     void eachQuantityAppliesItsSignRule(Quantity quantity) {
         var signed = EnumSet.of(
@@ -236,8 +265,16 @@ class UnitTest {
                 Quantity.ABSORBED_DOSE,
                 Quantity.DOSE_EQUIVALENT,
                 Quantity.ACTIVITY,
+                Quantity.ABSORBED_DOSE_RATE,
+                Quantity.DOSE_EQUIVALENT_RATE,
+                Quantity.IRRADIANCE,
                 Quantity.SPECIFIC_HEAT,
                 Quantity.HEAT_PER_MASS,
+                Quantity.SOLID_ANGLE,
+                Quantity.LUMINOUS_INTENSITY,
+                Quantity.LUMINOUS_FLUX,
+                Quantity.ILLUMINANCE,
+                Quantity.LUMINANCE,
                 Quantity.AREA,
                 Quantity.VOLUME,
                 Quantity.DENSITY);
@@ -283,6 +320,16 @@ class UnitTest {
         assertThatThrownBy(() -> second.to(first, 1)).isInstanceOf(DomainException.class);
     }
 
+    @ParameterizedTest
+    @EnumSource(Unit.class)
+    void refusesEveryUnitOfAnotherKind(Unit unit) {
+        for (Unit other : Unit.values()) {
+            if (other.quantity() != unit.quantity()) {
+                assertThatThrownBy(() -> unit.to(other, 1)).as(other.name()).isInstanceOf(DomainException.class);
+            }
+        }
+    }
+
     @Test
     void forceTimesLengthHasTheSameNumberAsTorque() {
         double joules = Unit.POUND_FORCE.toSi(1) * Unit.FOOT.toSi(1);
@@ -302,6 +349,63 @@ class UnitTest {
     @Test
     void petroleumBarrelIsFortyTwoUsGallonsWithinRounding() {
         assertThat(Unit.BARREL.to(Unit.US_GALLON, 1)).isCloseTo(42, within(42e-6));
+    }
+
+    @Test
+    void thirtyRadIsZeroPointThreeGray() {
+        assertThat(Unit.RAD.to(Unit.GRAY, 30)).isCloseTo(0.3, within(1e-9));
+    }
+
+    @Test
+    void oneRemIsTenMillisievert() {
+        assertThat(Unit.REM.to(Unit.MILLISIEVERT, 1)).isCloseTo(10, within(1e-9));
+    }
+
+    @Test
+    void oneMicrocurieIsThirtySevenThousandBecquerel() {
+        assertThat(Unit.CURIE.to(Unit.BECQUEREL, 0.000001)).isCloseTo(37000, within(1e-6));
+    }
+
+    @Test
+    void zeroPointOneGrayPerHourForTenHoursIsOneGray() {
+        double gray = Unit.GRAY_PER_HOUR.toSi(0.1) * 10 * Unit.HOUR.toSi(1);
+        assertThat(gray).isCloseTo(1.0, within(1e-9));
+    }
+
+    @Test
+    void zeroPointSixSevenMillisievertPerDayForThreeHundredSixtyFiveDays() {
+        double sievert = Unit.MILLISIEVERT_PER_DAY.toSi(0.67) * 365 * Unit.DAY.toSi(1);
+        assertThat(Unit.MILLISIEVERT.fromSi(sievert)).isCloseTo(244.55, within(1e-6));
+    }
+
+    @Test
+    void oneHundredLumenOnTwoSquareMetresIsFiftyLux() {
+        double lx = Unit.LUX.fromSi(Unit.LUMEN.toSi(100) / Unit.SQUARE_METRE.toSi(2));
+        assertThat(lx).isCloseTo(50, within(1e-9));
+    }
+
+    @Test
+    void tenCandelaFromTwoMetresIsTwoPointFiveLux() {
+        double lx = Unit.LUX.fromSi(Unit.CANDELA.toSi(10) / (2 * 2));
+        assertThat(lx).isCloseTo(2.5, within(1e-9));
+    }
+
+    @Test
+    void oneCandelaInAllDirectionsIsAboutTwelvePointFiveSixSixLumen() {
+        double lm = Unit.LUMEN.fromSi(Unit.CANDELA.toSi(1) * 4 * Math.PI);
+        assertThat(lm).isCloseTo(12.566, within(0.001));
+    }
+
+    @Test
+    void oneFootcandleIsOneLumenOnOneSquareFootWithinRounding() {
+        double fc = Unit.FOOTCANDLE.fromSi(Unit.LUMEN.toSi(1) / Unit.SQUARE_FOOT.toSi(1));
+        assertThat(fc).isCloseTo(1, within(1e-6));
+    }
+
+    @Test
+    void onePointThreeSixOneKilowattPerSquareMetreIsSunlightAtEarth() {
+        assertThat(Unit.KILOWATT_PER_SQUARE_METRE.to(Unit.WATT_PER_SQUARE_METRE, 1.361))
+                .isCloseTo(Constants.SUNLIGHT_AT_EARTH, within(1e-9));
     }
 
     @Test

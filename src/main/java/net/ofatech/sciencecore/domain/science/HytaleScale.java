@@ -34,7 +34,9 @@ public final class HytaleScale {
 
     /**
      * A real value in Hytale's scale, on the action clock (1 s real = 1 s played). Temperatures come out in kelvin.
-     * Machines and formulas use this number, not {@link #fallAcceleration(double)}.
+     * Machines and formulas use this number, not {@link #fallAcceleration(double)}. A dose rate comes out per played
+     * second on the action clock: it does not include the pace of ScienceCore's radiation bar. To turn a real rate
+     * into what the game bar shows per hour played, see {@code RadiationApi.barRate}.
      *
      * @param unit the unit of the real value
      * @param value a real value in that unit
@@ -75,13 +77,17 @@ public final class HytaleScale {
                     ABSORBED_DOSE,
                     DOSE_EQUIVALENT,
                     ACTIVITY,
+                    ABSORBED_DOSE_RATE,
+                    DOSE_EQUIVALENT_RATE,
+                    IRRADIANCE,
                     HEAT_PER_MASS,
                     VOLUME,
                     VOLUME_FLOW,
                     MASS_FLOW,
                     TORQUE,
                     ANGULAR_SPEED -> Basis.MODS;
-            case SPECIFIC_HEAT, AREA, FORCE -> Basis.PROPOSED;
+            case SPECIFIC_HEAT, AREA, FORCE, SOLID_ANGLE, LUMINOUS_INTENSITY, LUMINOUS_FLUX, ILLUMINANCE, LUMINANCE ->
+                Basis.PROPOSED;
         };
     }
 

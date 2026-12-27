@@ -188,7 +188,15 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 | Length | `METRE`, `CENTIMETRE`, `KILOMETRE`, `INCH`, `FOOT`, `MILE`, `ASTRONOMICAL_UNIT`, `LIGHT_YEAR` |
 | Mass | `KILOGRAM`, `GRAM`, `TONNE`, `POUND` |
 | Time | `SECOND`, `MINUTE`, `HOUR`, `DAY` |
-| Radiation | `GRAY`, `SIEVERT`, `BECQUEREL` — gray and sievert never convert into each other |
+| Radiation | `GRAY`, `MILLIGRAY`, `RAD` (absorbed dose), `SIEVERT`, `MILLISIEVERT`, `REM` (dose equivalent), `BECQUEREL`, `KILOBECQUEREL`, `CURIE` (activity). Gray and sievert never convert into each other, and a dose never converts into its rate |
+| Absorbed dose rate | `GRAY_PER_SECOND`, `GRAY_PER_HOUR` |
+| Dose equivalent rate | `SIEVERT_PER_SECOND`, `MILLISIEVERT_PER_DAY` |
+| Irradiance | `WATT_PER_SQUARE_METRE`, `KILOWATT_PER_SQUARE_METRE`, for sunlight and heat on a surface |
+| Solid angle | `STERADIAN` |
+| Luminous intensity | `CANDELA` |
+| Luminous flux | `LUMEN` |
+| Illuminance | `LUX`, `FOOTCANDLE` |
+| Luminance | `CANDELA_PER_SQUARE_METRE` |
 | Specific heat | `JOULE_PER_KILOGRAM_KELVIN`, `KILOJOULE_PER_KILOGRAM_KELVIN`, `CALORIE_PER_GRAM_CELSIUS`, `BTU_PER_POUND_FAHRENHEIT` |
 | Heat per kilogram | `JOULE_PER_KILOGRAM`, `KILOJOULE_PER_KILOGRAM`, `MEGAJOULE_PER_KILOGRAM`, `BTU_PER_POUND` — J/kg, like the gray, but never the same as one |
 | Area | `SQUARE_METRE`, `SQUARE_CENTIMETRE`, `SQUARE_KILOMETRE`, `HECTARE`, `ACRE`, `SQUARE_FOOT` |
@@ -205,7 +213,9 @@ Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second,
 
 Energy, power, temperature difference, speed, acceleration, volume flow, mass flow, force, torque, angular speed and angle
 may be below 0. Every other kind stops at 0, and volume never converts to mass. Torque and energy stay apart, and so do
-angular speed and activity.
+angular speed and activity. Gray kinds and sievert kinds never convert into each other, a dose never converts into its
+rate, watt per square metre never converts to any light unit or to power, and lux, lumen, candela and candela per square
+metre never convert into each other: lux counts only what the eye sees, so it depends on the colour of the light.
 
 `orbits().circularSpeed(mass, distance)` is the speed on a circle, with the distance from the centre of the body, not from its
 surface. `orbits().synchronousAltitude(mass, rotationPeriod, radius)` is the height above the surface at which a satellite stays
@@ -238,7 +248,9 @@ A value can also be a range: `low()` and `high()` differ then.
 `HytaleScale.toGame(unit, value)` converts a real value to Hytale's scale, and `toReal(unit, value)` converts it back.
 One block is one metre, one played second is one second on the action clock, and one unit of mass is one kilogram, so
 the number in the game is the number in the SI unit. That 1 block = 1 metre is our conclusion from Hytale's numbers,
-not something Hytale says. Temperatures come out in kelvin.
+not something Hytale says. Temperatures come out in kelvin. A dose rate comes out per played second on the action clock:
+it does not include the pace of ScienceCore's radiation bar. To turn a real rate into what the game bar shows per hour
+played, see `RadiationApi.barRate`.
 
 ```java
 double blocks = HytaleScale.toGame(Unit.FOOT, 6); // 1.8288
@@ -275,6 +287,8 @@ The last three are for the radiation doses of players. The other numbers there a
 | Source | Address | Read on |
 |---|---|---|
 | NIST Special Publication 811, appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | 2026-12-25 |
+| NIST Special Publication 811, appendix B.9 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9 | 2026-12-26 |
+| NIST Special Publication 811, chapter 5 (units outside the SI) | https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si | 2026-12-26 |
 | NIST Special Publication 330, section 2 | https://www.nist.gov/pml/special-publication-330/sp-330-section-2 | 2026-12-25 |
 | NIST Special Publication 330, section 4 | https://www.nist.gov/pml/special-publication-330/sp-330-section-4 | 2026-12-25 |
 | NIST, CODATA 2022 | https://physics.nist.gov/cuu/Constants/Table/allascii.txt | 2026-12-25 |
