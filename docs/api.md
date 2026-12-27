@@ -174,7 +174,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 
 `heat()`, `gas()`, `gravity()`, `orbits()`, `light()`, `radiation()`, `sound()`,
 `acidity()`, `fluids()`, `motion()`, `force()`, `energy()`, `turning()`, `relativity()`,
-`swinging()`, `waves()` and `electricity()` hold the formulas. Each
+`swinging()`, `waves()`, `electricity()` and `magnetism()` hold the formulas. Each
 names its source in its javadoc: a published one, or plain geometry for `apparentRadius` and `covered`.
 
 Everything is in SI units: kelvin, pascal, joule, watt, metre, kilogram, second, radians. `Unit` converts others and
@@ -522,6 +522,28 @@ Science", PDF pages 26, 35-38, 107, 109, 114 and 124.
 `gravity().attraction(firstMass, secondMass, distance)` gives the pull between two masses in newton, from kg and the
 distance between their centres in m, all above 0. Hytale has no such pull. Source: DOE, "Classical Physics", PDF page
 84, equation 3-2.
+
+#### Magnetism
+
+Magnetic fields and induction in SI units. These are calculations only: nothing in the game changes. Magnetic flux,
+field strength and field may be below 0 for direction; area, length, time, turns and permeability are above 0, and
+inductance is 0 or more. Overflow is refused.
+
+| Magnetism call | Result |
+|---|---|
+| `magnetism().fieldFromFlux(flux, area)` | Magnetic flux density in tesla: flux divided by area, for a section at right angles to the field. Flux may be negative for direction. |
+| `magnetism().coilStrength(turns, current, length)` | Field strength in ampere per metre in a long coil, away from its ends: turns times current divided by length. Current may be negative for direction. This is the long-coil limit, ScienceCore's own note. |
+| `magnetism().coilField(permeability, turns, current, length)` | Magnetic field in tesla in a coil: permeability of the core times the field strength of an empty coil. Pass `Constants.VACUUM_PERMEABILITY` for an empty coil. An iron core fills up at some point (saturation) and this does not show it. |
+| `magnetism().voltageFromFlux(turns, fluxChange, time)` | Average voltage in volt while the flux changes: minus turns times the change divided by the time. A positive change gives a negative voltage. |
+| `magnetism().voltageFromCurrent(inductance, currentChange, time)` | Average voltage in volt while the current through an inductance changes: minus inductance times the change divided by the time. A positive change gives a negative voltage. Inductance 0 gives 0. |
+
+The vacuum permeability `Constants.VACUUM_PERMEABILITY` is 1.25663706127e-6 H/m, from NIST CODATA 2022,
+"vacuum magnetic permeability". With the vacuum permittivity and the speed of light it gives mu0 * epsilon0 * c^2 = 1,
+within the published relative standard uncertainty of 1.6e-10. NIST does not endorse ScienceCore.
+
+Source: DOE, "Electrical Science", PDF page 38, equation 1-9 (`voltageFromCurrent`), page 50, equation 1-11
+(`fieldFromFlux`), page 55, equation 1-14 (`coilStrength`), page 61, equation 1-18 with 1-14 (`coilField`) and
+page 63, equation 1-20 (`voltageFromFlux`).
 
 `radiation()` gives how radiation gets weaker with distance, with time and behind a shield. It has no doses for players.
 Gray, sievert and becquerel are in `Unit`; gray and sievert do not convert into each other. `behindShield` is for a narrow

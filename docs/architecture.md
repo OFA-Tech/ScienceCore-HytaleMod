@@ -51,7 +51,7 @@ net/ofatech/sciencecore/
 │   │                                  RadiationDoseStarted, RadiationDoseEnded, RadiationTreated
 │   ├── guard/                         Guard, DomainException
 │   ├── science/                       Calculations: Heat, Gas, Gravity, Orbits, Light, Radiation, Sound, Acidity, Fluids,
-│   │                                  Motion, Force, Energy, Turning, Relativity, Swinging, Waves, Electricity;
+│   │                                  Motion, Force, Energy, Turning, Relativity, Swinging, Waves, Electricity, Magnetism;
 │   │                                  Constants, GasShare, HytaleScale, Unit
 │   └── ports/
 │       ├── platform/                  Platform, PortBinder, ModPlatform, CapabilityBinder, Capabilities

@@ -27,6 +27,7 @@ public final class Calculations {
     private final Swinging swinging = new Swinging();
     private final Waves waves = new Waves();
     private final Electricity electricity = new Electricity();
+    private final Magnetism magnetism = new Magnetism();
 
     private Calculations() {}
 
@@ -100,6 +101,10 @@ public final class Calculations {
 
     public Electricity electricity() {
         return electricity;
+    }
+
+    public Magnetism magnetism() {
+        return magnetism;
     }
 
     /** a b c / (d e), with the powers of two kept apart so that no middle step overflows or is lost. */

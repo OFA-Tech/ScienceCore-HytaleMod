@@ -121,6 +121,11 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `electricity().sideBySide` | Resistances side by side in ohm: one over the total is the sum of one over each |
 | `electricity().charge` | Charge in coulomb: capacitance times voltage |
 | `electricity().chargeForce` | Force between two small charged bodies in newton |
+| `magnetism().fieldFromFlux` | Magnetic flux density in tesla: flux divided by area |
+| `magnetism().coilStrength` | Field strength in ampere per metre in a long coil, away from its ends |
+| `magnetism().coilField` | Magnetic field in tesla in a coil: permeability times the field strength of an empty coil |
+| `magnetism().voltageFromFlux` | Average voltage in volt while the flux changes |
+| `magnetism().voltageFromCurrent` | Average voltage in volt while the current through an inductance changes |
 
 The centrifugal force seen from inside has the same size as the centripetal force and points outwards, but it is only
 apparent. Turning speed is in rad/s. None of the `turning()` calls changes the game.

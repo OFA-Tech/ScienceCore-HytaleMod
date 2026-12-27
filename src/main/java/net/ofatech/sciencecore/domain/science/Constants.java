@@ -36,6 +36,9 @@ public final class Constants {
     /** F/m, permittivity of empty space. NIST, CODATA 2022, "vacuum electric permittivity". */
     public static final double VACUUM_PERMITTIVITY = 8.8541878188e-12;
 
+    /** H/m, permeability of empty space. NIST, CODATA 2022, "vacuum magnetic permeability". */
+    public static final double VACUUM_PERMEABILITY = 1.25663706127e-6;
+
     /**
      * W/(m2 K4), Stefan-Boltzmann constant: 2 pi^5 k^4 / (15 h^3 c^2). Source: NASA, "Introduction to On-Orbit Thermal
      * Environments", 2014.

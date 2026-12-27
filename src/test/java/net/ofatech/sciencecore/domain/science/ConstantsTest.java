@@ -23,4 +23,14 @@ class ConstantsTest {
         assertThat(Constants.GAS).isCloseTo(8.314462618, within(1e-9));
         assertThat(Constants.STEFAN_BOLTZMANN).isCloseTo(5.670374419e-8, within(1e-17));
     }
+
+    @Test
+    void vacuumPermeabilityTimesPermittivityTimesLightSquaredIsOne() {
+        // NIST CODATA 2022: mu0 * epsilon0 * c^2 = 1, relative standard uncertainty 1.6e-10.
+        double product = Constants.VACUUM_PERMEABILITY
+                * Constants.VACUUM_PERMITTIVITY
+                * Constants.LIGHT_SPEED
+                * Constants.LIGHT_SPEED;
+        assertThat(product).isCloseTo(1.0, within(1.6e-10));
+    }
 }

@@ -130,6 +130,10 @@
   and pressure after a change in speed. `force().pressure` gives pressure from force and area. All use SI units.
 - Heat through a flat wall, heat from a surface into air or liquid, and the best share of heat that an engine can turn
   into work (`heat().throughWall`, `intoFluid` and `bestEngine`).
+- Magnetism calculations in `calculations().magnetism()`: field from flux, field strength and field in a coil, and
+  voltage from a changing flux or from a changing current. The permeability of empty space is
+  `Constants.VACUUM_PERMEABILITY`, from NIST CODATA 2022. All in SI units, plain Java, from DOE "Electrical Science",
+  and nothing in the game changes.
 
 ### Fixed
 

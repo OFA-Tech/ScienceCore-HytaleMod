@@ -307,6 +307,15 @@ PDF page 9 for the constant speed of light; PDF page 14 for the slowing of a mov
 and the Doppler shift of light (equation 1); PDF page 50 for the
 effect of gravity on a clock (equation D.14). Formulas only. NIST does not endorse ScienceCore.
 
+NIST: vacuum magnetic permeability
+----------------------------------
+
+Source: National Institute of Standards and Technology, "vacuum magnetic permeability", CODATA Value, 2022 CODATA
+recommended values, https://physics.nist.gov/cgi-bin/cuu/Value?mu0. Read on 2026-12-27.
+Numerical value 1.256 637 061 27 x 10^-6 N A^-2, standard uncertainty 0.000 000 000 20 x 10^-6 N A^-2,
+relative standard uncertainty 1.6 x 10^-10. Value only, for Constants.VACUUM_PERMEABILITY. NIST does not endorse
+ScienceCore.
+
 Albert Einstein: relativity
 ---------------------------
 
