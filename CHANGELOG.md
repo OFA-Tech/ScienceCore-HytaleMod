@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-27
+
+**Beta.** For Hytale `>=0.8.0 <0.9.0`. The server also needs
+[ControlCore 0.29.0](https://github.com/OFA-Tech/ControlCore-HytaleMod/releases/tag/v0.29.0) or newer.
+
+**Not yet tried in game.** Everything is built and unit tested, but has not been checked on a running game.
+[docs/in-game-checks.md](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/v0.3.0/docs/in-game-checks.md) lists what
+is open.
+
+**Back up your world and the server's `mods` folder before you install it.**
+
+**Hytale's thorium ores and thorium bar make players sick, and can kill**, as in 0.2.0, when they are carried, on the ground
+nearby or in a container nearby. ScienceCore has no medicine of its own; TechnicalCore has one. Without it you can switch off
+**Radiation from items and blocks** or **Radiation can kill** in ControlCore's settings.
+
+This version adds calculations and values that other mods share. For mod authors: the API can still change before 1.0.0.
+[docs/api.md](https://github.com/OFA-Tech/ScienceCore-HytaleMod/blob/v0.3.0/docs/api.md) says how to use it. To use what is
+new here, require `OFATech:ScienceCore=>=0.3.0`.
 ### Added
 
 - Oval orbits for mods: `orbits().nearest`, `farthest`, `placeAt` (angle and distance at a time) and `meanAngle`.

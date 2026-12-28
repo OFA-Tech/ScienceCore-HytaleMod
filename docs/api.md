@@ -30,13 +30,13 @@ Translated game events (`PlayerJoined`, `PlayerLeft`) are delivered on the event
        }
    }
    dependencies {
-       compileOnly("net.ofatech:sciencecore:0.2.0")
-       vineImplementation("net.ofatech:sciencecore:0.2.0") // run it in your dev server (not vineMod: see docs/platforms.md)
+       compileOnly("net.ofatech:sciencecore:0.3.0")
+       vineImplementation("net.ofatech:sciencecore:0.3.0") // run it in your dev server (not vineMod: see docs/platforms.md)
    }
    ```
 
-   You can also download the jar from the GitHub release and use `compileOnly(files("libs/ScienceCore-0.2.0.jar"))`.
-2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.2.0`, or
+   You can also download the jar from the GitHub release and use `compileOnly(files("libs/ScienceCore-0.3.0.jar"))`.
+2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.3.0`, or
    `manifest_opt_dependencies` if your mod should work without it.
 3. **Code.**
 
@@ -321,6 +321,7 @@ there, and is below 0 on the way back to the closest point. Whole turns are take
 began when a game runs for very long. The calculation keeps its digits from a circle up to the most oval orbit a double can say.
 Only the way back, near the far end of a very oval orbit, is less exact, because there the last digit of the angle already
 moves the answer.
+
 `fluids().drag(density, speed, dragNumber, area)` gives drag in newtons. It gives 0 if any input is 0.
 `fluids().terminalSpeed(mass, gravity, density, area, dragNumber)` gives the speed at which drag balances weight, in
 m/s, as an `Optional<Double>`. It gives 0 if gravity is 0. Otherwise it is empty if density, area or drag number is 0,
@@ -722,6 +723,7 @@ only calculate and change nothing in the game.
 | `Constants.MOON_DISTANCE` | 3.844e8 m, half the long axis of the Moon's orbit, between the centres. The Moon comes nearer and goes farther |
 
 These four are from NASA's fact sheets.
+
 `Constants.PROTON_MASS`, `Constants.NEUTRON_MASS` and `Constants.ELECTRON_MASS` are the NIST CODATA 2022 particle masses
 in kilogram. NIST does not endorse ScienceCore.
 

@@ -345,5 +345,5 @@ Three of Hytale's own numbers have calls too, each with a way back:
 is a change in decibels, so it does not say how loud the sound is.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. `Constants.SUN_POWER` (W),
-`Constants.SUN_MASS` (kg), `Constants.EARTH_ORBIT_TIME` (s, 365.256 days) and `Constants.MOON_DISTANCE` (m) are from NASA's fact sheets. NASA does not endorse
-ScienceCore.
+`Constants.SUN_MASS` (kg), `Constants.EARTH_ORBIT_TIME` (s, 365.256 days) and
+`Constants.MOON_DISTANCE` (m) are from NASA's fact sheets. NASA does not endorse ScienceCore.

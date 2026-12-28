@@ -103,8 +103,8 @@ U.S. Geological Survey. They do nothing to players.
 
 Heat to reach the melting point is counted from 25 °C.
 
-Water has a density, a melting point, a boiling point and, as a liquid, a specific heat. Bronze has no values, because they depend on how much tin is in
-it, and Hytale does not say. The numbers of water come from the U.S. Geological Survey, and so do the next three.
+Water has a density, a melting point, a boiling point and, as a liquid, a specific heat. Bronze has no values, because they
+depend on how much tin is in it, and Hytale does not say. The numbers of water come from the U.S. Geological Survey, and so do the next three.
 
 Lava has two ranges, and each comes from one Hawaiian lava, so another lava differs. The density is from a flow of Mauna Loa in
 1984. The melting range, 1,253 to 1,478 K (980 to 1,205 °C, give or take 10), is from the Makaopuhi lava lake of 1965: at the lower
@@ -129,7 +129,8 @@ melting point: the temperature where it starts to melt. The numbers come from th
 Silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and zinc have a specific heat, the heat to reach
 the melting point and the heat to melt. The numbers come from the U.S. Geological Survey. For iron and titanium the two heats
 come from two of its bulletins, and the card says which. Water has the heat to melt ice and the heat to evaporate, at
-100 °C and 1 atm, from the National Bureau of Standards. No other material has a heat to evaporate. For every other material, thorium and bronze for example, these are unknown, never 0.
+100 °C and 1 atm, from the National Bureau of Standards. No other material has a heat to evaporate. For every
+other material, thorium and bronze for example, these are unknown, never 0.
 
 The minerals have only a density. It is calculated from X-ray data for the pure crystal, so a real piece of ore, with rock in
 it, differs. The numbers come from the U.S. Geological Survey. The card of a mineral shows the share of each element by
