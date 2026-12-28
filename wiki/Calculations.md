@@ -13,6 +13,7 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | Formula | Gives |
 |---|---|
 | `heat().energyToWarm` | Energy to bring a mass from one temperature to another |
+| `heat().energyToWarmAndChange` | Energy to warm something to where it melts or boils, and then to melt or boil all of it |
 | `heat().radiated` | Heat that a warm surface gives off |
 | `heat().sunlitTemperature` | Temperature of a surface in sunlight |
 | `heat().throughWall` | Steady heat in W through a flat wall, from the temperatures of its two surfaces |
@@ -36,6 +37,10 @@ GasShare oxygen = science.gas().share(Map.of("N2", 0.7), "O2"); // not listed: f
 | `orbits().period` | Time of one orbit |
 | `orbits().circularSpeed` | Speed on a round orbit |
 | `orbits().synchronousAltitude` | Height at which a satellite stays above the same spot; empty if there is none |
+| `orbits().nearest` | Smallest distance on an oval orbit |
+| `orbits().farthest` | Largest distance on an oval orbit |
+| `orbits().placeAt` | Angle and distance of a body on an oval orbit at a time |
+| `orbits().meanAngle` | The way back, from the angle to the time |
 | `light().sunlight` | Sunlight at a distance from a star |
 | `light().apparentRadius` | How big a ball looks in the sky |
 | `light().covered` | Share of one disc that another covers, as in an eclipse |
@@ -339,5 +344,6 @@ Three of Hytale's own numbers have calls too, each with a way back:
 `maxLevel` is that liquid's own highest level. That a full block of liquid is 1 m³ is our scale. The volume of a sound file
 is a change in decibels, so it does not say how loud the sound is.
 
-`Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. NASA does not endorse
+`Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. `Constants.SUN_POWER` (W),
+`Constants.SUN_MASS` (kg), `Constants.EARTH_ORBIT_TIME` (s, 365.256 days) and `Constants.MOON_DISTANCE` (m) are from NASA's fact sheets. NASA does not endorse
 ScienceCore.

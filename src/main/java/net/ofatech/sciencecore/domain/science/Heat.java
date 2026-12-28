@@ -38,6 +38,32 @@ public final class Heat {
     }
 
     /**
+     * Energy to warm something to the temperature where it melts or boils, and then to melt or boil all of it:
+     * m (c (changesAt - from) + L). The way back, from there to cold, gives the same energy off. Source: DOE,
+     * "Thermodynamics, Heat Transfer, and Fluid Flow", volume 1, PDF page 89: m c times the warming, and m times the change
+     * in enthalpy for a change of state.
+     *
+     * @param mass kg
+     * @param specificHeat J/(kg K), one for the whole way
+     * @param from K, at most {@code changesAt}
+     * @param changesAt K where it melts or boils
+     * @param heatOfChange J/kg to melt or boil it there, 0 or more. The materials have it in kJ/kg: times 1,000
+     * @return J
+     */
+    public double energyToWarmAndChange(
+            double mass, double specificHeat, double from, double changesAt, double heatOfChange) {
+        Guard.aboveZero(mass, "mass");
+        Guard.aboveZero(specificHeat, "specific heat");
+        Guard.zeroOrMore(from, "from temperature");
+        if (Guard.zeroOrMore(changesAt, "temperature of the change") < from) {
+            throw new DomainException(
+                    "temperature of the change must be at least the from temperature, " + from + ", not " + changesAt);
+        }
+        Guard.zeroOrMore(heatOfChange, "heat of the change");
+        return Guard.finite(mass * (specificHeat * (changesAt - from) + heatOfChange), "energy to warm and change");
+    }
+
+    /**
      * Steady heat flow through a flat wall of one material: conductivity times area times the difference between its
      * two surface temperatures, divided by thickness. Below 0 when the "from" side is colder. Source: DOE,
      * "Thermodynamics, Heat Transfer, and Fluid Flow", volume 2, PDF page 28, equation 2-4.

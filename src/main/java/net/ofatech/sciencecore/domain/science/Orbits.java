@@ -1,6 +1,7 @@
 package net.ofatech.sciencecore.domain.science;
 
 import java.util.Optional;
+import net.ofatech.sciencecore.domain.guard.DomainException;
 import net.ofatech.sciencecore.domain.guard.Guard;
 
 /**
@@ -55,5 +56,110 @@ public final class Orbits {
         double distance = Math.cbrt(Constants.GRAVITATION * Guard.aboveZero(mass, "mass") * turn * turn);
         double height = distance - Guard.aboveZero(radius, "radius");
         return height > 0 ? Optional.of(height) : Optional.empty();
+    }
+
+    /**
+     * Smallest distance on an oval orbit: a (1 - e). Source: NASA Goddard, "Kepler's First Law of Planetary Motion".
+     *
+     * @param halfLength half the long axis of the oval, in any unit of length, above 0
+     * @param ovalness eccentricity: 0 for a circle, and below 1
+     * @return distance from the centre of the body in the middle, in the unit of {@code halfLength}
+     */
+    public double nearest(double halfLength, double ovalness) {
+        return Guard.aboveZero(halfLength, "half-length") * (1 - oval(ovalness));
+    }
+
+    /**
+     * Largest distance on an oval orbit: a (1 + e). Source: NASA Goddard, "Kepler's First Law of Planetary Motion".
+     *
+     * @param halfLength half the long axis of the oval, in any unit of length, above 0
+     * @param ovalness eccentricity: 0 for a circle, and below 1
+     * @return distance from the centre of the body in the middle, in the unit of {@code halfLength}
+     */
+    public double farthest(double halfLength, double ovalness) {
+        return Guard.finite(Guard.aboveZero(halfLength, "half-length") * (1 + oval(ovalness)), "farthest distance");
+    }
+
+    /**
+     * Where a body on an oval orbit is, from Kepler's equation M = E - e sin E, solved for E, and r = a (1 - e cos E).
+     * Source: NASA Goddard, "How Orbital Motion is Calculated". Only the two bodies pull on each other here.
+     *
+     * @param halfLength half the long axis of the oval, in any unit of length, above 0
+     * @param ovalness eccentricity: 0 for a circle, and below 1
+     * @param meanAngle radians that a body with an even speed would have turned since the closest point: 2 pi times the time
+     *     since then, divided by the period. Whole turns are taken off; after very many of them it loses digits
+     */
+    public Place placeAt(double halfLength, double ovalness, double meanAngle) {
+        double a = Guard.aboveZero(halfLength, "half-length");
+        double e = oval(ovalness);
+        double mean = Math.IEEEremainder(Guard.finite(meanAngle, "mean angle"), 2 * Math.PI);
+        double half = Math.copySign(eccentricAngle(Math.abs(mean), e), mean) / 2;
+        double sin = Math.sin(half);
+        double angle = 2 * Math.atan2(Math.sqrt(1 + e) * sin, Math.sqrt(1 - e) * Math.cos(half));
+        // The same as 1 - e cos E, without losing digits when that is close to 0.
+        return new Place(angle, Guard.finite(a * (1 - e + 2 * e * sin * sin), "distance"));
+    }
+
+    /**
+     * The way back from {@link Place#angle()}: how far a body with an even speed would have turned. Source: NASA Goddard,
+     * "How Orbital Motion is Calculated".
+     *
+     * @param ovalness eccentricity: 0 for a circle, and below 1
+     * @param angle radians from the closest point, as seen from the body in the middle. Whole turns are taken off. Near the
+     *     far end of a very oval orbit its last digit already moves the answer: 3e-8 at the most oval orbit a double can say
+     * @return radians, from -pi to pi
+     */
+    public double meanAngle(double ovalness, double angle) {
+        double e = oval(ovalness);
+        double half = Math.IEEEremainder(Guard.finite(angle, "angle"), 2 * Math.PI) / 2;
+        double eccentric = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(half), Math.sqrt(1 + e) * Math.cos(half));
+        return Math.copySign(mean(Math.abs(eccentric), e), eccentric);
+    }
+
+    /**
+     * A place on an oval orbit.
+     *
+     * @param angle radians from the closest point, as seen from the body in the middle, from -pi to pi. Below 0 on the way
+     *     back to the closest point
+     * @param distance from the centre of the body in the middle, in the unit of the half-length
+     */
+    public record Place(double angle, double distance) {}
+
+    private static double oval(double ovalness) {
+        if (Guard.zeroOrMore(ovalness, "ovalness") >= 1) {
+            throw new DomainException("ovalness must be below 1, not " + ovalness);
+        }
+        return ovalness;
+    }
+
+    /** Solves M = E - e sin E for E, with M from 0 to pi. */
+    private static double eccentricAngle(double mean, double e) {
+        // Both of these are at or above the answer. From there Newton's steps only go down, and never past it.
+        double angle = Math.min(Math.PI, mean + e);
+        for (int i = 0; i < 60; i++) {
+            double sin = Math.sin(angle / 2);
+            double next = angle - (mean(angle, e) - mean) / (1 - e + 2 * e * sin * sin);
+            if (!(next < angle)) {
+                break;
+            }
+            angle = next;
+        }
+        return angle;
+    }
+
+    /** E - e sin E, written so that it keeps its digits when e is close to 1 and E close to 0. */
+    private static double mean(double angle, double e) {
+        return (1 - e) * angle + e * minusSine(angle);
+    }
+
+    private static double minusSine(double x) {
+        if (x > 1) {
+            return x - Math.sin(x);
+        }
+        double sum = 1;
+        for (int n = 18; n >= 4; n -= 2) {
+            sum = 1 - x * x / (n * (n + 1)) * sum;
+        }
+        return x * x * x / 6 * sum;
     }
 }

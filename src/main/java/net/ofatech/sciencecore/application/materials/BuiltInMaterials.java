@@ -66,6 +66,10 @@ final class BuiltInMaterials {
                         Text.key("sciencecore.materials.kind.heat_of_melting", "Heat to melt"),
                         "kJ/kg"),
                 new ValueKind(
+                        "sciencecore:heat-of-evaporation",
+                        Text.key("sciencecore.materials.kind.heat_of_evaporation", "Heat to evaporate"),
+                        "kJ/kg"),
+                new ValueKind(
                         "sciencecore:higher-heating-value-mass",
                         Text.key(
                                 "sciencecore.materials.kind.higher_heating_value_mass", "Higher heating value by mass"),
@@ -203,7 +207,11 @@ final class BuiltInMaterials {
                                 MaterialValue.of(373.15, USGS).withConditions("1 atm"))
                         .withValue(
                                 "sciencecore:heat-of-melting",
-                                bureau(1.4363 * CALORIE * 1000 / 18.016, 1952, "0 \u00b0C, 1 atm")),
+                                bureau(1.4363 * CALORIE * 1000 / 18.016, 1952, "0 \u00b0C, 1 atm"))
+                        .withValue("sciencecore:specific-heat", MaterialValue.of(4184, USGS))
+                        .withValue(
+                                "sciencecore:heat-of-evaporation",
+                                bureau(9.7171 * CALORIE * 1000 / 18.016, 1952, "100 \u00b0C, 1 atm")),
                 Material.compound("sciencecore:steam", Text.key("sciencecore.material.steam", "Steam"))
                         .withValue(
                                 "sciencecore:density",

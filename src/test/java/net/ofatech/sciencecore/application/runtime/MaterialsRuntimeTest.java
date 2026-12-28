@@ -60,7 +60,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
     }
 
     @Test
-    void theListStartsWithTheMaterialsHytaleHasAndTenKindsOfValue() {
+    void theListStartsWithTheMaterialsHytaleHasAndElevenKindsOfValue() {
         assertThat(materials.all())
                 .extracting(Material::id)
                 .contains(
@@ -78,6 +78,7 @@ class MaterialsRuntimeTest extends RuntimeTestBase {
                         "sciencecore:boiling-point",
                         DENSITY,
                         "sciencecore:half-life",
+                        "sciencecore:heat-of-evaporation",
                         "sciencecore:heat-of-melting",
                         "sciencecore:heat-to-melting-point",
                         "sciencecore:higher-heating-value-mass",

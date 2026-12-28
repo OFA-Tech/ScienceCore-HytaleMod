@@ -37,6 +37,8 @@ Credit: U.S. Geological Survey. Its data are in the public domain. Read on 2026-
 
 - Water, density: Water Science School, "Water Density",
   https://www.usgs.gov/special-topics/water-science-school/science/water-density
+- Water, specific heat: Water Science School, "Specific Heat Capacity and Water",
+  https://www.usgs.gov/special-topics/water-science-school/science/specific-heat-capacity-and-water. Read on 2026-12-27.
 - Water, melting and boiling point: General Information Product 219, https://doi.org/10.3133/gip219
 - Lava, density: H. J. Moore, "Preliminary estimates of the rheological properties of 1984 Mauna Loa lava", U.S.
   Geological Survey Professional Paper 1350, chapter 58, page 1570, which takes it from chapter 57 by Lipman and Banks.
@@ -169,16 +171,17 @@ Silver: Bulletin 2131 prints a heat of fusion of 11.94 kJ/mol, but the steps of 
 ScienceCore changed these numbers from a mole to a kilogram, multiplied the heat of Bulletin 2131 by the kelvins, and changed
 calories to joules, 4.1840 J each as Bulletin 1259 has it. The U.S. Geological Survey does not endorse ScienceCore.
 
-National Bureau of Standards (now NIST): heat to melt ice
----------------------------------------------------------
+National Bureau of Standards (now NIST): heat to melt ice and to evaporate water
+--------------------------------------------------------------------------------
 
 Source: F. D. Rossini, D. D. Wagman, W. H. Evans, S. Levine and I. Jaffe, "Selected values of chemical thermodynamic
 properties", National Bureau of Standards Circular 500 (1952), table 2-1, page 539,
 https://doi.org/10.6028/NBS.CIRC.500. Read on 2026-12-26.
 
 - Heat of fusion of water at 0 degrees Celsius and 760 mmHg: 1.4363 kcal/mol.
+- Heat of vaporization of water at 100 degrees Celsius and 760 mmHg: 9.7171 kcal/mol.
 
-ScienceCore changed this to 333.6 kJ/kg, with 4.1840 J in a calorie, as the circular has it, and 18.016 g/mol. NIST does not
+ScienceCore changed these to 333.6 and 2,256.7 kJ/kg, with 4.1840 J in a calorie, as the circular has it, and 18.016 g/mol. NIST does not
 endorse ScienceCore.
 
 National Bureau of Standards (now NIST): density of steam
@@ -288,6 +291,11 @@ DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume
 DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 2 (DOE-HDBK-1012/2-92), U.S. Department of Energy, https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL2.pdf, read on 2026-12-27.
 DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 3 (DOE-HDBK-1012/3-92), U.S. Department of Energy, https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1012-92_VOL3.pdf, read on 2026-12-27.
 A First Course in Physics, Robert A. Millikan and Henry G. Gale, revised edition (Ginn and Company, 1913), https://archive.org/details/firstcourseinphy00millrich, read on 2026-12-27.
+Kepler's First Law of Planetary Motion, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Skepl1st.htm, read on 2026-12-27.
+How Orbital Motion is Calculated, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Smotion.htm, read on 2026-12-27.
+Sun Fact Sheet, NASA Goddard Space Flight Center, https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html, read on 2026-12-27.
+Mars Fact Sheet, NASA Goddard Space Flight Center, https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html, read on 2026-12-27.
+Moon Fact Sheet, NASA Goddard Space Flight Center, https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html, read on 2026-12-27.
 Motion in a Circle, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Scircul.htm, read on 2026-12-27.
 The Rotating Earth, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm, read on 2026-12-27.
 Accelerated Frames of Reference: Inertial Forces, NASA Goddard Space Flight Center, https://pwg.gsfc.nasa.gov/stargaze/Sframes2.htm, read on 2026-12-27.

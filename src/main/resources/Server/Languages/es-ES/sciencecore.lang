@@ -37,6 +37,7 @@ materials.kind.half_life = Semivida
 materials.kind.specific_heat = Calor específico
 materials.kind.heat_to_melting_point = Calor hasta el punto de fusión
 materials.kind.heat_of_melting = Calor de fusión
+materials.kind.heat_of_evaporation = Calor de evaporación
 material.uranium_238 = Uranio-238
 material.uranium_235 = Uranio-235
 material.thorium_232 = Torio-232

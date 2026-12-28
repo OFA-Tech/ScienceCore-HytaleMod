@@ -37,6 +37,7 @@ materials.kind.half_life = Half-life
 materials.kind.specific_heat = Specific heat
 materials.kind.heat_to_melting_point = Heat to reach the melting point
 materials.kind.heat_of_melting = Heat to melt
+materials.kind.heat_of_evaporation = Heat to evaporate
 material.uranium_238 = Uranium-238
 material.uranium_235 = Uranium-235
 material.thorium_232 = Thorium-232

@@ -105,13 +105,15 @@ No item is linked to a mineral; link your own with `addItem(...)`.
 | Specific heat | `sciencecore:specific-heat` | J/(kg·K) |
 | Heat to reach the melting point, from 25 °C | `sciencecore:heat-to-melting-point` | kJ/kg |
 | Heat to melt | `sciencecore:heat-of-melting` | kJ/kg |
+| Heat to evaporate | `sciencecore:heat-of-evaporation` | kJ/kg |
 | Higher heating value by mass | `sciencecore:higher-heating-value-mass` | MJ/kg |
 | Higher heating value by volume | `sciencecore:higher-heating-value-volume` | MJ/L |
 | Half-life | `sciencecore:half-life` | yr |
 
 A material without a value for a kind reads as empty (`Optional.empty()`), never 0. Specific heat, heat to reach the
 melting point and heat to melt are known for silver, aluminum, gold, cobalt, copper, iron, nickel, lead, tin, titanium and
-zinc, and heat to melt for water (ice). Every other material, bronze and thorium for example, has none of the three yet. For
+zinc. Water has a specific heat (as a liquid), a heat to melt (ice) and a heat to evaporate, at 100 °C and 1 atm; no other
+material has a heat to evaporate. Every other material, bronze and thorium for example, has none of these yet. For
 iron and titanium the two heats come from two bulletins, so a sum of them is your own calculation, not a number of a source.
 
 When you act because a player asked, use `actingFor(player)` first: then only players with the permission
@@ -303,6 +305,22 @@ over the same spot of the equator. It is an `Optional<Double>`: empty means that
 below the surface; it is never 0 or less. A rotation period below 0, for a body that turns backward, gives the same height, and 0
 is refused. Other bodies are left out, so for a slow one such as Venus or the Moon the height can be too far out to stay in orbit.
 
+An oval orbit has a half-length, half of its long axis, and an ovalness (eccentricity): 0 for a circle, and below 1. Below 0,
+or 1 and more, is refused.
+
+| Call | Answer |
+|---|---|
+| `orbits().nearest(halfLength, ovalness)` | Smallest distance, in the unit of the half-length |
+| `orbits().farthest(halfLength, ovalness)` | Largest distance, in the unit of the half-length |
+| `orbits().placeAt(halfLength, ovalness, meanAngle)` | A `Place`: `angle()` in radians from the closest point, from -pi to pi, and `distance()` in the unit of the half-length |
+| `orbits().meanAngle(ovalness, angle)` | The way back: the mean angle of a place, in radians from -pi to pi |
+
+The mean angle is 2 pi times the time since the closest point, divided by the period. `orbits().period(halfLength, mass)` gives
+that period, with the half-length in metres. Distances are from the centre of the body in the middle. The angle is as seen from
+there, and is below 0 on the way back to the closest point. Whole turns are taken off, so pass the time since the current turn
+began when a game runs for very long. The calculation keeps its digits from a circle up to the most oval orbit a double can say.
+Only the way back, near the far end of a very oval orbit, is less exact, because there the last digit of the angle already
+moves the answer.
 `fluids().drag(density, speed, dragNumber, area)` gives drag in newtons. It gives 0 if any input is 0.
 `fluids().terminalSpeed(mass, gravity, density, area, dragNumber)` gives the speed at which drag balances weight, in
 m/s, as an `Optional<Double>`. It gives 0 if gravity is 0. Otherwise it is empty if density, area or drag number is 0,
@@ -345,6 +363,7 @@ Overflow is refused.
 
 | Heat call | Result |
 |---|---|
+| `heat().energyToWarmAndChange(mass, specificHeat, from, changesAt, heatOfChange)` | Energy in J to warm something to where it melts or boils, and then to melt or boil all of it. Temperatures are in K, and `from` may not be above `changesAt`. The heat of the change is in J/kg: the materials have it in kJ/kg, so times 1,000. For all the heat from cold water to steam, use water's specific heat and heat to evaporate. |
 | `heat().throughWall(conductivity, area, thickness, from, to)` | Heat in W through a flat wall of one material, once the flow is steady. Conductivity is in W/(m K), 0 or more; thickness is in m, above 0. |
 | `heat().intoFluid(coefficient, area, surface, fluid)` | Heat in W from a surface into air or liquid. The coefficient is in W/(m2 K), 0 or more. |
 | `heat().bestEngine(hot, cold)` | Largest share of the heat, from 0 to 1, that an engine between two temperatures can turn into work. No real engine reaches it. `cold` may not be above `hot`. |
@@ -695,6 +714,14 @@ only calculate and change nothing in the game.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, sunlight near Earth outside the air. NASA does not endorse ScienceCore.
 
+| Constant | Value |
+|---|---|
+| `Constants.SUN_POWER` | 3.828e26 W, all the light and heat the Sun gives off |
+| `Constants.SUN_MASS` | 1.9884e30 kg |
+| `Constants.EARTH_ORBIT_TIME` | 365.256 days in s, one turn around the Sun against the stars. `Unit.YEAR` is another year, of 365 days |
+| `Constants.MOON_DISTANCE` | 3.844e8 m, half the long axis of the Moon's orbit, between the centres. The Moon comes nearer and goes farther |
+
+These four are from NASA's fact sheets.
 `Constants.PROTON_MASS`, `Constants.NEUTRON_MASS` and `Constants.ELECTRON_MASS` are the NIST CODATA 2022 particle masses
 in kilogram. NIST does not endorse ScienceCore.
 
@@ -713,6 +740,9 @@ are game rules, and the code says so.
 | NIST, CODATA 2022 | https://physics.nist.gov/cuu/Constants/Table/allascii.txt | 2026-12-25 |
 | Notes on the Fact Sheets (the planetary fact sheet notes), NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html | 2026-12-25 |
 | Earth Fact Sheet, row "Solar irradiance (W/m2)", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-26 |
+| Sun Fact Sheet, rows "Mass" and "Luminosity", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html | 2026-12-27 |
+| Mars Fact Sheet, row "Sidereal orbit period (days)", column Earth, NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html | 2026-12-27 |
+| Moon Fact Sheet, row "Semimajor axis", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html | 2026-12-27 |
 | Equation of State (Ideal Gas), NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
 | Weight Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
 | Free Falling Objects, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |
@@ -746,6 +776,8 @@ are game rules, and the code says so.
 | Artificial Gravity in Mars Orbit for Crew Acclimation, NASA Marshall Space Flight Center | https://ntrs.nasa.gov/api/citations/20200002331/downloads/20200002331.pdf | 2026-12-27 |
 | Elliptic Integrals, Harris Hancock, Mathematical Monographs 18 (Wiley, 1917) | https://archive.org/details/ellipticintegral00hancuoft | 2026-12-27 |
 | Mechanics, Molecular Physics and Heat, Robert A. Millikan (Ginn and Company, 1903) | https://archive.org/details/mechanicsmolecul00millrich | 2026-12-27 |
+| Kepler's First Law of Planetary Motion, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl1st.htm | 2026-12-27 |
+| How Orbital Motion is Calculated, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Smotion.htm | 2026-12-27 |
 | From Stargazers to Starships, section 21, NASA Goddard Space Flight Center | https://pwg.gsfc.nasa.gov/stargaze/Skepl3rd.htm | 2026-12-25 |
 | Introduction to On-Orbit Thermal Environments, 2014, NASA Engineering and Safety Center | https://tfaws.nasa.gov/wp-content/uploads/On-Orbit_Thermal_Environments_TFAWS_2014.pdf | 2026-12-25 |
 | The Inverse Square Law of Light, NASA WISE mission education, University of California, Berkeley | https://www.nasa.gov/wp-content/uploads/2021/07/583137main_inverse_square_law_of_light.pdf | 2026-12-25 |

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Oval orbits for mods: `orbits().nearest`, `farthest`, `placeAt` (angle and distance at a time) and `meanAngle`.
+- The constants `SUN_POWER`, `SUN_MASS`, `EARTH_ORBIT_TIME` and `MOON_DISTANCE`, from NASA's fact sheets.
+- A new kind of value, heat to evaporate, with water's from the National Bureau of Standards, and water's specific heat from
+  the U.S. Geological Survey.
+- `heat().energyToWarmAndChange`: the energy to warm something and then to melt or boil it.
+
 ## 0.2.0 - 2026-12-27
 
 **Beta, and the first release.** For Hytale `>=0.8.0 <0.9.0`. The server also needs

@@ -18,6 +18,20 @@ class ConstantsTest {
         assertThat(Constants.PLANCK).isEqualTo(6.62607015e-34);
     }
 
+    /** NASA fact sheets of the Sun (382.8e24 J/s, 1,988,400e24 kg), Mars (Earth: 365.256 days) and the Moon (0.3844e6 km). */
+    @Test
+    void theSkyConstantsAreThePublishedOnesAndFitEachOther() {
+        assertThat(Constants.SUN_POWER).isEqualTo(3.828e26);
+        assertThat(Constants.SUN_MASS).isEqualTo(1.9884e30);
+        assertThat(Unit.DAY.fromSi(Constants.EARTH_ORBIT_TIME)).isCloseTo(365.256, within(1e-9));
+        assertThat(Constants.MOON_DISTANCE).isEqualTo(384_400_000);
+        double au = Unit.ASTRONOMICAL_UNIT.toSi(1);
+        assertThat(Calculations.get().light().sunlight(Constants.SUN_POWER, au))
+                .isCloseTo(Constants.SUNLIGHT_AT_EARTH, within(0.3));
+        assertThat(Calculations.get().orbits().period(au, Constants.SUN_MASS))
+                .isCloseTo(Constants.EARTH_ORBIT_TIME, within(Constants.EARTH_ORBIT_TIME * 2e-4));
+    }
+
     @Test
     void theWorkedOutConstantsMatchThePublishedOnes() {
         assertThat(Constants.GAS).isCloseTo(8.314462618, within(1e-9));

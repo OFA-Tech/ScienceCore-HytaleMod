@@ -38,7 +38,12 @@ class BuiltInMaterialsTest {
                         Map.entry(
                                 "sciencecore:heat-of-melting",
                                 MaterialValue.of(1.4363 * 4.1840 * 1000 / 18.016, "National Bureau of Standards (1952)")
-                                        .withConditions("0 °C, 1 atm")));
+                                        .withConditions("0 °C, 1 atm")),
+                        Map.entry("sciencecore:specific-heat", MaterialValue.of(4184, USGS)),
+                        Map.entry(
+                                "sciencecore:heat-of-evaporation",
+                                MaterialValue.of(9.7171 * 4.1840 * 1000 / 18.016, "National Bureau of Standards (1952)")
+                                        .withConditions("100 °C, 1 atm")));
     }
 
     /**
@@ -442,14 +447,19 @@ class BuiltInMaterialsTest {
     }
 
     @Test
-    void waterHasOnlyHeatOfMeltingFromTheNationalBureauOfStandards() {
+    void waterHasTheHeatsOfMeltingAndEvaporationOfTheNationalBureauOfStandards() {
         MaterialValue melt = values("water").get("sciencecore:heat-of-melting");
         assertThat(melt).isNotNull();
         assertThat(melt.low()).isCloseTo(333.56, within(0.01));
         assertThat(melt.source()).isEqualTo("National Bureau of Standards (1952)");
         assertThat(melt.conditions()).isEqualTo("0 °C, 1 atm");
-        assertThat(values("water"))
-                .doesNotContainKeys("sciencecore:specific-heat", "sciencecore:heat-to-melting-point");
+        // Research Paper 1229 (1939), table 1, has 2256.30 international joules a gram, 1.00019 J each.
+        MaterialValue steam = values("water").get("sciencecore:heat-of-evaporation");
+        assertThat(steam).isNotNull();
+        assertThat(steam.low()).isCloseTo(2256.30 * 1.00019, within(0.1));
+        assertThat(steam.source()).isEqualTo("National Bureau of Standards (1952)");
+        assertThat(steam.conditions()).isEqualTo("100 °C, 1 atm");
+        assertThat(values("water")).doesNotContainKey("sciencecore:heat-to-melting-point");
     }
 
     /** Values nobody has shipped read as empty, never 0: nothing was invented for them. */
@@ -508,12 +518,15 @@ class BuiltInMaterialsTest {
                         "sciencecore:specific-heat",
                         "sciencecore:heat-to-melting-point",
                         "sciencecore:heat-of-melting",
+                        "sciencecore:heat-of-evaporation",
                         "sciencecore:higher-heating-value-mass",
                         "sciencecore:higher-heating-value-volume",
                         "sciencecore:half-life");
         assertThat(byId.get("sciencecore:specific-heat").unit()).isEqualTo("J/(kg·K)");
         assertThat(byId.get("sciencecore:heat-to-melting-point").unit()).isEqualTo("kJ/kg");
         assertThat(byId.get("sciencecore:heat-of-melting").unit()).isEqualTo("kJ/kg");
+        assertThat(byId.get("sciencecore:heat-of-evaporation")).isNotNull();
+        assertThat(byId.get("sciencecore:heat-of-evaporation").unit()).isEqualTo("kJ/kg");
     }
 
     private static Map<String, MaterialValue> values(String name) {

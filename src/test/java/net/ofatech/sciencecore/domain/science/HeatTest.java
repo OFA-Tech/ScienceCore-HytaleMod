@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 import java.util.function.DoubleSupplier;
 import net.ofatech.sciencecore.domain.guard.DomainException;
@@ -63,6 +64,39 @@ class HeatTest {
         assertThatThrownBy(() -> heat.radiated(1, 1, -300)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> heat.sunlitTemperature(-1)).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> heat.sunlitTemperature(1361, 0, 0, 1)).isInstanceOf(DomainException.class);
+    }
+
+    /**
+     * From 0 to 100 degrees Celsius and to steam: 2675.33 international joules a gram, 1.00019 J each, in National Bureau of
+     * Standards Research Paper 1229, table 1. One specific heat for the whole way is good to 0.1%.
+     */
+    @Test
+    void makesSteamFromColdWaterAsPublished() {
+        assertThat(heat.energyToWarmAndChange(0.001, 4184, 273.15, 373.15, 2_256_680))
+                .isCloseTo(2675.33 * 1.00019, withinPercentage(0.1));
+    }
+
+    @Test
+    void warmsAndThenChangesState() {
+        answers(2 * (4000 * 50 + 300_000), () -> heat.energyToWarmAndChange(2, 4000, 250, 300, 300_000));
+        answers(600_000, () -> heat.energyToWarmAndChange(2, 4000, 300, 300, 300_000));
+        answers(400_000, () -> heat.energyToWarmAndChange(2, 4000, 250, 300, 0));
+        answers(4000 * 300, () -> heat.energyToWarmAndChange(1, 4000, 0, 300, 0));
+    }
+
+    @Test
+    void refusesToWarmAndChangeWhatCannotBe() {
+        for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            refuses("mass", () -> heat.energyToWarmAndChange(bad, 4000, 250, 300, 1));
+            refuses("specific heat", () -> heat.energyToWarmAndChange(1, bad, 250, 300, 1));
+        }
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            refuses("from temperature", () -> heat.energyToWarmAndChange(1, 4000, bad, 300, 1));
+            refuses("temperature of the change", () -> heat.energyToWarmAndChange(1, 4000, 250, bad, 1));
+            refuses("heat of the change", () -> heat.energyToWarmAndChange(1, 4000, 250, 300, bad));
+        }
+        refuses("temperature of the change", () -> heat.energyToWarmAndChange(1, 4000, 301, 300, 1));
+        refuses("energy to warm and change", () -> heat.energyToWarmAndChange(1e300, 1e300, 250, 300, 1));
     }
 
     @Test

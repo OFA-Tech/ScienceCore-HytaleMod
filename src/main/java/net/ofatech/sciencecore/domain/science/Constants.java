@@ -57,5 +57,23 @@ public final class Constants {
             * (BOLTZMANN * BOLTZMANN * BOLTZMANN * BOLTZMANN)
             / (15 * (PLANCK * PLANCK * PLANCK) * (LIGHT_SPEED * LIGHT_SPEED));
 
+    /** W, all the light and heat the Sun gives off. Source: NASA, "Sun Fact Sheet", row "Luminosity (10^24 J/s)": 382.8. */
+    public static final double SUN_POWER = 382.8e24;
+
+    /** kg, mass of the Sun. Source: NASA, "Sun Fact Sheet", row "Mass (10^24 kg)": 1,988,400. */
+    public static final double SUN_MASS = 1_988_400e24;
+
+    /**
+     * s, one turn of the Earth around the Sun against the stars: 365.256 days of 86,400 s. {@link Unit#YEAR} is another
+     * year, of 365 days. Source: NASA, "Mars Fact Sheet", row "Sidereal orbit period (days)", column Earth.
+     */
+    public static final double EARTH_ORBIT_TIME = 365.256 * 86_400;
+
+    /**
+     * m, half the long axis of the Moon's orbit, between the centres. The Moon itself comes nearer and goes farther.
+     * Source: NASA, "Moon Fact Sheet", row "Semimajor axis (10^6 km)": 0.3844.
+     */
+    public static final double MOON_DISTANCE = 384.4e6;
+
     private Constants() {}
 }
