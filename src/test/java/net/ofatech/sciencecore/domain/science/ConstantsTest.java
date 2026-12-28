@@ -32,6 +32,29 @@ class ConstantsTest {
                 .isCloseTo(Constants.EARTH_ORBIT_TIME, within(Constants.EARTH_ORBIT_TIME * 2e-4));
     }
 
+    /** NASA, Moon Fact Sheet: volumetric mean radius 1737.4 km. */
+    @Test
+    void theMoonsRadiusIsThePublishedOne() {
+        assertThat(Constants.MOON_RADIUS).isEqualTo(1_737_400);
+    }
+
+    /** NASA, Moon Fact Sheet: synodic period 29.53 days, and 27.3217 days for one turn against the stars. */
+    @Test
+    void theMoonsMonthIsThePublishedOneAndFitsTheTwoOrbits() {
+        assertThat(Unit.DAY.fromSi(Constants.MOON_MONTH)).isCloseTo(29.53, within(1e-9));
+        double turn = Unit.DAY.toSi(27.3217);
+        assertThat(1 / (1 / turn - 1 / Constants.EARTH_ORBIT_TIME))
+                .isCloseTo(Constants.MOON_MONTH, within(Constants.MOON_MONTH * 1e-4));
+    }
+
+    /** NASA, ebullism form of 2023: 47 mmHg on pages 1 and 7, and 0.91 psi on page 7. */
+    @Test
+    void bodyWaterBoilsBelowThePublishedPressure() {
+        assertThat(Unit.MILLIMETRE_OF_MERCURY.fromSi(Constants.BODY_WATER_BOILING_PRESSURE))
+                .isCloseTo(47, within(1e-9));
+        assertThat(Unit.PSI.fromSi(Constants.BODY_WATER_BOILING_PRESSURE)).isCloseTo(0.91, within(0.005));
+    }
+
     @Test
     void theWorkedOutConstantsMatchThePublishedOnes() {
         assertThat(Constants.GAS).isCloseTo(8.314462618, within(1e-9));

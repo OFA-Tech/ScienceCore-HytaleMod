@@ -346,4 +346,7 @@ is a change in decibels, so it does not say how loud the sound is.
 
 `Constants.SUNLIGHT_AT_EARTH` is 1361.0 W/m2, the sunlight near Earth outside the air. `Constants.SUN_POWER` (W),
 `Constants.SUN_MASS` (kg), `Constants.EARTH_ORBIT_TIME` (s, 365.256 days) and
-`Constants.MOON_DISTANCE` (m) are from NASA's fact sheets. NASA does not endorse ScienceCore.
+`Constants.MOON_DISTANCE` (m) are from NASA's fact sheets. So are `Constants.MOON_RADIUS` (m), `Constants.MOON_MONTH`
+(s, 29.53 days from one full moon to the next) and `Gas.EARTH_AIR`, the shares of the gases in the Earth's dry air.
+`Constants.BODY_WATER_BOILING_PRESSURE` (Pa, 47 mmHg) is from a NASA form on ebullism: below it, water boils at the
+temperature of the human body. NASA does not endorse ScienceCore.

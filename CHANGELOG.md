@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- The constants `MOON_RADIUS`, `MOON_MONTH` and `BODY_WATER_BOILING_PRESSURE`, and `Gas.EARTH_AIR`, the shares of the
+  gases in the Earth's dry air. All are from NASA.
+
 ### Fixed
 
 - `orbits().placeAt` lost digits when the body was almost exactly at its closest point. The error was at most about 1e-21

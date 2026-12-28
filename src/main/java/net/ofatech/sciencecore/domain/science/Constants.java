@@ -75,5 +75,20 @@ public final class Constants {
      */
     public static final double MOON_DISTANCE = 384.4e6;
 
+    /** m, mean radius of the Moon. Source: NASA, "Moon Fact Sheet", row "Volumetric mean radius (km)": 1737.4. */
+    public static final double MOON_RADIUS = 1_737.4e3;
+
+    /**
+     * s, from one full moon to the next: 29.53 days of 86,400 s. One turn around the Earth against the stars is shorter.
+     * Source: NASA, "Moon Fact Sheet", row "Synodic period (days)".
+     */
+    public static final double MOON_MONTH = 29.53 * 86_400;
+
+    /**
+     * Pa, 47 mmHg: below this pressure water boils at the temperature of the human body. Source: NASA, "Clinical Finding
+     * Form (CliFF), Ebullism", 2023, pages 1 and 7.
+     */
+    public static final double BODY_WATER_BOILING_PRESSURE = 47 * 133.3224;
+
     private Constants() {}
 }

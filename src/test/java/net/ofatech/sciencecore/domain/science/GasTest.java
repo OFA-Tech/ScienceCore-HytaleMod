@@ -43,6 +43,15 @@ class GasTest {
         assertThat(gas.partialPressure(101_400, oxygen.least())).isCloseTo(21_243, within(1.0));
     }
 
+    /** 78.08% nitrogen, 20.95% oxygen, 9340 ppm argon and 420 ppm carbon dioxide in dry air: NASA Earth fact sheet. */
+    @Test
+    void theEarthsAirIsThePublishedOneAndFillsItsMix() {
+        assertThat(Gas.EARTH_AIR)
+                .containsExactlyInAnyOrderEntriesOf(Map.of("N2", 0.7808, "O2", 0.2095, "Ar", 0.00934, "CO2", 0.00042));
+        assertThat(gas.share(Gas.EARTH_AIR, "O2")).isEqualTo(new GasShare(0.2095, 0.2095));
+        assertThat(gas.share(Gas.EARTH_AIR, "CH4")).isEqualTo(new GasShare(0, 0));
+    }
+
     @Test
     void aGasThatIsNotListedIsUnknownAndNotZero() {
         GasShare oxygen = gas.share(Map.of("N2", 0.7), "O2");

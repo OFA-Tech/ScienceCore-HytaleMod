@@ -11,6 +11,14 @@ import net.ofatech.sciencecore.domain.guard.Guard;
  */
 public final class Gas {
 
+    /**
+     * The shares by volume of the four main gases in the Earth's dry air, for {@link #share}. They are rounded and add up
+     * to slightly more than 1. Real air also holds water, typically about 1%. Source: NASA, "Earth Fact Sheet",
+     * "Atmospheric composition (by volume, dry air)".
+     */
+    public static final Map<String, Double> EARTH_AIR =
+            Map.of("N2", 0.7808, "O2", 0.2095, "Ar", 0.00934, "CO2", 0.00042);
+
     /** Published shares are rounded, so a full mix can add up to slightly more than 1. */
     private static final double MOST = 1.001;
 

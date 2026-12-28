@@ -721,8 +721,12 @@ only calculate and change nothing in the game.
 | `Constants.SUN_MASS` | 1.9884e30 kg |
 | `Constants.EARTH_ORBIT_TIME` | 365.256 days in s, one turn around the Sun against the stars. `Unit.YEAR` is another year, of 365 days |
 | `Constants.MOON_DISTANCE` | 3.844e8 m, half the long axis of the Moon's orbit, between the centres. The Moon comes nearer and goes farther |
+| `Constants.MOON_RADIUS` | 1.7374e6 m, the Moon's mean radius |
+| `Constants.MOON_MONTH` | 29.53 days in s, from one full moon to the next |
+| `Constants.BODY_WATER_BOILING_PRESSURE` | 6,266 Pa (47 mmHg). Below it, water boils at the temperature of the human body |
+| `Gas.EARTH_AIR` | The shares of N2, O2, Ar and CO2 in the Earth's dry air, for `gas().share`. They are rounded and add up to slightly more than 1 |
 
-These four are from NASA's fact sheets.
+The boiling pressure is from a NASA form on ebullism, the others are from NASA's fact sheets.
 
 `Constants.PROTON_MASS`, `Constants.NEUTRON_MASS` and `Constants.ELECTRON_MASS` are the NIST CODATA 2022 particle masses
 in kilogram. NIST does not endorse ScienceCore.
@@ -744,7 +748,9 @@ are game rules, and the code says so.
 | Earth Fact Sheet, row "Solar irradiance (W/m2)", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-26 |
 | Sun Fact Sheet, rows "Mass" and "Luminosity", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html | 2026-12-27 |
 | Mars Fact Sheet, row "Sidereal orbit period (days)", column Earth, NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html | 2026-12-27 |
-| Moon Fact Sheet, row "Semimajor axis", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html | 2026-12-27 |
+| Moon Fact Sheet, rows "Semimajor axis", "Volumetric mean radius" and "Synodic period", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html | 2026-12-27 |
+| Earth Fact Sheet, "Atmospheric composition (by volume, dry air)", NASA Goddard Space Flight Center | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html | 2026-12-27 |
+| Clinical Finding Form (CliFF), Ebullism, pages 1 and 7, NASA | https://www.nasa.gov/wp-content/uploads/2026/08/ebullism-cliff-2023.pdf | 2026-12-27 |
 | Equation of State (Ideal Gas), NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/ | 2026-12-25 |
 | Weight Equation, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/ | 2026-12-25 |
 | Free Falling Objects, NASA Glenn Research Center | https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-falling-objects/ | 2026-12-25 |
