@@ -30,13 +30,13 @@ Translated game events (`PlayerJoined`, `PlayerLeft`) are delivered on the event
        }
    }
    dependencies {
-       compileOnly("net.ofatech:sciencecore:0.3.0")
-       vineImplementation("net.ofatech:sciencecore:0.3.0") // run it in your dev server (not vineMod: see docs/platforms.md)
+       compileOnly("net.ofatech:sciencecore:0.3.1")
+       vineImplementation("net.ofatech:sciencecore:0.3.1") // run it in your dev server (not vineMod: see docs/platforms.md)
    }
    ```
 
-   You can also download the jar from the GitHub release and use `compileOnly(files("libs/ScienceCore-0.3.0.jar"))`.
-2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.3.0`, or
+   You can also download the jar from the GitHub release and use `compileOnly(files("libs/ScienceCore-0.3.1.jar"))`.
+2. **Manifest.** Use `manifest_dependencies = OFATech:ScienceCore=>=0.3.1`, or
    `manifest_opt_dependencies` if your mod should work without it.
 3. **Code.**
 
