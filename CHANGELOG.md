@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- `orbits().placeAt` lost digits when the body was almost exactly at its closest point. The error was at most about 1e-21
+  radians in our tests, too small to see in a game.
+
 ## 0.3.0 - 2026-12-27
 
 **Beta.** For Hytale `>=0.8.0 <0.9.0`. The server also needs

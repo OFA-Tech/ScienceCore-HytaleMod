@@ -134,8 +134,9 @@ public final class Orbits {
 
     /** Solves M = E - e sin E for E, with M from 0 to pi. */
     private static double eccentricAngle(double mean, double e) {
-        // Both of these are at or above the answer. From there Newton's steps only go down, and never past it.
-        double angle = Math.min(Math.PI, mean + e);
+        // Each of these is at or above the answer, and Newton's steps from there only go down. The last one is needed
+        // close to the closest point: from farther away, rounding can carry a step past a very small answer.
+        double angle = Math.min(Math.min(Math.PI, mean + e), mean / (1 - e));
         for (int i = 0; i < 60; i++) {
             double sin = Math.sin(angle / 2);
             double next = angle - (mean(angle, e) - mean) / (1 - e + 2 * e * sin * sin);

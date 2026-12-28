@@ -318,8 +318,8 @@ or 1 and more, is refused.
 The mean angle is 2 pi times the time since the closest point, divided by the period. `orbits().period(halfLength, mass)` gives
 that period, with the half-length in metres. Distances are from the centre of the body in the middle. The angle is as seen from
 there, and is below 0 on the way back to the closest point. Whole turns are taken off, so pass the time since the current turn
-began when a game runs for very long. The calculation keeps its digits from a circle up to the most oval orbit a double can say.
-Only the way back, near the far end of a very oval orbit, is less exact, because there the last digit of the angle already
+began when a game runs for very long. From a circle up to the most oval orbit a double can say, our tests find the place
+right to at least 10 digits. Only the way back, near the far end of a very oval orbit, is less exact, because there the last digit of the angle already
 moves the answer.
 
 `fluids().drag(density, speed, dragNumber, area)` gives drag in newtons. It gives 0 if any input is 0.

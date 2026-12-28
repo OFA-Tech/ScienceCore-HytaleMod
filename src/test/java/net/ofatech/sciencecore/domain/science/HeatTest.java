@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.Assertions.withinPercentage;
 
+import java.util.Random;
 import java.util.function.DoubleSupplier;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -82,6 +83,34 @@ class HeatTest {
         answers(600_000, () -> heat.energyToWarmAndChange(2, 4000, 300, 300, 300_000));
         answers(400_000, () -> heat.energyToWarmAndChange(2, 4000, 250, 300, 0));
         answers(4000 * 300, () -> heat.energyToWarmAndChange(1, 4000, 0, 300, 0));
+    }
+
+    @Test
+    void randomWarmingInTwoStepsIsTheSameAndGoesBackToTheTemperature() {
+        Random random = new Random(20261227);
+        for (int run = 0; run < 20_000; run++) {
+            double mass = Math.pow(10, -6 + 12 * random.nextDouble());
+            double specificHeat = Math.pow(10, 1 + 3 * random.nextDouble());
+            double from = 1000 * random.nextDouble();
+            double changesAt = from + 2000 * random.nextDouble();
+            double between = from + (changesAt - from) * random.nextDouble();
+            double change = 3e6 * random.nextDouble();
+            String input = "run " + run + ": " + mass + " kg, " + specificHeat + " J/(kg K), " + from + " K, " + between
+                    + " K, " + changesAt + " K, " + change + " J/kg";
+
+            double all = heat.energyToWarmAndChange(mass, specificHeat, from, changesAt, change);
+            double rounding = 1e-14 * mass * (specificHeat * changesAt + change);
+            assertThat(heat.energyToWarm(mass, specificHeat, from, between)
+                            + heat.energyToWarmAndChange(mass, specificHeat, between, changesAt, change))
+                    .as(input)
+                    .isCloseTo(all, within(rounding));
+            assertThat((all / mass - change) / specificHeat + from)
+                    .as(input)
+                    .isCloseTo(changesAt, within(1e-14 * (changesAt + change / specificHeat)));
+            assertThat(heat.energyToWarmAndChange(2 * mass, specificHeat, from, changesAt, change))
+                    .as(input)
+                    .isCloseTo(2 * all, within(rounding));
+        }
     }
 
     @Test

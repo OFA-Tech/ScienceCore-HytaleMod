@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.Assertions.withinPercentage;
 
+import java.util.Random;
 import net.ofatech.sciencecore.domain.guard.DomainException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,61 @@ class OvalOrbitsTest {
             assertThat(orbits.meanAngle(ovalness, place.angle())).isCloseTo(mean, within(1e-13));
             last = place.angle();
         }
+    }
+
+    /** Close to the closest point the angle is the mean angle times sqrt(1 + e) / (1 - e)^1.5, and keeps all its digits. */
+    @ParameterizedTest
+    @CsvSource({
+        "5.492556866132372e-6, 3.848471700953483e-20",
+        "4.120090382975042e-6, 7.296186860241172e-12",
+        "0.2056, 1e-18"
+    })
+    void aPlaceVeryCloseToTheClosestPointKeepsItsDigits(double ovalness, double mean) {
+        double angle = mean * Math.sqrt(1 + ovalness) / Math.pow(1 - ovalness, 1.5);
+        assertThat(orbits.placeAt(1, ovalness, mean).angle()).isCloseTo(angle, withinPercentage(1e-11));
+    }
+
+    @Test
+    void randomPlacesGoThereAndBackAndStayOnTheOval() {
+        Random random = new Random(20261227);
+        for (int run = 0; run < 20_000; run++) {
+            double ovalness = randomOvalness(random, run);
+            double half = Math.pow(10, -10 + 30 * random.nextDouble());
+            double mean = Math.PI * (run % 2 == 0 ? random.nextDouble() : Math.pow(10, -20 * random.nextDouble()));
+            String input = "run " + run + ": half-length " + half + ", ovalness " + ovalness + ", mean angle " + mean;
+
+            Orbits.Place place = orbits.placeAt(half, ovalness, mean);
+            assertThat(orbits.meanAngle(ovalness, place.angle()))
+                    .as(input)
+                    .isCloseTo(mean, within(mean * 1e-11 + rounding(ovalness, place.angle())));
+            assertThat(place.distance())
+                    .as(input)
+                    .isBetween(
+                            orbits.nearest(half, ovalness) * (1 - 1e-15),
+                            orbits.farthest(half, ovalness) * (1 + 1e-15));
+            assertThat(orbits.placeAt(half, ovalness, -mean))
+                    .as(input)
+                    .isEqualTo(new Orbits.Place(-place.angle(), place.distance()));
+            double later = mean + (Math.PI - mean) * random.nextDouble();
+            assertThat(orbits.placeAt(half, ovalness, later).distance())
+                    .as(input + ", later " + later)
+                    .isGreaterThanOrEqualTo(place.distance() * (1 - 1e-13));
+
+            double angle = Math.PI * (2 * random.nextDouble() - 1);
+            assertThat(orbits.placeAt(1, ovalness, orbits.meanAngle(ovalness, angle))
+                            .angle())
+                    .as("run " + run + ": ovalness " + ovalness + ", angle " + angle)
+                    .isCloseTo(angle, within(Math.abs(angle) * 1e-11 + 1e-15));
+        }
+    }
+
+    /** In turn any ovalness, one close to 1 and one close to 0. */
+    private static double randomOvalness(Random random, int run) {
+        return switch (run % 3) {
+            case 0 -> random.nextDouble();
+            case 1 -> Math.min(1 - Math.pow(10, -15.9 * random.nextDouble()), Math.nextDown(1.0));
+            default -> 0.999 * Math.pow(10, -18 * random.nextDouble());
+        };
     }
 
     @Test
