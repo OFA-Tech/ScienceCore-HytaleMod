@@ -1,7 +1,8 @@
 # In-game checks
 
-**Nothing here has been checked in Hytale yet.** The rules behind it pass their unit tests, but no server or game has run
-with this mod. A check keeps its id; a new one gets the next free number.
+**Nothing here has been checked in the game yet.** The rules behind it pass their unit tests, and a Hytale 0.8.3 test server
+has run this mod without a player: [feature-check.md](overnight-2026-12-27/feature-check.md) says what was seen there. A check
+keeps its id; a new one gets the next free number.
 
 You need a server with ControlCore 0.29.0 or newer and ScienceCore, one admin and one player without rights. Do the
 checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials** or
@@ -52,5 +53,7 @@ checks in this order. To open a page: **Ctrl+F**, **Mod Hub**, then **Materials*
 | SC-40 | With TechnicalCore: give the player 10 Gy and let them drink its Radiation Medicine three times | The page shows 2.5, then 0.7, then 0.3 Gy, and does not speak of death any more after the first. The player lives | `Doses.treat` |
 | SC-41 | As the player, not in creative, carry 8 stacks of thorium ore from the start of a new world, for 25 minutes. Then throw them away | The line is there from the first seconds and names the ore. Its quick dose is about 0.33 Gy after 25 minutes. The first sickness comes only about 30 seconds after 0.3 Gy, and the line says so | `RadiationModule`, `RadiationLine` |
 | SC-42 | Needs a mod that adds a note, such as HelixCore with its gene warning. With the game in Portuguese, open the **Radiation** page while the note applies, and look at that player as an admin. Remove the mod and open the page again | The page has a line **Aviso** with the mod's sentence, for the player and for the admin. Without the mod the page is as before, without that line | `RadiationNote`, `ControlCoreRadiationAnswers` |
+| SC-44 | Let the player wear a thorium chestplate and carry nothing else radioactive. Switch **Thorium gear gives off radiation** on, wait 10 seconds, then switch it off | Nothing comes in at first. Switched on, the line on the screen comes and names the armor. Switched off, it goes | `ControlCoreRadiationSettings`, `HytaleBodies.carried` |
+| SC-45 | Set **Speed of quick radiation** to 10, let the player carry one stack of thorium ore for 5 minutes, then throw it away and set 1 again. Clear the doses, set the slow dose to 40 and **Fall of the radiation bar** to 100, wait 5 minutes and set 3 again. With a mod that knows the radiation of a place, set **Pace of slow radiation** to 145 there, then back to 290 | The quick dose is about 0.08 Gy after 5 minutes. In a place without radiation the slow dose falls to about 32 mSv. At 145 the page says half as many mSv per hour in the game as at 290 | `ControlCoreRadiationSettings`, `Dose.after` |
 
 The calculations have nothing to check in the game: they do not use it.
